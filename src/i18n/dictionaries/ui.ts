@@ -117,9 +117,9 @@ export const ui = {
       "Site navigation remains in your selected language, but the body content is served in the original language.",
   },
   ka: {
-    // Navigation - keeping "post" and "tag" in English
-    "nav.posts": "Posts",
-    "nav.tags": "Tags",
+    // Navigation - fully Georgian
+    "nav.posts": "სტატიები",
+    "nav.tags": "თეგები",
     "nav.about": "შესახებ",
     "nav.archives": "არქივი",
     "nav.openMenu": "მენიუს გახსნა",

@@ -30,7 +30,7 @@ const { t } = getI18n(Astro.currentLocale as Lang);
       data-testid={`lang-${code}`}
       class:list={[
         // 1. Base Typography & Transition
-        "font-bold tracking-wide transition-colors duration-200",
+        "font-bold tracking-wide transition-colors duration-200 no-underline",
         "text-foreground hover:text-accent",
 
         // 2. Mobile / Touch First (WCAG 2.5.5: Target Size)
