@@ -1,6 +1,7 @@
 /**
  * RSS utility functions for HTML escaping and description sanitization
  */
+import { parseMarkdownLinks } from "./sanitizeMarkdownUrls";
 
 /**
  * Escape HTML special characters to prevent XSS attacks and XML parsing errors.
@@ -35,20 +36,6 @@ function isHtmlTagOpener(c: string): boolean {
 }
 
 /**
- * Index of the `)` matching the `(` at `openIndex`, honoring nesting so URLs
- * like `https://en.wikipedia.org/wiki/Equation_(mathematics)` are consumed
- * whole. Linear scan, no regex (ReDoS-safe). Returns -1 when unbalanced.
- */
-function findClosingParen(text: string, openIndex: number): number {
-  let depth = 0;
-  for (let i = openIndex; i < text.length; i++) {
-    if (text[i] === "(") depth++;
-    else if (text[i] === ")" && --depth === 0) return i;
-  }
-  return -1;
-}
-
-/**
  * Strip real HTML tags while keeping bare `<` / `>` operators.
  *
  * The naive approach of treating every `<…>` span as a tag incorrectly strips
@@ -77,32 +64,90 @@ function stripHtmlTags(description: string): string {
 }
 
 /**
- * Markdown links `[text](url)` -> `text`. The URL is dropped entirely, so no
- * unsafe scheme can survive into a feed.
+ * Markdown links `[text](url)` -> `text`, images `![alt](url)` -> `alt`.
+ * The URL is dropped entirely, so no unsafe scheme can survive into a feed.
+ *
+ * Uses the balanced-bracket parser from sanitizeMarkdownUrls: the previous
+ * first-`]` scan left nested links (`[see [inner] text](url)`) untouched,
+ * leaking raw Markdown and the URL itself into feed descriptions.
  */
 function stripMarkdownLinks(text: string): string {
-  let result = text;
-  let linkIndex = 0;
-  while ((linkIndex = result.indexOf("[", linkIndex)) !== -1) {
-    const closeIndex = result.indexOf("]", linkIndex);
-    const parenIndex = closeIndex + 1;
-    const closeParenIndex =
-      closeIndex !== -1 && result[parenIndex] === "("
-        ? findClosingParen(result, parenIndex)
-        : -1;
+  const links = parseMarkdownLinks(text);
+  if (links.length === 0) return text;
 
-    if (closeParenIndex === -1) {
-      linkIndex++;
-      continue;
+  let out = "";
+  let cursor = 0;
+  for (const link of links) {
+    let segmentEnd = link.startIndex;
+    // Image syntax: drop the "!" immediately preceding the bracket.
+    if (segmentEnd > cursor && text[segmentEnd - 1] === "!") {
+      segmentEnd--;
     }
-    const linkText = result.substring(linkIndex + 1, closeIndex);
-    result =
-      result.substring(0, linkIndex) +
-      linkText +
-      result.substring(closeParenIndex + 1);
-    linkIndex += linkText.length;
+    out += text.slice(cursor, segmentEnd) + link.text;
+    cursor = link.endIndex;
   }
-  return result;
+  return out + text.slice(cursor);
+}
+
+/** Is `ch` an ASCII letter or digit (for intra-word `_` emphasis rules)? */
+function isAlphaNumeric(ch: string | undefined): boolean {
+  if (ch === undefined) return false;
+  const code = ch.codePointAt(0) ?? 0;
+  return (
+    (code >= 48 && code <= 57) || // 0-9
+    (code >= 65 && code <= 90) || // A-Z
+    (code >= 97 && code <= 122) // a-z
+  );
+}
+
+/**
+ * Remove emphasis markers from *paired* spans only: `**x**`, `__x__`,
+ * `***x***`, `*x*`, `_x_` -> `x`. Unpaired markers are literal text and are
+ * kept (`2 * 3 = 6`), as are intra-word underscores (`snake_case_name`) —
+ * the previous blanket `replaceAll("*", "")` / `replaceAll("_", "")`
+ * mangled identifiers and arithmetic in feed descriptions.
+ */
+function stripEmphasis(text: string, depth = 0): string {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    // Longest markers first so "***x***" is not consumed as "**" + "*x".
+    const markers = ["***", "___", "**", "__", "*", "_"] as const;
+    let consumed = false;
+    if (depth < 4) {
+      for (const marker of markers) {
+        if (!text.startsWith(marker, i)) continue;
+        // Intra-word "_" / "__" are literal (snake_case), per CommonMark:
+        // an opener may not directly follow an alphanumeric.
+        if (marker.startsWith("_") && isAlphaNumeric(text[i - 1])) {
+          continue;
+        }
+        const close = text.indexOf(marker, i + marker.length);
+        if (close === -1) continue;
+        // A "_" closer directly followed by an alphanumeric is intra-word
+        // literal text, not an emphasis close.
+        if (
+          marker.startsWith("_") &&
+          isAlphaNumeric(text[close + marker.length])
+        ) {
+          continue;
+        }
+        const inner = text.slice(i + marker.length, close);
+        // Empty spans ("****", or a lone re-read of "**") are literal text,
+        // not emphasis — emitting nothing would silently delete the markers.
+        if (inner.length === 0) continue;
+        out += stripEmphasis(inner, depth + 1);
+        i = close + marker.length;
+        consumed = true;
+        break;
+      }
+    }
+    if (!consumed) {
+      out += text[i];
+      i++;
+    }
+  }
+  return out;
 }
 
 /** Remove code spans: `code` -> (dropped). */
@@ -137,12 +182,8 @@ export function toPlainText(description: string): string {
 
   const noLinks = stripMarkdownLinks(stripHtmlTags(description));
 
-  // Bold/italic: **text**, *text*, __text__, _text_ -> text
-  const noEmphasis = noLinks
-    .replaceAll("**", "")
-    .replaceAll("__", "")
-    .replaceAll("*", "")
-    .replaceAll("_", "");
+  // Bold/italic: paired markers only — unpaired "*" / intra-word "_" stay.
+  const noEmphasis = stripEmphasis(noLinks);
 
   // Safe truncation: count code points, not UTF-16 units or bytes
   return Array.from(stripCodeSpans(noEmphasis)).slice(0, 500).join("").trim();

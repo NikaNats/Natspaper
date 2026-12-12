@@ -30,9 +30,12 @@ export function isActive(
     return false;
   }
 
+  // The first-segment clause must also require the path locale to match the
+  // requested locale — otherwise "/ka/posts" highlights the "en" menu entry
+  // whenever the two locales ever diverge.
   return (
     normalizedCurrentPath === `/${locale}${linkPath}` ||
     normalizedCurrentPath === `/${locale}${linkPath}/` ||
-    currentPagePath[0] === checkPagePath[0]
+    (currentPathArray[0] === locale && currentPagePath[0] === checkPagePath[0])
   );
 }

@@ -8,7 +8,8 @@ import Header from "@/components/layout/Header.astro";
 import Footer from "@/components/layout/Footer.astro";
 import PostSummaryCard from "@/components/post/PostSummaryCard.astro";
 import getPostsByGroupCondition from "@/utils/post/getPostsByGroupCondition";
-import { FEATURES } from "@/config";
+import { FEATURES, SITE } from "@/config";
+import { getYearMonthInTimeZone } from "@/utils/i18n/date";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
 import type { Lang } from "@/i18n";
 
@@ -98,6 +99,14 @@ const pageContentByLocale: Record<
 
 const months = monthsByLocale[locale];
 const pageContent = pageContentByLocale[locale];
+
+// Group in the zone each date is displayed in (post timezone ?? site zone),
+// not the build machine's local zone — see getYearMonthInTimeZone.
+const yearMonthOf = (post: (typeof postsData)[number]) =>
+  getYearMonthInTimeZone(
+    post.data.pubDatetime,
+    post.data.timezone ?? SITE.timezone
+  );
 ---
 
 <Layout title={pageContent.title}>
@@ -109,9 +118,7 @@ const pageContent = pageContentByLocale[locale];
   >
     <div class="mt-8 space-y-12">
       {Object.entries(
-        getPostsByGroupCondition(postsData, post =>
-          post.data.pubDatetime.getFullYear()
-        )
+        getPostsByGroupCondition(postsData, post => yearMonthOf(post).year)
       )
         .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
         .map(([year, yearGroup]) => (
@@ -131,7 +138,7 @@ const pageContent = pageContentByLocale[locale];
               {Object.entries(
                 getPostsByGroupCondition(
                   yearGroup,
-                  post => post.data.pubDatetime.getMonth() + 1
+                  post => yearMonthOf(post).month
                 )
               )
                 .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))

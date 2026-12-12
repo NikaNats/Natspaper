@@ -3,6 +3,10 @@ import { SHARE_LINKS } from "@/data/socials";
 import LinkButton from "../ui/LinkButton.astro";
 import { getI18n, type Lang } from "@/i18n";
 
+// The page URL is a single query-parameter value in every share target, so
+// it is percent-encoded at the link site (`URL.href`, not the raw object):
+// unencoded, a query string on the current page would break out of the
+// parameter and corrupt the share URL.
 const URL = Astro.url;
 const { t } = getI18n(Astro.currentLocale as Lang);
 ---
@@ -19,7 +23,7 @@ const { t } = getI18n(Astro.currentLocale as Lang);
 
         return (
           <LinkButton
-            href={`${social.href + URL}`}
+            href={`${social.href}${encodeURIComponent(URL.href)}`}
             class="p-2 text-text-secondary transition-all hover:text-accent mouse:hover:-translate-y-0.5"
             title={linkTitle}
             ariaLabel={linkTitle}

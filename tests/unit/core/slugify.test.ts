@@ -37,6 +37,14 @@ describe("slugify", () => {
       expect(slugifyStr("")).toBe("");
     });
 
+    // Regression: ASCII-only \w handling turned every non-ASCII tag into ""
+    // (Georgian tags collided on one empty slug in getUniqueTags).
+    it("should preserve non-ASCII letters (Georgian, accented Latin)", () => {
+      expect(slugifyStr("ტექნოლოგია")).toBe("ტექნოლოგია");
+      expect(slugifyStr("Café Über")).toBe("café-über");
+      expect(slugifyStr("მეცნიერება")).not.toBe(slugifyStr("ტექნოლოგია"));
+    });
+
     it("should handle numbers", () => {
       expect(slugifyStr("Test 123 Post")).toBe("test-123-post");
       expect(slugifyStr("Web3 Development")).toBe("web-3-development");

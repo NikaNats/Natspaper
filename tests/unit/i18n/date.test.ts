@@ -16,6 +16,7 @@ import {
   formatNumber,
   formatReadingTimeLocalized,
   formatRelativeTime,
+  getYearMonthInTimeZone,
   DATE_FORMATS,
 } from "@/utils/i18n/date";
 
@@ -345,5 +346,29 @@ describe("formatDate time zone", () => {
 
   it("honours an explicit time zone override", () => {
     expect(formatDate(lateEvening, "en", "short", "UTC")).toBe("Nov 16, 2026");
+  });
+});
+
+// Regression: archive grouping used build-machine-local getFullYear/getMonth,
+// so the same post landed in different months on different CI runners.
+describe("getYearMonthInTimeZone()", () => {
+  it("groups by the display zone, not UTC or the machine zone", () => {
+    // 22:00 UTC on Aug 31 is already Sep 1 in Tbilisi (UTC+4).
+    const boundary = new Date("2024-08-31T22:00:00Z");
+    expect(getYearMonthInTimeZone(boundary, "Asia/Tbilisi")).toEqual({
+      year: 2024,
+      month: 9,
+    });
+    expect(getYearMonthInTimeZone(boundary, "UTC")).toEqual({
+      year: 2024,
+      month: 8,
+    });
+  });
+
+  it("falls back to UTC for an invalid zone", () => {
+    expect(getYearMonthInTimeZone(testDate, "Not/AZone")).toEqual({
+      year: 2024,
+      month: 12,
+    });
   });
 });

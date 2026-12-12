@@ -9,8 +9,17 @@ overrides:
   js-yaml: "4.3.2"
   fflate: ">=0.7.5"
   fast-xml-parser: ">=5.10.1"
-  tar: ">=7.5.19"
-  minimatch: ">=10.2.3"
+  # 2026 tar advisories (symlink-escape / DoS): patched in >=8.0.2; the
+  # previous >=7.5.19 floor predates them. Build-time only (@vercel/nft >
+  # @mapbox/node-pre-gyp), but a malicious archive during install/build
+  # should not be able to escape the extraction directory.
+  tar: ">=8.0.2"
+  # Windows command/argument injection (1 critical + 2 high): patched in
+  # >=7.1.1. Pulled in by dev tooling (eslint/cross-env) and @vercel/cli-exec.
+  cross-spawn: ">=7.1.1"
+  # >=11.0.10: GHSA-3924-r96c-gp9w (proto-key cache-key bypass, low). All
+  # consumers already resolve to a single 11.x line (via eslint/glob).
+  minimatch: ">=11.0.10"
   flatted: ">=3.4.2"
   "picomatch@<2.3.2": "2.3.2"
   "picomatch@>=4.0.0 <4.0.4": "4.0.4"

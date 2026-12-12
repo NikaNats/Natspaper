@@ -62,6 +62,26 @@ describe('Tag Utilities', () => {
       expect(uniqueTags[0]?.tag).toBe('tag-1'); // slugify converts letter→number to kebab-case
     });
 
+    // Regression: non-ASCII tags slugified to "" and collided into one entry.
+    it('should keep distinct non-ASCII (Georgian) tags as distinct slugs', () => {
+      const posts = [
+        createMockBlogPost("post1", new Date("2025-01-01"), null, true, {
+          data: { tags: ['ტექნოლოგია'] }
+        }),
+        createMockBlogPost("post2", new Date("2025-01-02"), null, true, {
+          data: { tags: ['მეცნიერება'] }
+        }),
+      ];
+
+      const uniqueTags = getUniqueTags(posts);
+
+      expect(uniqueTags.map(t => t.tag).sort()).toEqual([
+        'მეცნიერება',
+        'ტექნოლოგია',
+      ]);
+      expect(getPostsByTag(posts, 'ტექნოლოგია')).toHaveLength(1);
+    });
+
     it('should sort tags alphabetically', () => {
       const posts = [
         createMockBlogPost("post1", new Date("2025-01-01"), null, true, {

@@ -300,18 +300,22 @@ jobs:
 
       - name: Preview Deployment Summary
         if: always()
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          BUILD_SIZE: ${{ steps.build-analysis.outputs.size_mb }}
+          BRANCH_NAME: ${{ needs.validate-preview.outputs.branch-name }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
         run: |
-          PREVIEW_URL="${{ steps.deploy.outputs.url }}"
-          BUILD_SIZE="${{ steps.build-analysis.outputs.size_mb }}"
-
           {
             echo "### ✅ Preview Deployment Complete"
             echo ""
             echo "**Preview Details:**"
             echo "- 🌐 URL: [$PREVIEW_URL]($PREVIEW_URL)"
-            echo "- 🌿 Branch: \`${{ needs.validate-preview.outputs.branch-name }}\`"
-            echo "- 📝 Commit: [\`${GITHUB_SHA:0:7}\`](https://github.com/${{ github.repository }}/commit/${{ github.sha }})"
-            echo "- 👤 Author: @${{ github.actor }}"
+            echo "- 🌿 Branch: \`${BRANCH_NAME}\`"
+            echo "- 📝 Commit: [\`${GITHUB_SHA:0:7}\`](https://github.com/${REPO_FULL_NAME}/commit/${COMMIT_SHA})"
+            echo "- 👤 Author: @${ACTOR}"
             echo "- ⏱️ Timestamp: $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
             
             if [ -n "$BUILD_SIZE" ]; then
@@ -334,9 +338,9 @@ jobs:
         run: sleep 10
 
       - name: Test Preview Deployment
+        env:
+          PREVIEW_URL: ${{ needs.deploy-preview.outputs.preview-url }}
         run: |
-          PREVIEW_URL="${{ needs.deploy-preview.outputs.preview-url }}"
-
           if [ -z "$PREVIEW_URL" ]; then
             echo "::warning::No preview URL available for testing"
             exit 0
@@ -378,14 +382,18 @@ jobs:
     timeout-minutes: 1
     steps:
       - name: Skip Summary
+        env:
+          BRANCH_NAME: ${{ needs.validate-preview.outputs.branch-name }}
+          REPO_FULL_NAME: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
           {
             echo "### ⏭️ Preview Deployment Skipped"
             echo ""
             echo "**Reason:** Only documentation or configuration files changed"
             echo ""
-            echo "**Branch:** \`${{ needs.validate-preview.outputs.branch-name }}\`"
-            echo "**Commit:** [\`${GITHUB_SHA:0:7}\`](https://github.com/${{ github.repository }}/commit/${{ github.sha }})"
+            echo "**Branch:** \`${BRANCH_NAME}\`"
+            echo "**Commit:** [\`${GITHUB_SHA:0:7}\`](https://github.com/${REPO_FULL_NAME}/commit/${COMMIT_SHA})"
             echo ""
             echo "💡 Push code changes to trigger a preview deployment"
           } >> $GITHUB_STEP_SUMMARY

@@ -19,13 +19,56 @@ const ALLOWED_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
 const MAX_INPUT_LENGTH = 4096;
 
 /**
+ * Decode the HTML character references that can disguise a scheme when the
+ * surrounding Markdown is later rendered into an attribute (`&#x09;` becomes
+ * a tab after entity decoding, `&#106;` becomes "j", `&colon;` becomes ":").
+ * Numeric references plus the few named ones that matter for schemes.
+ */
+function decodeHtmlEntitiesForSchemeCheck(input: string): string {
+  const named: Record<string, string> = {
+    colon: ":",
+    Tab: "\t",
+    NewLine: "\n",
+    sol: "/",
+  };
+  return input.replace(
+    /&#(\d+);|&#x([0-9a-fA-F]+);|&([a-zA-Z]+);/g,
+    (
+      match,
+      dec: string | undefined,
+      hex: string | undefined,
+      name: string | undefined
+    ) => {
+      const code =
+        dec !== undefined
+          ? Number.parseInt(dec, 10)
+          : hex !== undefined
+            ? Number.parseInt(hex, 16)
+            : undefined;
+      if (code !== undefined) {
+        return code <= 0x10ffff ? String.fromCodePoint(code) : match;
+      }
+      return name !== undefined && name in named ? named[name]! : match;
+    }
+  );
+}
+
+/**
  * Test if a URL is safe
  */
 export function isSafeUrl(url: string): boolean {
-  // 1. Normalize the input: Handle decoding, trimming, and casing
+  // 1. Normalize the input: Handle decoding, trimming, and casing.
+  //    Entity decoding + tab/newline removal mirror what browsers do before
+  //    scheme dispatch (WHATWG URL strips ASCII tab/LF/CR everywhere), so a
+  //    disguised "jav&#x09;ascript:" cannot slip past the allowlist and then
+  //    become a live javascript: URL when rendered into an href.
   let sanitizedInput: string;
   try {
-    sanitizedInput = decodeURI(url).trim().toLowerCase();
+    sanitizedInput = decodeURI(decodeHtmlEntitiesForSchemeCheck(url))
+      .replace(/[\t\n\r]/g, "")
+      .replace(/^[\u0000-\u0020]+/, "")
+      .trim()
+      .toLowerCase();
   } catch {
     // If decoding fails, the URI is malformed and unsafe
     return false;
@@ -115,7 +158,7 @@ function isEscapedChar(input: string, i: number): boolean {
  * @param input - The markdown string to parse
  * @returns Array of parsed links with their positions
  */
-function parseMarkdownLinks(input: string): ParsedLink[] {
+export function parseMarkdownLinks(input: string): ParsedLink[] {
   const links: ParsedLink[] = [];
   let i = 0;
 

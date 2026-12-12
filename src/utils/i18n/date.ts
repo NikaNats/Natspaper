@@ -67,6 +67,49 @@ export function formatDate(
   }
 }
 
+export interface YearMonth {
+  year: number;
+  month: number; // 1-12
+}
+
+/**
+ * Calendar `{year, month}` of a date in an explicit time zone.
+ *
+ * Archive grouping must use the same zone the date is *displayed* in
+ * (post timezone ?? SITE.timezone), never the build machine's local zone:
+ * `Date#getFullYear`/`getMonth` on a UTC CI runner vs a Tbilisi laptop
+ * grouped near-boundary posts into different months, so builds were not
+ * reproducible across machines.
+ */
+export function getYearMonthInTimeZone(
+  date: Date | string | number,
+  timeZone: string = SITE.timezone
+): YearMonth {
+  const dateObj = date instanceof Date ? date : new Date(date);
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "numeric",
+    }).formatToParts(dateObj);
+    let year = Number.NaN;
+    let month = Number.NaN;
+    for (const part of parts) {
+      if (part.type === "year") year = Number.parseInt(part.value, 10);
+      if (part.type === "month") month = Number.parseInt(part.value, 10);
+    }
+    if (Number.isFinite(year) && Number.isFinite(month)) {
+      return { year, month };
+    }
+  } catch {
+    // Invalid zone — fall through to UTC getters (deterministic).
+  }
+  return {
+    year: dateObj.getUTCFullYear(),
+    month: dateObj.getUTCMonth() + 1,
+  };
+}
+
 /**
  * Format a number according to the specified locale
  *

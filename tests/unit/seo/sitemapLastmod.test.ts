@@ -2,7 +2,13 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { buildPostLastmodMap, lastmodForUrl } from "../../../config/sitemapLastmod";
+import {
+  buildPostLastmodMap,
+  buildNativePostKeys,
+  isFallbackPostSlug,
+  lastmodForUrl,
+  shouldIncludeSitemapPage,
+} from "../../../config/sitemapLastmod";
 
 let dir: string;
 
@@ -38,6 +44,44 @@ describe("buildPostLastmodMap", () => {
     const map = buildPostLastmodMap(["en", "ka"], "en", dir);
     expect(map.get("ka/edited")?.toISOString()).toBe("2025-03-01T00:00:00.000Z");
     expect(map.get("en/ka-only")?.toISOString()).toBe("2025-05-01T00:00:00.000Z");
+  });
+});
+
+describe("native post keys / sitemap inclusion", () => {
+  // Fixtures: en/edited, en/plain, ka/plain, ka/ka-only.
+  // Built lazily: describe bodies run at collection time, before beforeAll
+  // writes the fixture files into `dir`.
+  const nativeKeys = () => buildNativePostKeys(dir);
+
+  it("records only locales with a source file", () => {
+    expect(nativeKeys()).toEqual(
+      new Set(["en/edited", "en/plain", "ka/plain", "ka/ka-only"])
+    );
+  });
+
+  it("flags fallback slugs but not native, numeric, or unknown ones", () => {
+    const keys = nativeKeys();
+    expect(isFallbackPostSlug(keys, "ka", "edited")).toBe(true);
+    expect(isFallbackPostSlug(keys, "en", "ka-only")).toBe(true);
+    expect(isFallbackPostSlug(keys, "ka", "plain")).toBe(false);
+    expect(isFallbackPostSlug(keys, "ka", "2")).toBe(false);
+    expect(isFallbackPostSlug(keys, "ka", "unknown")).toBe(false);
+  });
+
+  // Regression: built sitemap URLs end with "/", so the archives check
+  // (`endsWith("/archives")`) never matched; and noindex fallback post pages
+  // were submitted as indexable sitemap URLs.
+  it("excludes fallback posts, disabled archives, 404s, and the bare origin", () => {
+    const inc = (u: string, showArchives = true) =>
+      shouldIncludeSitemapPage(u, nativeKeys(), showArchives);
+    expect(inc("https://example.com/ka/posts/edited/")).toBe(false);
+    expect(inc("https://example.com/ka/posts/plain/")).toBe(true);
+    expect(inc("https://example.com/ka/posts/2/")).toBe(true);
+    expect(inc("https://example.com/en/archives/", false)).toBe(false);
+    expect(inc("https://example.com/en/archives/", true)).toBe(true);
+    expect(inc("https://example.com/en/404/")).toBe(false);
+    expect(inc("https://example.com/")).toBe(false);
+    expect(inc("https://example.com/en/")).toBe(true);
   });
 });
 

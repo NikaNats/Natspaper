@@ -1,6 +1,7 @@
 import type { AstroIntegration } from "astro";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 /**
  * Finalize the dist/ output after a static build.
@@ -15,17 +16,21 @@ export function finalizeDistIntegration(): AstroIntegration {
   return {
     name: "finalize-dist",
     hooks: {
-      "astro:build:done": ({ logger }) => {
-        const outDir = path.resolve(process.cwd(), "dist");
+      "astro:build:done": ({ dir, logger }) => {
+        // Use Astro's configured outDir (the hook's `dir`), not a hardcoded
+        // `<cwd>/dist` — the two diverge whenever `build.outDir` is customized.
+        const outDir = dir
+          ? fileURLToPath(dir)
+          : path.resolve(process.cwd(), "dist");
         const source = path.join(outDir, "404", "index.html");
         const target = path.join(outDir, "404.html");
 
         if (fs.existsSync(source)) {
           fs.copyFileSync(source, target);
-          logger.info("Copied dist/404/index.html → dist/404.html");
+          logger.info("Copied 404/index.html → 404.html");
         } else if (!fs.existsSync(target)) {
           logger.warn(
-            "No root 404 page found (expected dist/404/index.html); static hosts will serve their default error page."
+            "No root 404 page found (expected 404/index.html in the build output directory); static hosts will serve their default error page."
           );
         }
       },

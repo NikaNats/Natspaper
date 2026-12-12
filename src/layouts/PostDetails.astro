@@ -89,22 +89,25 @@ if (post.data.series) {
 breadcrumbItems.push({ label: title });
 
 // 4. Navigation Override (Prev/Next logic)
-let { previous: prevPost, next: nextPost } = getAdjacentPosts(posts, post.id);
-
+// Series posts navigate *within* the series (ascending series order), never
+// chronologically. Both neighbors come from the series list outright —
+// boundaries are null. The previous implementation only overwrote a neighbor
+// when one existed, so Part 1 kept its chronological "previous" (Part 2,
+// newer) alongside the series "next" (also Part 2): both footer links pointed
+// at the same post, and the last part's "next" pointed back at the first.
+let prevPost: ReturnType<typeof getAdjacentPosts>["previous"];
+let nextPost: ReturnType<typeof getAdjacentPosts>["next"];
 if (seriesParts.length > 0) {
-  const idx = seriesParts.findIndex(p => p.post.id === post.id);
-  if (idx > 0 && idx < seriesParts.length) {
-    const p = seriesParts[idx - 1]?.post;
-    if (p) {
-      prevPost = { id: p.id, title: p.data.title, filePath: p.filePath };
-    }
-  }
-  if (idx >= 0 && idx < seriesParts.length - 1) {
-    const n = seriesParts[idx + 1]?.post;
-    if (n) {
-      nextPost = { id: n.id, title: n.data.title, filePath: n.filePath };
-    }
-  }
+  const seriesNav = getAdjacentPosts(
+    seriesParts.map(p => p.post),
+    post.id
+  );
+  prevPost = seriesNav.previous;
+  nextPost = seriesNav.next;
+} else {
+  const chronoNav = getAdjacentPosts(posts, post.id);
+  prevPost = chronoNav.previous;
+  nextPost = chronoNav.next;
 }
 
 // 5. Config & Helpers

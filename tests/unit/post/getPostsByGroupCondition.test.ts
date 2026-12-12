@@ -247,4 +247,22 @@ describe("getPostsByGroupCondition", () => {
 
     expect(result["Q1"]).toHaveLength(2);
   });
+
+  // Regression: "__proto__"/"constructor" keys resolved through Object.prototype
+  // on a plain {} record, so grouping threw "push is not a function".
+  it("should group posts under prototype-adjacent keys without throwing", () => {
+    const posts = [
+      createMockPost("p1", new Date("2024-01-01"), ["__proto__"]),
+      createMockPost("p2", new Date("2024-01-02"), ["constructor"]),
+      createMockPost("p3", new Date("2024-01-03"), ["__proto__"]),
+    ];
+
+    const result = getPostsByGroupCondition(posts, getPostFirstTag);
+
+    expect(result["__proto__"]).toHaveLength(2);
+    expect(result["constructor"]).toHaveLength(1);
+    expect(Object.keys(result)).toEqual(
+      expect.arrayContaining(["__proto__", "constructor"])
+    );
+  });
 });

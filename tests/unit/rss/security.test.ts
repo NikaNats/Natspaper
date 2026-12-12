@@ -19,6 +19,23 @@ describe("Security: URL Sanitization", () => {
     });
   });
 
+  // Regression: HTML-entity / control-character disguises decoded into a
+  // javascript: scheme when the Markdown is rendered into an href.
+  it("should reject entity- and control-obfuscated schemes", () => {
+    const obfuscated = [
+      'jav&#x09;ascript:alert(1)',
+      '&#106;avascript:alert(1)',
+      'javascript&#58;alert(1)',
+      'java&Tab;script:alert(1)',
+      'java\tscript:alert(1)',
+      'java\nscript:alert(1)',
+      '\x01javascript:alert(1)',
+    ];
+    obfuscated.forEach(url => {
+      expect(isSafeUrl(url), `URL should be rejected: ${url}`).toBe(false);
+    });
+  });
+
   it("should allow safe protocols and relative paths", () => {
     const safeUrls = [
       "https://natspaper.vercel.app/posts/system-design",

@@ -22,7 +22,12 @@ const locale = (
     : DEFAULT_LANG
 ) as Lang;
 
-const posts = await PostRepository.getByLocale(locale);
+// Fallback-aware, like the tag detail pages (/[locale]/tags/[tag]) and the
+// posts/archives listings: with getByLocale the ka index listed only the
+// single Georgian-native tag while 17 ka tag pages existed (and counts
+// disagreed with the detail pages they linked to — or failed to link to).
+const postsWithFallback = await PostRepository.getByLocaleWithFallback(locale);
+const posts = postsWithFallback.map(p => p.post);
 
 const tags = getUniqueTags(posts, locale)
   .map(tagItem => {

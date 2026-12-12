@@ -22,11 +22,14 @@ import type { Lang } from "@/i18n";
  * In output: 'static', we must explicitly define every path we want to catch.
  */
 export async function getStaticPaths() {
-  // Load every supported locale concurrently
+  // Fallback-aware, matching the post pages themselves: /ka/posts/<en-only>.md
+  // must redirect just like /ka/posts/<en-only> renders (with disclaimer).
   const postsByLocale = await Promise.all(
     SUPPORTED_LANGS.map(async locale => ({
       locale,
-      posts: await PostRepository.getByLocale(locale as Lang),
+      posts: (await PostRepository.getByLocaleWithFallback(locale as Lang)).map(
+        p => p.post
+      ),
     }))
   );
 

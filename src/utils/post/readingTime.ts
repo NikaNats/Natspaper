@@ -49,6 +49,17 @@ function readingTimeLabel(minutes: number, locale: Lang): string {
   return formatReadingTimeLocalized(minutes, lang, t("post.readingTime"));
 }
 
+/**
+ * Guard against non-finite / non-positive rates: `words / 0` is Infinity and
+ * `words / NaN` is NaN, both of which leaked through as "∞ min read" /
+ * "NaN min read" labels. Any unusable rate falls back to the site default.
+ */
+function normalizeWordsPerMinute(wordsPerMinute: number): number {
+  return Number.isFinite(wordsPerMinute) && wordsPerMinute > 0
+    ? wordsPerMinute
+    : FEATURES.readingTimeWPM;
+}
+
 export function calculateReadingTime(
   content: string,
   // REFACTORED: Default value comes from global settings
@@ -71,7 +82,10 @@ export function calculateReadingTime(
 
   // Calculate minutes: round up to ensure minimum accuracy
   // Math.ceil ensures "1 word" = "1 min read" (not "0 min read")
-  const minutes = Math.max(1, Math.ceil(words / wordsPerMinute));
+  const minutes = Math.max(
+    1,
+    Math.ceil(words / normalizeWordsPerMinute(wordsPerMinute))
+  );
 
   return {
     minutes,
@@ -202,7 +216,9 @@ export function calculateReadingTimeFromWords(
   wordsPerMinute: number = FEATURES.readingTimeWPM,
   locale: Lang = "en"
 ): ReadingTimeResult {
-  if (wordCount <= 0) {
+  // NaN <= 0 is false, so non-finite counts need an explicit guard —
+  // otherwise minutes/words propagate NaN/Infinity into the label.
+  if (!Number.isFinite(wordCount) || wordCount <= 0) {
     return {
       minutes: 1,
       words: 0,
@@ -211,7 +227,10 @@ export function calculateReadingTimeFromWords(
   }
 
   // Calculate minutes: round up to ensure minimum accuracy
-  const minutes = Math.max(1, Math.ceil(wordCount / wordsPerMinute));
+  const minutes = Math.max(
+    1,
+    Math.ceil(wordCount / normalizeWordsPerMinute(wordsPerMinute))
+  );
 
   return {
     minutes,

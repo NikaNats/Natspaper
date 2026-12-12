@@ -78,6 +78,19 @@ describe("Reading Time Calculator", () => {
         expect(result.words).toBe(0);
       });
 
+      // Regression: wpm 0/NaN produced "∞ min read" / "NaN min read".
+      it.each([0, -5, NaN, Infinity])(
+        "should fall back to the default rate for unusable WPM %s",
+        wpm => {
+          const result = calculateReadingTime(
+            new Array(400).fill("word").join(" "),
+            wpm
+          );
+          expect(result.minutes).toBe(2);
+          expect(result.displayText).toBe("2 min read");
+        }
+      );
+
       it("should handle whitespace-only content", () => {
         const result = calculateReadingTime("   \n\t   ");
         expect(result.words).toBe(0);
@@ -259,6 +272,17 @@ const code = "example";
         expect(result.minutes).toBe(1);
         expect(result.words).toBe(0);
       });
+
+      // Regression: NaN/Infinity word counts propagated into the label.
+      it.each([NaN, Infinity, -Infinity])(
+        "should handle non-finite word count %s",
+        count => {
+          const result = calculateReadingTimeFromWords(count);
+          expect(result.minutes).toBe(1);
+          expect(result.words).toBe(0);
+          expect(result.displayText).toBe("1 min read");
+        }
+      );
     });
 
     describe("Custom WPM", () => {

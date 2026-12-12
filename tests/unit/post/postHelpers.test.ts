@@ -192,6 +192,34 @@ describe("postHelpers", () => {
       expect(result.next).toBeNull();
     });
 
+    // Regression (PostDetails series override): at series boundaries the
+    // chronological neighbor leaked through, so Part 1 showed Part 2 as BOTH
+    // "Previous" and "Next", and Part 2 showed Part 1 as both. Series
+    // navigation must come solely from the ascending series list, with null
+    // at the boundaries.
+    it("series boundaries have no previous/next (no duplicate links)", () => {
+      const seriesPosts = [
+        {
+          id: "en/part-1",
+          data: { title: "Part 1" },
+          filePath: "src/content/blog/en/part-1.md",
+        },
+        {
+          id: "en/part-2",
+          data: { title: "Part 2" },
+          filePath: "src/content/blog/en/part-2.md",
+        },
+      ] as CollectionEntry<"blog">[];
+
+      const first = getAdjacentPosts(seriesPosts, "en/part-1");
+      expect(first.previous).toBeNull();
+      expect(first.next?.id).toBe("en/part-2");
+
+      const last = getAdjacentPosts(seriesPosts, "en/part-2");
+      expect(last.previous?.id).toBe("en/part-1");
+      expect(last.next).toBeNull();
+    });
+
     it("should work with two posts", () => {
       const twoPosts = [mockPosts.at(0), mockPosts.at(1)].filter((p): p is CollectionEntry<"blog"> => p !== undefined);
 

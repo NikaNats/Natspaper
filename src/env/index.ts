@@ -6,7 +6,7 @@
 
 import type { EnvSchema } from "./schema";
 import { ENV_DEFINITIONS } from "./schema";
-import type { ValidatorFn } from "./validators";
+import { isRequired, type ValidatorFn } from "./validators";
 
 // Extended schema definition with validators
 interface EnvDefinitionWithValidators {
@@ -57,6 +57,24 @@ class EnvironmentManager {
       const def = definition as EnvDefinitionWithValidators;
       const validators = def.validators || [];
       const severity = def.severity || "error"; // Default to error
+
+      // Honor the schema's `required` flag: value validators alone never
+      // report a missing variable (they are null-safe by design).
+      if (def.required) {
+        const requiredMessage = isRequired(value, key);
+        if (requiredMessage) {
+          const issue = {
+            variable: key,
+            message: requiredMessage,
+            severity,
+          };
+          if (severity === "error") {
+            this.errors.push(issue);
+          } else {
+            this.warnings.push(issue);
+          }
+        }
+      }
 
       for (const validator of validators) {
         const errorMessage = validator(value, key);

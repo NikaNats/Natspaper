@@ -82,6 +82,71 @@ export function buildPostLastmodMap(
 }
 
 /**
+ * Keys (`"{locale}/{slug}"`) of posts that exist *natively* in that locale —
+ * i.e. a source file is present, as opposed to a locale-fallback rendering of
+ * another locale's post. Fallback pages are `noindex` (PostDetails →
+ * Seo.astro) and must not be submitted to crawlers as indexable URLs.
+ */
+export function buildNativePostKeys(
+  contentDir: string = CONTENT_DIR
+): Set<string> {
+  const keys = new Set<string>();
+  for (const file of walk(contentDir)) {
+    const rel = path.relative(contentDir, file).split(path.sep);
+    const [locale, ...rest] = rel;
+    if (!locale || rest.length === 0) continue;
+    const slug = rest.join("/").replace(/\.mdx?$/, "").split("/").pop();
+    if (slug) keys.add(`${locale}/${slug}`);
+  }
+  return keys;
+}
+
+/**
+ * True when `/{locale}/posts/{slug}` renders a fallback (noindex) copy: the
+ * slug exists natively in some locale, but not in this one. Numeric segments
+ * are pagination (`/posts/2/`), never post slugs to exclude.
+ */
+export function isFallbackPostSlug(
+  nativeKeys: ReadonlySet<string>,
+  locale: string,
+  slug: string
+): boolean {
+  if (/^\d+$/.test(slug)) return false;
+  if (nativeKeys.has(`${locale}/${slug}`)) return false;
+  for (const key of nativeKeys) {
+    if (key.endsWith(`/${slug}`)) return true;
+  }
+  return false;
+}
+
+/**
+ * Sitemap inclusion policy for a built page URL:
+ * - the bare origin (a noindex language-redirect stub) is excluded;
+ * - 404 pages are excluded;
+ * - archives are excluded when the feature is disabled (URLs carry a
+ *   trailing slash, so normalize before comparing);
+ * - locale-fallback post pages are excluded (they are noindex by design).
+ */
+export function shouldIncludeSitemapPage(
+  url: string,
+  nativeKeys: ReadonlySet<string>,
+  showArchives: boolean
+): boolean {
+  const pathname = new URL(url).pathname;
+  if (pathname === "/") return false;
+  if (pathname.includes("/404")) return false;
+  const normalized = pathname.replace(/\/$/, "");
+  if (!showArchives && normalized.endsWith("/archives")) return false;
+  const postMatch = /^\/([^/]+)\/posts\/([^/]+)$/.exec(normalized);
+  if (postMatch?.[1] && postMatch[2]) {
+    if (isFallbackPostSlug(nativeKeys, postMatch[1], postMatch[2])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
  * Resolve `lastmod` for a sitemap URL, or `undefined` for non-post pages.
  * Matches `/{locale}/posts/{slug}/` but not paginated `/{locale}/posts/2/`.
  */

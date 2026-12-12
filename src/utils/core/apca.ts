@@ -50,16 +50,28 @@ function clampY(y: number): number {
   return y;
 }
 
-/** Parse a CSS hex string (#fff or #ffffff) to RgbColor */
+/**
+ * Parse a CSS hex string (#rgb, #rgba, #rrggbb, #rrggbbaa) to RgbColor.
+ * Alpha digits, when present, are ignored. Invalid input throws instead of
+ * silently returning black — `parseInt` produced NaN (→ 0) for garbage and
+ * misaligned channels for 4/8-digit forms, which would audit the wrong color.
+ */
 export function parseHex(hex: string): RgbColor {
-  let c = hex.trim().replace(/^#/, "");
-  if (c.length === 3) {
-    c = c
-      .split("")
-      .map(ch => ch + ch)
-      .join("");
+  const c = hex.trim().replace(/^#/, "");
+  if (
+    !/^(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(c)
+  ) {
+    throw new TypeError(`Invalid hex color: ${JSON.stringify(hex)}`);
   }
-  const num = Number.parseInt(c, 16);
+  const rgb =
+    c.length <= 4
+      ? c
+          .slice(0, 3)
+          .split("")
+          .map(ch => ch + ch)
+          .join("")
+      : c.slice(0, 6);
+  const num = Number.parseInt(rgb, 16);
   return {
     r: (num >> 16) & 255,
     g: (num >> 8) & 255,

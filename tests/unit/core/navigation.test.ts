@@ -26,6 +26,14 @@ describe("isActive()", () => {
     expect(isActive("/en/archives", "/tags", "en")).toBe(false);
   });
 
+  // Regression: the first-segment clause ignored the locale argument, so a
+  // path in another locale highlighted this locale's menu entry.
+  it("does not match a path in a different locale", () => {
+    expect(isActive("/ka/posts", "/posts", "en")).toBe(false);
+    expect(isActive("/ka/tags/angular", "/tags", "en")).toBe(false);
+    expect(isActive("/posts", "/posts", "en")).toBe(false);
+  });
+
   it("keeps the root path intact", () => {
     expect(isActive("/", "/posts", "en")).toBe(false);
   });

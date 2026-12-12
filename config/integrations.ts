@@ -12,10 +12,16 @@ import {
   LOCALE_CODES,
   SUPPORTED_LANGS,
 } from "../src/i18n/config";
-import { buildPostLastmodMap, lastmodForUrl } from "./sitemapLastmod";
+import {
+  buildPostLastmodMap,
+  buildNativePostKeys,
+  lastmodForUrl,
+  shouldIncludeSitemapPage,
+} from "./sitemapLastmod";
 
 export function getIntegrations() {
   const postLastmod = buildPostLastmodMap(SUPPORTED_LANGS, DEFAULT_LANG);
+  const nativePostKeys = buildNativePostKeys();
 
   // Build sitemap locales map from LOCALE_CODES
   const sitemapLocales: Record<string, string> = {};
@@ -28,21 +34,13 @@ export function getIntegrations() {
     finalizeDistIntegration(),
     validateMathMLIntegration(),
     sitemap({
-      // SEO: Filter configuration - exclude pages that shouldn't be indexed
-      filter: page => {
-        // Exclude archive pages if showArchives feature is disabled
-        if (!FEATURES.showArchives && page.endsWith("/archives")) return false;
-
-        // Exclude 404 error pages from sitemap
-        if (page.includes("/404")) return false;
-
-        // Exclude the bare origin: src/pages/index.astro is a noindex
-        // language-redirect stub, and sitemaps must list only canonical,
-        // indexable URLs (/en/ and /ka/ are those).
-        if (new URL(page).pathname === "/") return false;
-
-        return true;
-      },
+      // SEO: Filter configuration - exclude pages that shouldn't be indexed.
+      // Policy lives in shouldIncludeSitemapPage (unit-tested): bare origin
+      // (noindex redirect stub), 404s, archives when disabled, and
+      // locale-fallback post pages (noindex by design — submitting them as
+      // indexable URLs contradicts the robots meta Seo.astro emits).
+      filter: page =>
+        shouldIncludeSitemapPage(page, nativePostKeys, FEATURES.showArchives),
 
       // Internationalization support for multi-language sitemaps
       // Automatically generates alternate language links (hreflang)

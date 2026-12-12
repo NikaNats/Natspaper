@@ -31,6 +31,30 @@ describe("toPlainText()", () => {
     expect(Array.from(result)).toHaveLength(500);
   });
 
+  // Regression: blanket replaceAll("*"/"_") mangled identifiers/arithmetic,
+  // and the first-`]` link scan leaked nested-link URLs into descriptions.
+  it("keeps unpaired markers and intra-word underscores literal", () => {
+    expect(toPlainText("2 * 3 = 6")).toBe("2 * 3 = 6");
+    expect(toPlainText("use snake_case_name here")).toBe(
+      "use snake_case_name here"
+    );
+    expect(toPlainText("**unclosed")).toBe("**unclosed");
+  });
+
+  it("strips paired emphasis of every flavor", () => {
+    expect(toPlainText("**bold** and *italic*")).toBe("bold and italic");
+    expect(toPlainText("***both*** __strong__ _em_")).toBe("both strong em");
+  });
+
+  it("strips nested markdown links and images, dropping URLs", () => {
+    expect(
+      toPlainText("[see [inner] text](https://example.com/x) end")
+    ).toBe("see [inner] text end");
+    expect(toPlainText("![alt text](img.png) caption")).toBe(
+      "alt text caption"
+    );
+  });
+
   it("returns an empty string for empty input", () => {
     expect(toPlainText("")).toBe("");
   });

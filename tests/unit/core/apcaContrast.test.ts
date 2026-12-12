@@ -33,6 +33,24 @@ function getWcagRatio(hex1: string, hex2: string): number {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
+// Regression: invalid/4/8-digit hex silently parsed as black or misaligned
+// channels (parseInt on NaN → 0), so the audit measured the wrong color.
+describe("parseHex()", () => {
+  it("expands #rgb and ignores alpha in #rgba/#rrggbbaa", () => {
+    expect(parseHex("#abc")).toEqual({ r: 170, g: 187, b: 204 });
+    expect(parseHex("#abcd")).toEqual({ r: 170, g: 187, b: 204 });
+    expect(parseHex("#11223344")).toEqual({ r: 17, g: 34, b: 51 });
+    expect(parseHex("112233")).toEqual({ r: 17, g: 34, b: 51 });
+  });
+
+  it("throws on invalid input instead of returning black", () => {
+    expect(() => parseHex("not-a-color")).toThrow(TypeError);
+    expect(() => parseHex("")).toThrow(TypeError);
+    expect(() => parseHex("#12")).toThrow(TypeError);
+    expect(() => parseHex("#12345")).toThrow(TypeError);
+  });
+});
+
 describe("Design System Contrast Gates", () => {
   const lightBg = "#FAFAFA";
   const lightPrimaryText = "#212121";
