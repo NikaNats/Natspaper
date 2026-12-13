@@ -270,6 +270,22 @@ for (const dir of REQUIRED_ASSET_DIRS) {
   }
 }
 
+// ── 2b. Source Maps Must Not Ship ────────────────────────────────────
+// The Vercel adapter recursively copies dist/ into publicly served
+// .vercel/output/static under immutable caching, so any .map file in
+// dist/ becomes publicly downloadable (security-audit run-1 confirmed
+// informational). Production Vite config disables sourcemaps and
+// finalizeDist strips stragglers; this assertion catches regressions.
+log("\n🗺️  Source Maps:");
+{
+  const mapFiles = countFilesByExtension(path.join(projectRoot, "dist"), ".map");
+  if (mapFiles > 0) {
+    addError(`SOURCE MAPS SHIPPED: ${mapFiles} .map file(s) under dist/ (production builds must not emit source maps)`);
+  } else {
+    addPass("no .map files under dist/");
+  }
+}
+
 // ── 3. HTML Content Integrity ────────────────────────────────────────
 log("\n🔬 HTML Content Integrity:");
 for (const { file, markers } of HTML_CONTENT_CHECKS) {
