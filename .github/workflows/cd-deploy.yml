@@ -33,11 +33,14 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
+      # No pnpm cache restore in production jobs: PR workflows populate the
+      # same cache namespace after executing contributor code (security-audit
+      # run-1 cache-poisoning candidate). Frozen-lockfile installs fetch
+      # integrity-verified packages from the registry instead.
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -104,11 +107,14 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
+      # No pnpm cache restore in production jobs: PR workflows populate the
+      # same cache namespace after executing contributor code (security-audit
+      # run-1 cache-poisoning candidate). Frozen-lockfile installs fetch
+      # integrity-verified packages from the registry instead.
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

@@ -54,6 +54,11 @@ export default defineConfig({
             output: "mathml",
             strict: true,
             throwOnError: false,
+            // Bound plain macro-product expansion (measured in audit run-1:
+            // default 1000 allows ~B*1000 token work from small TeX).
+            // Argument-splice expansion is not counted by KaTeX and remains
+            // bounded only by workflow timeouts — see run REMEDIATION.md.
+            maxExpand: 200,
           },
         ],
         // First content image per document is the LCP candidate: eager + high
