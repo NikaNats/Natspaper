@@ -83,43 +83,133 @@ export function isCspGovernedScript(openingTag) {
   return JS_MIME_TYPES.has(essence) || CSP_GOVERNED_TYPES.has(essence);
 }
 
+/**
+ * Linear HTML comment stripper (monotonic indexOf scan). Semantically
+ * identical to /<!--[\s\S]*?-->\/g — including leaving an unclosed
+ * trailing comment in place — without the quadratic rescans that lazy
+ * `[\s\S]*?` suffers on adversarial unclosed `<!--` runs
+ * (security-audit run-1 measured the regex form).
+ */
+function stripHtmlComments(html) {
+  let out = "";
+  let pos = 0;
+  for (;;) {
+    const start = html.indexOf("<!--", pos);
+    if (start === -1) {
+      out += html.slice(pos);
+      break;
+    }
+    const end = html.indexOf("-->", start + 4);
+    if (end === -1) {
+      out += html.slice(pos);
+      break;
+    }
+    out += html.slice(pos, start);
+    pos = end + 3;
+  }
+  return out;
+}
+
+function findAllPositions(lower, needle) {
+  const positions = [];
+  let i = lower.indexOf(needle);
+  while (i !== -1) {
+    positions.push(i);
+    i = lower.indexOf(needle, i + needle.length);
+  }
+  return positions;
+}
+
+/**
+ * Linear paired-block scanner equivalent to the previous global lazy
+ * regexes: finds `<open...>` … first-close pairs in document order.
+ * All cursors (open search, `>` search, closer pointer) only move
+ * forward, so total work is O(n) even with many unclosed starts —
+ * the lazy-regex form rescanned to EOF per unclosed start (quadratic).
+ * `acceptOpening(openingTag)` mirrors the old lookaheads/governance:
+ * a rejected opening still consumes through its closer, exactly like
+ * a regex match that is then skipped by the caller.
+ */
+function scanPairedBlocks(clean, lower, openNeedle, closeNeedle, acceptOpening) {
+  const closers = findAllPositions(lower, closeNeedle);
+  const contents = [];
+  let pos = 0;
+  let gt = -1;
+  let ci = 0;
+  for (;;) {
+    const start = lower.indexOf(openNeedle, pos);
+    if (start === -1) break;
+    if (gt < start) gt = lower.indexOf(">", start);
+    if (gt === -1) break;
+    while (ci < closers.length && closers[ci] <= gt) ci++;
+    if (ci >= closers.length) break;
+    const closer = closers[ci];
+    const opening = clean.slice(start, gt + 1);
+    if (!acceptOpening || acceptOpening(opening)) {
+      // Hash the RAW bytes between the tags — browsers hash the exact
+      // document bytes, so trimming here would silently break the CSP.
+      // Empty content is skipped only because hashing "" is meaningless,
+      // not because whitespace is insignificant.
+      const content = clean.slice(gt + 1, closer);
+      if (content.trim().length > 0) contents.push(content);
+    }
+    pos = closer + closeNeedle.length;
+  }
+  return contents;
+}
+
 export function extractInlineContents(html) {
   // Strip HTML comments FIRST. Comments may legitimately contain the literal
   // text "<script>" (e.g. JSDoc-style notes rendered into output); a naive
-  // regex otherwise matches inside the comment and hashes everything from
+  // scan otherwise matches inside the comment and hashes everything from
   // there to the next </script> instead of the real script bytes — producing
   // CSP hashes that never match what the browser executes.
-  const clean = html.replace(/<!--[\s\S]*?-->/g, "");
-
-  const scripts = [];
-  const styles = [];
+  const clean = stripHtmlComments(html);
+  const lower = clean.toLowerCase();
 
   // Match <script>...</script> WITHOUT a src attribute (inline only).
   // NOTE: `\ssrc=` (whitespace + attribute name + equals) is deliberate.
   // A word-boundary pattern like \bsrc\b also matches data-src, which
   // would wrongly exclude inline scripts carrying that attribute.
-  const scriptRegex = /(<script(?![^>]*\ssrc=)[^>]*>)([\s\S]*?)<\/script>/gi;
-  let match;
-  while ((match = scriptRegex.exec(clean)) !== null) {
-    if (!isCspGovernedScript(match[1])) continue;
-    // Hash the RAW bytes between the tags — browsers hash the exact
-    // document bytes, so trimming here would silently break the CSP.
-    // Empty content is skipped only because hashing "" is meaningless,
-    // not because whitespace is insignificant.
-    const content = match[2];
-    if (content.trim().length > 0) scripts.push(content);
-  }
+  const scripts = scanPairedBlocks(clean, lower, "<script", "</script", opening =>
+    !/\ssrc=/i.test(opening.slice("<script".length)) && isCspGovernedScript(opening)
+  );
 
   // Match all <style>...</style> blocks. <style> elements cannot have an
   // href attribute, so no exclusion lookahead is needed (a data-href-style
   // attribute would otherwise be misdetected, same class of bug as src).
-  const styleRegex = /<style[^>]*>([\s\S]*?)<\/style>/gi;
-  while ((match = styleRegex.exec(clean)) !== null) {
-    const content = match[1];
-    if (content.trim().length > 0) styles.push(content);
-  }
+  const styles = scanPairedBlocks(clean, lower, "<style", "</style", null);
 
   return { scripts, styles };
+}
+
+/**
+ * Whether the document contains an inline governed module script
+ * (used by main()'s fail-closed check). Linear monotonic scan over
+ * opening tags; replaces a lazy-regex test with the same rescan hazard.
+ */
+export function hasInlineModuleScript(html) {
+  const clean = stripHtmlComments(html);
+  const lower = clean.toLowerCase();
+  let pos = 0;
+  let gt = -1;
+  for (;;) {
+    const start = lower.indexOf("<script", pos);
+    if (start === -1) return false;
+    if (gt < start) gt = lower.indexOf(">", start);
+    if (gt === -1) return false;
+    const opening = clean.slice(start, gt + 1);
+    if (!/\ssrc=/i.test(opening.slice("<script".length)) && isCspGovernedScript(opening)) {
+      const typeMatch = /\stype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(opening);
+      const raw = (typeMatch?.[1] ?? typeMatch?.[2] ?? typeMatch?.[3] ?? "")
+        .trim()
+        .toLowerCase()
+        .split(";")[0]
+        .trim();
+      if (raw === "module") return true;
+    }
+    pos = gt + 1;
+  }
 }
 
 // ── 3. Compute SHA-256 hash in CSP format ───────────────────────────
@@ -149,12 +239,11 @@ const styleHashes = new Set();
 // Inline *module* scripts make Astro's ClientRouter inject a
 // `data:application/javascript,` sentinel, which this CSP (no `data:` in
 // script-src) blocks. Fail the build rather than ship broken navigation.
-const inlineModuleRegex = /<script(?![^>]*\ssrc=)[^>]*\stype=["']?module["']?[^>]*>/i;
 const inlineModuleOffenders = [];
 
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
-  if (inlineModuleRegex.test(html.replace(/<!--[\s\S]*?-->/g, ""))) {
+  if (hasInlineModuleScript(html)) {
     inlineModuleOffenders.push(path.relative(projectRoot, file));
   }
   const { scripts, styles } = extractInlineContents(html);

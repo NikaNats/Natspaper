@@ -94,6 +94,26 @@ describe('Tag Utilities', () => {
       expect(uniqueTags[0]?.tag).toBe('alpha');
       expect(uniqueTags[1]?.tag).toBe('zebra');
     });
+
+    // Regression (security-audit run-1): dedup was O(T^2) via findIndex and
+    // getPostsByTag re-slugified all tags per distinct tag (O(D*T)).
+    // 4000 distinct tags on one post took ~9s per aggregation context
+    // pre-fix; with Set dedup + per-post slug caching this is linear and
+    // completes well within the default test timeout.
+    it('should aggregate many distinct tags efficiently and correctly', () => {
+      const manyTags = Array.from({ length: 4000 }, (_, i) => String(i));
+      const posts = [
+        createMockBlogPost("post1", new Date("2025-01-01"), null, true, {
+          data: { tags: manyTags }
+        }),
+      ];
+
+      const uniqueTags = getUniqueTags(posts);
+
+      expect(uniqueTags).toHaveLength(4000);
+      expect(getPostsByTag(posts, '3999')).toHaveLength(1);
+      expect(getPostsByTag(posts, '0')).toHaveLength(1);
+    });
   });
 
   describe('getPostsByTag', () => {

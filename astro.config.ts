@@ -6,6 +6,7 @@ import { SITE } from "./src/config";
 import { DEFAULT_LANG, SUPPORTED_LANGS } from "./src/i18n/config";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
+import { remarkGuardCodeFences } from "./src/lib/remark-guard-code-fences.mjs";
 import { rehypeEagerFirstImage } from "./src/lib/rehype-eager-first-image.mjs";
 import { rehypeFigureCaptions } from "./src/lib/rehype-figure-captions.mjs";
 import { rehypeScrollableTables } from "./src/lib/rehype-scrollable-tables.mjs";
@@ -40,7 +41,10 @@ export default defineConfig({
       // modDatetime is author-curated frontmatter (single source of truth for
       // the page, JSON-LD and sitemap <lastmod>); it is never derived from
       // git, where formatting/lint commits would read as content revisions.
-      remarkPlugins: [remarkMath],
+      // remarkGuardCodeFences runs on mdast before rehype/expressive-code:
+      // trims leading fence blank lines and clamps numeric meta ranges
+      // (security-audit run-1 build-time amplification shapes).
+      remarkPlugins: [remarkMath, remarkGuardCodeFences],
       rehypePlugins: [
         [
           rehypeKatex,

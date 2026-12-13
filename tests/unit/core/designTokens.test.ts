@@ -139,4 +139,68 @@ describe("DTCG 2025.10 Design Tokens Format Specification", () => {
       /Unmapped semantic token/
     );
   });
+
+  // Regression (security-audit run-1): token scalars were interpolated
+  // verbatim into shipped CSS, allowing '; }' rule injection from a
+  // crafted token value (measured end-to-end: payload reached the built
+  // stylesheet bundle). Malformed values must now throw at compile time.
+  const withLightToken = (token: unknown) => ({
+    semantic: {
+      light: { text: { primary: token } },
+      dark: {},
+    },
+  });
+
+  it("throws on a non-numeric oklch component payload", () => {
+    const payload = withLightToken({
+      $type: "color",
+      $value: {
+        colorSpace: "oklch",
+        components: [
+          "0.44); } body::after{content:'x'} :root{--x:oklch(0.44",
+          0.015,
+          260,
+        ],
+      },
+    });
+    expect(() => compileTokens(payload)).toThrow(/finite number/);
+  });
+
+  it("throws on a malformed hex color payload", () => {
+    const payload = withLightToken({
+      $type: "color",
+      $value: { colorSpace: "srgb", hex: "#fff; } body{display:none} :root{--x:#fff" },
+    });
+    expect(() => compileTokens(payload)).toThrow(/Invalid hex color/);
+  });
+
+  it("throws on a dimension with a breakout unit", () => {
+    const payload = withLightToken({
+      $type: "dimension",
+      $value: { value: 1, unit: "rem; } body{display:none}" },
+    });
+    expect(() => compileTokens(payload)).toThrow(/Invalid CSS unit/);
+  });
+
+  it("throws on a scalar string containing CSS terminators", () => {
+    const payload = withLightToken({
+      $type: "color",
+      $value: "red; } body{display:none}",
+    });
+    expect(() => compileTokens(payload)).toThrow(/Unsafe token value/);
+  });
+
+  it("escapes quotes/backslashes in fontFamily entries", () => {
+    const doc = {
+      primitive: {
+        font: { base: { $type: "fontFamily", $value: ['A"B\\C'] } },
+      },
+      semantic: {
+        light: { text: { primary: { $value: "{primitive.font.base}" } } },
+        dark: {},
+      },
+    };
+    const css = compileTokens(doc);
+    expect(css).toContain('"A\\"B\\\\C"');
+  });
 });

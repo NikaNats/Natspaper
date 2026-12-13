@@ -17,23 +17,24 @@ interface Tag {
  * @returns Array of unique tags with slug and display name
  */
 const getUniqueTags = (posts: CollectionEntry<"blog">[], locale?: string) => {
-  const tags: Tag[] = posts
-    .filter(postFilter)
-    .flatMap(post => post.data.tags)
-    .map(tag => {
+  // Linear dedup via Set: the previous findIndex-inside-filter was
+  // O(T^2) in total tag occurrences (security-audit run-1 measured
+  // quadratic aggregation on unbounded tag cardinality).
+  const seen = new Set<string>();
+  const tags: Tag[] = [];
+  for (const post of posts.filter(postFilter)) {
+    for (const tag of post.data.tags) {
       const tagSlug = slugifyStr(tag);
+      if (seen.has(tagSlug)) continue;
+      seen.add(tagSlug);
       // If locale is provided, use translated name, otherwise use original tag
       const tagName = locale
         ? getI18n(locale as "en" | "ka").tTag(tagSlug)
         : tag;
-      return { tag: tagSlug, tagName };
-    })
-    .filter(
-      (value, index, self) =>
-        self.findIndex(tag => tag.tag === value.tag) === index
-    )
-    .sort((tagA, tagB) => tagA.tag.localeCompare(tagB.tag));
-  return tags;
+      tags.push({ tag: tagSlug, tagName });
+    }
+  }
+  return tags.sort((tagA, tagB) => tagA.tag.localeCompare(tagB.tag));
 };
 
 export default getUniqueTags;

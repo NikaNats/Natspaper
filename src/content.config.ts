@@ -150,8 +150,12 @@ const blog = defineCollection({
        * @default ["others"]
        */
       tags: z
-        .array(z.string().trim().toLowerCase())
+        .array(z.string().trim().toLowerCase().max(100))
         .min(1, "At least one tag is required")
+        // Generous cardinality ceiling (real posts use single digits);
+        // bounds build-time tag aggregation work on contributor content
+        // (security-audit run-1 quadratic-aggregation candidate).
+        .max(100, "At most 100 tags per post")
         .default(["others"]),
 
       /**

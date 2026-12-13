@@ -48,14 +48,30 @@ function listHtmlFiles(dirPath: string): string[] {
 }
 
 /** Lowercased tag names used inside every <math>…</math> block of `html`. */
-function collectMathTagNames(html: string): string[] {
-  // Lightweight tag scan without extra deps
-  const mathBlocks = html.match(/<math[\s\S]*?<\/math>/gi) ?? [];
-  return mathBlocks.flatMap(block =>
-    Array.from(block.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9-]*)/g), m =>
-      m[1]!.toLowerCase()
-    )
-  );
+export function collectMathTagNames(html: string): string[] {
+  // Linear indexOf scan (monotonic cursors). The previous global lazy
+  // regex /<math[\s\S]*?<\/math>/gi rescanned to EOF for every unclosed
+  // "<math" start — quadratic on pages whose raw-text content (e.g. a
+  // <style> block in contributor MDX) contains literal "<math>" text
+  // with no later "</math>" (security-audit run-1, measured). Semantics
+  // match the non-greedy regex: first closer after each start wins, and
+  // scanning resumes after it; an unclosed start ends the scan.
+  const lower = html.toLowerCase();
+  const names: string[] = [];
+  let pos = 0;
+  for (;;) {
+    const start = lower.indexOf("<math", pos);
+    if (start === -1) break;
+    const closeStart = lower.indexOf("</math>", start);
+    if (closeStart === -1) break;
+    const closeEnd = closeStart + "</math>".length;
+    const block = html.slice(start, closeEnd);
+    for (const m of block.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9-]*)/g)) {
+      names.push(m[1]!.toLowerCase());
+    }
+    pos = closeEnd;
+  }
+  return names;
 }
 
 export function validateMathMLIntegration(): AstroIntegration {
