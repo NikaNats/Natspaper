@@ -42,7 +42,6 @@ export interface Props {
   variant?: "h2" | "h3";
   wordCount?: number;
   tags?: string[];
-  featured?: boolean;
   isFallback?: boolean;
   originalLocale?: Lang;
 }
@@ -57,7 +56,6 @@ const {
   variant = "h2",
   wordCount = 0,
   tags = [],
-  featured = false,
   isFallback = false,
   originalLocale,
 } = Astro.props;
@@ -86,19 +84,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
 
 <li class="post-card" data-testid="post-card">
   <a {href} class="post-card__link" aria-label={t("a11y.readPost", { title })}>
-    <article
-      class:list={[
-        "post-card__article",
-        { "post-card__article--featured": featured },
-      ]}
-    >
-      {/* Featured Badge */}
-      {featured && (
-        <div class="post-card__badge">
-          <span>{t("post.featured")}</span>
-        </div>
-      )}
-
+    <article class="post-card__article">
       {/* Language Fallback Badge */}
       {isFallback && originalLocale && (
         <div class="post-card__badge post-card__badge--language">
@@ -182,13 +168,10 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
     /* Fluid padding - scales 320px → 1280px */
     --card-padding: clamp(1rem, 0.75rem + 1vw, 1.5rem);
 
-    /* An open list separated by hairlines instead of boxed cards: fewer
-       edges on screen means lower visual complexity, and the eye scans
-       titles down one aligned left edge. */
+    /* An open list grouped by whitespace alone: no boxes, no rules. The eye
+       scans titles down one aligned left edge. */
     position: relative;
     padding-block: var(--card-padding);
-    border-block-start: 1px solid
-      color-mix(in oklab, var(--color-border) 55%, transparent);
   }
 
   /* Featured Badge */
