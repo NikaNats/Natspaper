@@ -8,12 +8,10 @@ import Hero from "@/components/features/Hero.astro";
 import Socials from "@/components/features/Socials.astro";
 import PostListItem from "@/components/post/PostListItem.astro";
 import { getSocials } from "@/data/socials";
-import { getI18n, type Lang } from "@/i18n";
+import type { Lang } from "@/i18n";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
 import { getPostSlug } from "@/utils/post";
-import { slugifyStr } from "@/utils/core/slugify";
 import postFilter from "@/utils/post/postFilter";
-import { FEATURES } from "@/config";
 import profilePic from "@/assets/images/me.jpeg";
 
 export const getStaticPaths = (() => {
@@ -28,37 +26,20 @@ const locale = (
     : DEFAULT_LANG
 ) as Lang;
 
-const { tTag } = getI18n(locale);
-
 // Same source as the Posts page: native posts first, English fallbacks fill
 // the gaps on the Georgian site so the home page is never empty.
 const posts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
   ({ post }) => postFilter(post)
 );
 // Selected writing: posts flagged `featured: true` in frontmatter (max 3).
-// They are left out of "Latest" so the two lists never repeat each other.
+// The newest posts stand in until something is marked featured, so the home
+// page is never empty. Everything else lives on the Posts page.
 const MAX_SELECTED = 3;
-const selectedPosts = posts
-  .filter(({ post }) => post.data.featured)
-  .slice(0, MAX_SELECTED);
-const selectedIds = new Set(selectedPosts.map(({ post }) => post.id));
-const latestPosts = posts
-  .filter(({ post }) => !selectedIds.has(post.id))
-  .slice(0, FEATURES.postPerIndex);
-
-// Topics: tags ranked by how many posts use them.
-const tagCounts = new Map<string, number>();
-for (const { post } of posts) {
-  for (const tag of post.data.tags) {
-    const slug = slugifyStr(tag);
-    tagCounts.set(slug, (tagCounts.get(slug) ?? 0) + 1);
-  }
-}
-const MAX_TOPICS = 10;
-const topics = [...tagCounts.entries()]
-  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  .slice(0, MAX_TOPICS)
-  .map(([slug, count]) => ({ slug, name: tTag(slug), count }));
+const featuredPosts = posts.filter(({ post }) => post.data.featured);
+const selectedPosts = (featuredPosts.length > 0 ? featuredPosts : posts).slice(
+  0,
+  MAX_SELECTED
+);
 
 const socials = getSocials();
 
@@ -68,13 +49,10 @@ const homeContentByLocale: Record<
     role: string;
     intro: string[];
     aboutCta: string;
-    latest: string;
     selected: string;
     subscribe: string;
     rss: string;
     allPosts: string;
-    topics: string;
-    allTopics: string;
     photoAlt: string;
   }
 > = {
@@ -89,13 +67,10 @@ const homeContentByLocale: Record<
       occasional reflection.`,
     ],
     aboutCta: "About me & CV",
-    latest: "Latest writing",
     selected: "Selected writing",
     subscribe: "Get new posts in your feed reader:",
     rss: "RSS feed",
     allPosts: "All posts",
-    topics: "Topics",
-    allTopics: "All tags",
     photoAlt: "Portrait of Nika Natsvlishvili",
   },
   ka: {
@@ -109,13 +84,10 @@ const homeContentByLocale: Record<
       ფიქრები.`,
     ],
     aboutCta: "ჩემ შესახებ და CV",
-    latest: "ბოლო სტატიები",
     selected: "რჩეული სტატიები",
     subscribe: "ახალი სტატიები შენს RSS მკითხველში:",
     rss: "RSS არხი",
     allPosts: "ყველა სტატია",
-    topics: "თემები",
-    allTopics: "ყველა თეგი",
     photoAlt: "ნიკა ნაცვლიშვილის პორტრეტი",
   },
 };
@@ -154,6 +126,9 @@ const content = homeContentByLocale[locale];
           <h2 id="selected-heading" class="home__section-title">
             {content.selected}
           </h2>
+          <a href={`/${locale}/posts/`} class="home__more">
+            {content.allPosts} <span aria-hidden="true">→</span>
+          </a>
         </div>
         <ul class="home__posts">
           {selectedPosts.map(({ post, isFallback, originalLocale }) => (
@@ -165,60 +140,13 @@ const content = homeContentByLocale[locale];
               slug={getPostSlug(post.id)}
               isFallback={isFallback}
               originalLocale={originalLocale}
+              divided={false}
             />
           ))}
         </ul>
       </section>
     )}
 
-    {latestPosts.length > 0 && (
-      <section class="home__section" aria-labelledby="latest-heading">
-        <div class="home__section-head">
-          <h2 id="latest-heading" class="home__section-title">
-            {content.latest}
-          </h2>
-          <a href={`/${locale}/posts/`} class="home__more">
-            {content.allPosts} <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <ul class="home__posts">
-          {latestPosts.map(({ post, isFallback, originalLocale }) => (
-            <PostListItem
-              title={post.data.title}
-              description={post.data.description}
-              pubDatetime={post.data.pubDatetime}
-              timezone={post.data.timezone}
-              slug={getPostSlug(post.id)}
-              isFallback={isFallback}
-              originalLocale={originalLocale}
-            />
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {topics.length > 0 && (
-      <section class="home__section" aria-labelledby="topics-heading">
-        <div class="home__section-head">
-          <h2 id="topics-heading" class="home__section-title">
-            {content.topics}
-          </h2>
-          <a href={`/${locale}/tags/`} class="home__more">
-            {content.allTopics} <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <ul class="home__topics">
-          {topics.map(({ slug, name, count }) => (
-            <li>
-              <a href={`/${locale}/tags/${slug}/`} class="home__topic">
-                {name}
-                <span class="home__topic-count">{count}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
     <p class="home__subscribe">
       {content.subscribe}{" "}
       <a href={`/${locale}/rss.xml`} class="home__subscribe-link">
@@ -264,8 +192,7 @@ const content = homeContentByLocale[locale];
   }
 
   .home__cta:focus-visible,
-  .home__more:focus-visible,
-  .home__topic:focus-visible {
+  .home__more:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
@@ -328,8 +255,11 @@ const content = homeContentByLocale[locale];
   .home__posts {
     margin: 0;
     padding: 0;
-    border-block-end: 1px solid
-      color-mix(in oklab, var(--color-border) 55%, transparent);
+  }
+
+  /* Rows are grouped by whitespace alone, so give each one more air. */
+  .home__posts :global(.post-row--plain .post-row__link) {
+    padding-block: 1.125rem;
   }
 
   .home__subscribe {
@@ -341,41 +271,6 @@ const content = homeContentByLocale[locale];
   .home__subscribe-link {
     color: var(--color-accent);
     text-underline-offset: 0.2em;
-  }
-
-  .home__topics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0.5rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .home__topic {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.4rem;
-    padding: 0.35rem 0.8rem;
-    border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    color: var(--color-foreground);
-    text-decoration: none;
-    transition:
-      border-color 0.15s ease,
-      color 0.15s ease;
-  }
-
-  .home__topic:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-  }
-
-  .home__topic-count {
-    font-size: 0.75rem;
-    color: var(--color-text-secondary);
-    font-variant-numeric: tabular-nums;
   }
 </style>
 
