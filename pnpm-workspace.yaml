@@ -40,6 +40,10 @@ overrides:
   # Keep the WASI runtime pair on the stable line; @napi-rs/wasm-runtime
   # otherwise resolves an @emnapi/runtime 2.x beta that is ABI-incompatible
   # with @emnapi/core 1.x and crashes `astro check`.
+  # GHSA css-what stack overflow (parse + stringify) and selector
+  # delimiter re-emission, all patched in 8.1.0. svgo 4.1.0 (via astro)
+  # still asks for ^7; css-what 8 keeps the parse/stringify API svgo uses.
+  css-what: ">=8.1.0"
   "@emnapi/core": "^1.11.3"
   "@emnapi/runtime": "^1.11.3"
 
