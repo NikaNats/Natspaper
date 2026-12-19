@@ -62,8 +62,8 @@ const navLinkClasses =
   <!-- Topics -->
   {tags.length > 0 && (
     <nav aria-label={t("a11y.postTags")} class="mb-12 space-y-3">
-      <div class="flex items-center gap-2 text-xs font-bold tracking-widest text-text-secondary uppercase">
-        <IconHash class="size-3.5 opacity-60" /> <span>{t("tags.topics")}</span>
+      <div class="text-[0.8125rem] font-bold tracking-[0.08em] text-text-secondary uppercase">
+        {t("tags.topics")}
       </div>
       <ul class="flex flex-wrap gap-2">
         {tags.map(tag => (

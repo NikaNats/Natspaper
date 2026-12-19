@@ -19,6 +19,10 @@ export interface Props {
   slug: string;
   isFallback?: boolean;
   originalLocale?: Lang;
+  /** Extra text (e.g. tags) matched by the search page filter. */
+  keywords?: string;
+  /** Heading level of the title; 3 under a section h2, 2 directly under h1. */
+  headingLevel?: 2 | 3;
 }
 
 const {
@@ -29,7 +33,10 @@ const {
   slug,
   isFallback = false,
   originalLocale,
+  keywords,
+  headingLevel = 3,
 } = Astro.props;
+const Heading = headingLevel === 2 ? "h2" : "h3";
 
 const { lang } = getI18n(Astro.currentLocale as Lang);
 const href = getPostUrl(lang, slug);
@@ -37,14 +44,14 @@ const date = new Date(pubDatetime);
 const formatted = formatDate(date, lang, "short", timezone ?? SITE.timezone);
 ---
 
-<li class="post-row" data-testid="home-post-item">
+<li class="post-row" data-testid="home-post-item" data-keywords={keywords}>
   <a {href} class="post-row__link">
-    <h3
+    <Heading
       class="post-row__title"
       transition:name={getPostTitleTransitionName(slug)}
     >
       {title}
-    </h3>
+    </Heading>
     <p class="post-row__meta">
       <time datetime={date.toISOString()}>{formatted}</time>
       {isFallback && originalLocale && (

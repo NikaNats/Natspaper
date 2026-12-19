@@ -4,6 +4,7 @@ import { NAVIGATION, FEATURES } from "@/config";
 import LanguagePicker from "../features/LanguagePicker.astro";
 import IconMoon from "@/assets/icons/IconMoon.svg";
 import IconSunHigh from "@/assets/icons/IconSunHigh.svg";
+import IconSearch from "@/assets/icons/IconSearch.svg";
 import { getI18n } from "@/i18n";
 import type { UIKey } from "@/i18n/dictionaries/ui";
 
@@ -42,6 +43,21 @@ const navLinks = NAVIGATION.filter(
   {/* Visual separator between navigation items and utilities */}
   <li class="hidden md:flex items-center px-1 select-none" aria-hidden="true">
     <span class="inline-block h-4 w-[1px] bg-border"></span>
+  </li>
+
+  <li>
+    <a
+      href={`/${locale}/search/`}
+      data-testid="nav-search"
+      class:list={{
+        "active-nav text-accent": isActive(currentPath, "/search", locale),
+      }}
+      class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md p-2 text-foreground no-underline transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:min-w-9 md:p-2"
+      title={t("nav.search")}
+      aria-label={t("nav.search")}
+    >
+      <IconSearch class="size-7 md:size-4.5" aria-hidden="true" />
+    </a>
   </li>
 
   {FEATURES.lightAndDarkMode && (
