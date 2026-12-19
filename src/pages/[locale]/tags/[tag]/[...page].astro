@@ -83,7 +83,7 @@ const pageContent = pageContentByLocale[locale as Lang];
       {pageContent.tagPrefix}
       <span transition:name={tag}>{tagName}</span>
     </h1>
-    <ul class="space-y-6">
+    <ul class="border-b border-border/55">
       {page.data
         .filter(item => item !== undefined)
         .map(item => (

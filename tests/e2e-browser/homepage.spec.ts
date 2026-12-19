@@ -51,7 +51,7 @@ test.describe('Home Page - E2E Tests', () => {
   test('should keep shared post title transition key from homepage to article page', async ({ browserName }) => {
     test.skip(browserName === 'webkit', 'View Transitions are not reliable on WebKit in this suite');
 
-    const featuredCards = page.getByTestId('featured-post-card');
+    const featuredCards = page.getByTestId('home-post-item');
     const featuredCount = await featuredCards.count();
 
     let sourceCard = featuredCards.first();

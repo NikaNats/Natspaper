@@ -85,18 +85,23 @@
     h2 {
       @apply mb-5;
       margin-block-start: 3rem;
-      /* Scales: 1.5rem (24px) → 2.25rem (36px) */
-      font-size: clamp(1.5rem, 1.15rem + 1.75vw, 2.25rem);
+      /* Root is 18px, so this is ~23px → 27px. Kept clearly below the post
+         title (~45px) so section headings read as structure, not as a
+         second title: a modular step of ~1.25–1.5 between levels. */
+      font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+      line-height: 1.25;
     }
     h3 {
       @apply mt-8 mb-4;
-      /* Scales: 1.25rem (20px) → 1.875rem (30px) */
-      font-size: clamp(1.25rem, 1rem + 1.25vw, 1.875rem);
+      /* ~20px → 22.5px */
+      font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+      font-weight: 650;
     }
     h4 {
       @apply mt-6 mb-3;
-      /* Scales: 1.125rem (18px) → 1.5rem (24px) */
-      font-size: clamp(1.125rem, 0.95rem + 0.875vw, 1.5rem);
+      /* ~19px → 20px */
+      font-size: clamp(1.0625rem, 1rem + 0.15vw, 1.125rem);
+      font-weight: 600;
     }
     h5 {
       @apply mt-5 mb-2;
@@ -536,10 +541,10 @@
      * ============================================
      * Scales smoothly from 320px mobile to 4K (2560px+)
      * min: 1.75rem (28px) - Readable on smallest screens
-     * max: 4rem (64px) - Impactful on 4K without overwhelming
+     * max: 3rem (48px) - Confident without shouting
      * preferred: 1.25rem + 3.5vw - Smooth transition curve
      */
-    font-size: clamp(1.75rem, 1.25rem + 3.5vw, 4rem);
+    font-size: clamp(1.875rem, 1.25rem + 2.5vw, 3rem);
     /* -0.025em is optimal for large headings: tight but not cramped */
     letter-spacing: -0.025em;
     text-wrap: balance;

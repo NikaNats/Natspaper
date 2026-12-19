@@ -6,11 +6,14 @@ import Header from "@/components/layout/Header.astro";
 import Footer from "@/components/layout/Footer.astro";
 import Hero from "@/components/features/Hero.astro";
 import Socials from "@/components/features/Socials.astro";
-import FeaturedPostCard from "@/components/post/FeaturedPostCard.astro";
+import PostListItem from "@/components/post/PostListItem.astro";
 import { getSocials } from "@/data/socials";
 import { getI18n, type Lang } from "@/i18n";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
-import { getPostUrl } from "@/utils/post";
+import { getPostSlug } from "@/utils/post";
+import { slugifyStr } from "@/utils/core/slugify";
+import postFilter from "@/utils/post/postFilter";
+import { FEATURES } from "@/config";
 import profilePic from "@/assets/images/me.jpeg";
 
 export const getStaticPaths = (() => {
@@ -25,58 +28,81 @@ const locale = (
     : DEFAULT_LANG
 ) as Lang;
 
-const { t } = getI18n(locale);
-const sortedPosts = await PostRepository.getByLocale(locale);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
+const { tTag } = getI18n(locale);
+
+// Same source as the Posts page: native posts first, English fallbacks fill
+// the gaps on the Georgian site so the home page is never empty.
+const posts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
+  ({ post }) => postFilter(post)
+);
+const latestPosts = posts.slice(0, FEATURES.postPerIndex);
+
+// Topics: tags ranked by how many posts use them.
+const tagCounts = new Map<string, number>();
+for (const { post } of posts) {
+  for (const tag of post.data.tags) {
+    const slug = slugifyStr(tag);
+    tagCounts.set(slug, (tagCounts.get(slug) ?? 0) + 1);
+  }
+}
+const MAX_TOPICS = 10;
+const topics = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, MAX_TOPICS)
+  .map(([slug, count]) => ({ slug, name: tTag(slug), count }));
+
 const socials = getSocials();
 
-const heroContentByLocale: Record<
+const homeContentByLocale: Record<
   Lang,
   {
-    tagline: string;
-    techStack?: string[];
-    additionalContent: string[];
+    role: string;
+    intro: string[];
+    aboutCta: string;
+    latest: string;
+    allPosts: string;
+    topics: string;
+    allTopics: string;
+    photoAlt: string;
   }
 > = {
   en: {
-    tagline: "Explorer of Ideas | ex.Physicist | Software Engineer",
-    techStack: ["Physics", "Software Development", "Philosophy", "Cognition"],
-    additionalContent: [
-      `Hello, I'm <strong>Nika</strong>. Although I work as a software engineer, my background is rooted in Physics. 
-      My Bachelor's degree in the field instilled in me a deep desire not merely to build systems, but to understand 
-      the fundamental laws that govern our universe.`,
-
-      `I am passionate about the art of <strong>thinking</strong> itself. I view coding, mathematics, and philosophy 
-      as distinct languages for a singular pursuit: cognition. I am driven by the joy of problem-solving—whether 
-      it involves deciphering a complex system architecture or exploring the nature of reality.`,
-
-      `This website is a digital reflection of my curiosity. Here, you will find a blend of 
-      <strong>technical research, personal observations, and life reflections</strong>. It serves as a chronicle 
-      of my learning journey and my efforts to make sense of the world.`,
+    role: "Software engineer and former physicist",
+    intro: [
+      `I build backend systems in .NET, currently at Georgia's national
+      Information Technology Agency. I studied physics first, and it left me
+      wanting to understand the laws underneath a system, not only to build it.`,
+      `Here I write about software architecture, physics, philosophy and
+      cognition: technical deep dives, notes from experiments and the
+      occasional reflection.`,
     ],
+    aboutCta: "About me & CV",
+    latest: "Latest writing",
+    allPosts: "All posts",
+    topics: "Topics",
+    allTopics: "All tags",
+    photoAlt: "Portrait of Nika Natsvlishvili",
   },
   ka: {
-    tagline: "იდეების მკვლევარი | ექს-ფიზიკოსი | ინჟინერი",
-    techStack: ["ფიზიკა", "პროგრამული განვითარება", "ფილოსოფია", "შემეცნება"],
-    additionalContent: [
-      `გამარჯობა, მე <strong>ნიკა</strong> ვარ. პროფესიით პროგრამული ინჟინერი გახლავართ, თუმცა ფიზიკის ბაკალავრის ხარისხს ვფლობ. 
-      ამ განათლემ არა მხოლოდ ახალი სისტემების შექმნის სურვილი გამიღვიძა, არამედ იმ ფუნდამენტური კანონების ღრმად გააზრების ინტერესიც, 
-      რომლებიც სამყაროს მართავს.`,
-
-      `გატაცებული ვარ <strong>აზროვნების პროცესით</strong>. კოდს, მათემატიკასა და ფილოსოფიას აღვიქვამ, როგორც შემეცნების 
-      სხვადასხვა ენას. ჩემი მთავარი მოტივაცია პრობლემების გადაწყვეტაშია — იქნება ეს რთული სისტემური 
-      არქიტექტურის აგება თუ რეალობის ბუნების კვლევა.`,
-
-      `ეს ვებგვერდი ჩემი ცნობისმოყვარეობის ანარეკლია. აქ იხილავთ სტატიებს მრავალფეროვან თემებზე: 
-      <strong>ტექნიკურ კვლევებს, პირად დაკვირვებებსა და ცხოვრებისეულ რეფლექსიებს</strong>. ეს არის სივრცე, 
-      სადაც აღვწერ ჩემი განვითარების გზას და სამყაროს გააზრების მცდელობებს.`,
+    role: "პროგრამული ინჟინერი და ყოფილი ფიზიკოსი",
+    intro: [
+      `ვქმნი ბექენდ სისტემებს .NET-ზე, ამჟამად ინფორმაციული ტექნოლოგიების
+      სააგენტოში. ჯერ ფიზიკა ვისწავლე და მისგან დამრჩა სურვილი, არა მხოლოდ
+      ავაგო სისტემა, არამედ გავიგო ის კანონები, რომლებიც მის საფუძველშია.`,
+      `აქ ვწერ პროგრამული არქიტექტურის, ფიზიკის, ფილოსოფიისა და შემეცნების
+      შესახებ: ტექნიკური კვლევები, ექსპერიმენტების ჩანაწერები და ზოგჯერ
+      ფიქრები.`,
     ],
+    aboutCta: "ჩემ შესახებ და CV",
+    latest: "ბოლო სტატიები",
+    allPosts: "ყველა სტატია",
+    topics: "თემები",
+    allTopics: "ყველა თეგი",
+    photoAlt: "ნიკა ნაცვლიშვილის პორტრეტი",
   },
 };
 
-const heroContent = heroContentByLocale[
-  locale
-] as (typeof heroContentByLocale)["en"];
+const content = homeContentByLocale[locale];
 ---
 
 <Layout>
@@ -84,36 +110,70 @@ const heroContent = heroContentByLocale[
   <main
     id="main-content"
     data-layout="index"
-    class="mx-auto flex min-h-[calc(100svh-5rem)] w-full max-w-app flex-col items-center justify-center px-4 py-8"
+    class="home mx-auto w-full max-w-app px-4"
   >
     <Hero
-      name="Nika Natsvlishvili"
-      tagline={heroContent.tagline}
-      additionalContent={heroContent.additionalContent}
+      name={locale === "ka" ? "ნიკა ნაცვლიშვილი" : "Nika Natsvlishvili"}
+      role={content.role}
+      intro={content.intro}
       profileImage={profilePic}
-      profileAlt={locale === "en" ? "Nika Natsvlishvili" : "ნიკა ნაცვლიშვილი"}
-      techStack={heroContent.techStack}
+      profileAlt={content.photoAlt}
     >
+      <a slot="actions" href={`/${locale}/about/`} class="home__cta">
+        {content.aboutCta}
+        <span aria-hidden="true">→</span>
+      </a>
       {socials.length > 0 && (
-        <div slot="socials">
+        <div slot="socials" class="home__socials">
           <Socials links={socials} />
         </div>
       )}
     </Hero>
 
-    {featuredPosts.length > 0 && (
-      <section
-        id="featured-posts"
-        class="w-full pt-[clamp(4rem,10vh,7.5rem)] pb-[clamp(2.5rem,8vh,5rem)]"
-      >
-        <h2 class="mb-6 text-2xl font-bold">{t("hero.featuredPosts")}</h2>
-        <ul class="grid gap-4 sm:grid-cols-2">
-          {featuredPosts.map(({ data, id, body }) => (
-            <FeaturedPostCard
-              href={getPostUrl(locale, id)}
-              frontmatter={data}
-              body={body}
+    {latestPosts.length > 0 && (
+      <section class="home__section" aria-labelledby="latest-heading">
+        <div class="home__section-head">
+          <h2 id="latest-heading" class="home__section-title">
+            {content.latest}
+          </h2>
+          <a href={`/${locale}/posts/`} class="home__more">
+            {content.allPosts} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ul class="home__posts">
+          {latestPosts.map(({ post, isFallback, originalLocale }) => (
+            <PostListItem
+              title={post.data.title}
+              description={post.data.description}
+              pubDatetime={post.data.pubDatetime}
+              timezone={post.data.timezone}
+              slug={getPostSlug(post.id)}
+              isFallback={isFallback}
+              originalLocale={originalLocale}
             />
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {topics.length > 0 && (
+      <section class="home__section" aria-labelledby="topics-heading">
+        <div class="home__section-head">
+          <h2 id="topics-heading" class="home__section-title">
+            {content.topics}
+          </h2>
+          <a href={`/${locale}/tags/`} class="home__more">
+            {content.allTopics} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ul class="home__topics">
+          {topics.map(({ slug, name, count }) => (
+            <li>
+              <a href={`/${locale}/tags/${slug}/`} class="home__topic">
+                {name}
+                <span class="home__topic-count">{count}</span>
+              </a>
+            </li>
           ))}
         </ul>
       </section>
@@ -121,6 +181,145 @@ const heroContent = heroContentByLocale[
   </main>
   <Footer />
 </Layout>
+
+<style>
+  .home {
+    padding-block: clamp(3rem, 8vh, 6rem) clamp(2rem, 6vh, 4rem);
+  }
+
+  .home__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 9999px;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .home__cta span {
+    transition: transform 0.15s ease;
+  }
+
+  @media (hover: hover) {
+    .home__cta:hover {
+      background: color-mix(in oklab, var(--color-foreground) 85%, transparent);
+    }
+    .home__cta:hover span {
+      transform: translateX(2px);
+    }
+  }
+
+  .home__cta:focus-visible,
+  .home__more:focus-visible,
+  .home__topic:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* Socials sit beside the CTA, left-aligned, slightly quieter. */
+  .home__socials :global(> div) {
+    justify-content: flex-start;
+    gap: 0.25rem;
+  }
+
+  .home__socials :global(a) {
+    color: var(--color-text-secondary);
+  }
+
+  .home__socials :global(a:hover) {
+    color: var(--color-foreground);
+  }
+
+  .home__section {
+    max-width: none;
+    padding-inline: 0;
+    margin-block-start: clamp(3.5rem, 9vh, 5.5rem);
+  }
+
+  .home__section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 0.75rem;
+  }
+
+  .home__section-title {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  :global(html[lang="ka"]) .home__section-title {
+    /* Georgian has no case: tracking alone reads as a label. */
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 0.875rem;
+  }
+
+  .home__more {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .home__more:hover {
+    color: var(--color-accent);
+  }
+
+  .home__posts {
+    margin: 0;
+    padding: 0;
+    border-block-end: 1px solid
+      color-mix(in oklab, var(--color-border) 55%, transparent);
+  }
+
+  .home__topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home__topic {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .home__topic:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .home__topic-count {
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
 
 <script>
   document.addEventListener("astro:page-load", () => {

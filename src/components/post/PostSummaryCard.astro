@@ -134,7 +134,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
         >
           {visibleTags.map(tag => (
             <span class="post-card__tag" role="listitem">
-              #{tag}
+              {tag}
             </span>
           ))}
           {hiddenTagsCount > 0 && (
@@ -184,44 +184,13 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
     /* Fluid padding - scales 320px → 1280px */
     --card-padding: clamp(1rem, 0.75rem + 1vw, 1.5rem);
 
+    /* An open list separated by hairlines instead of boxed cards: fewer
+       edges on screen means lower visual complexity, and the eye scans
+       titles down one aligned left edge. */
     position: relative;
-    padding: var(--card-padding);
-    border-radius: 0.75rem;
-    border: 1px solid color-mix(in oklab, var(--color-border) 40%, transparent);
-    background: color-mix(in oklab, var(--color-muted) 30%, transparent);
-
-    /* Smooth transitions */
-    transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease,
-      box-shadow 0.2s ease,
-      transform 0.2s ease;
-  }
-
-  /* Hover & Focus States */
-  .post-card__link:hover .post-card__article,
-  .post-card__link:focus-visible .post-card__article {
-    border-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
-    background: color-mix(in oklab, var(--color-muted) 50%, transparent);
-    box-shadow: 0 4px 12px -4px
-      color-mix(in oklab, var(--color-accent) 15%, transparent);
-  }
-
-  /* Subtle lift on hover */
-  .post-card__link:hover .post-card__article {
-    transform: translateY(-2px);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .post-card__link:hover .post-card__article {
-      transform: none;
-    }
-  }
-
-  /* Featured variant */
-  .post-card__article--featured {
-    border-left: 4px solid var(--color-accent);
-    background: color-mix(in oklab, var(--color-muted) 20%, transparent);
+    padding-block: var(--card-padding);
+    border-block-start: 1px solid
+      color-mix(in oklab, var(--color-border) 55%, transparent);
   }
 
   /* Featured Badge */
@@ -310,11 +279,10 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
 
   /* Individual Tag */
   .post-card__tag {
-    padding: clamp(0.1875rem, 0.125rem + 0.125vw, 0.25rem)
-      clamp(0.5rem, 0.375rem + 0.25vw, 0.625rem);
+    padding: 0.125rem 0.5rem;
     border-radius: 9999px;
-    background: var(--color-muted);
-    font-size: clamp(0.6875rem, 0.625rem + 0.125vw, 0.75rem);
+    border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
+    font-size: 0.75rem;
     font-weight: 500;
     color: var(--color-text-secondary);
     transition:
@@ -324,7 +292,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
 
   .post-card__link:hover .post-card__tag,
   .post-card__link:focus-visible .post-card__tag {
-    background: color-mix(in oklab, var(--color-accent) 10%, transparent);
+    border-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
     /* Theme-adaptive: see .post-card__badge */
     color: color-mix(
       in oklab,
@@ -383,7 +351,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
     }
 
     .post-card__description {
-      max-width: 90%;
+      max-width: 38rem;
     }
   }
 </style>

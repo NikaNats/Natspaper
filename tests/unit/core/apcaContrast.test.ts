@@ -52,12 +52,12 @@ describe("parseHex()", () => {
 });
 
 describe("Design System Contrast Gates", () => {
-  const lightBg = "#FAFAFA";
-  const lightPrimaryText = "#212121";
-  const lightSecondaryText = "#595959";
-  const darkBg = "#141517";
-  const darkPrimaryText = "#EBEBEB";
-  const darkBorder = "#65686E";
+  const lightBg = "#FBFAF7";
+  const lightPrimaryText = "#1E1A16";
+  const lightSecondaryText = "#5A544F";
+  const darkBg = "#13110F";
+  const darkPrimaryText = "#EAE7E3";
+  const darkBorder = "#6C6864";
 
   it("satisfies WCAG 2.2 AA Hard Gate (≥ 4.5:1) for body text", () => {
     expect(getWcagRatio(lightPrimaryText, lightBg)).toBeGreaterThanOrEqual(4.5);

@@ -1,0 +1,136 @@
+---
+/**
+ * Compact post row for the home page: title, date and a one-line summary.
+ * The whole row is one link target (Fitts's law: a bigger target is faster
+ * to hit), while the title keeps the shared view-transition name so the
+ * heading morphs into the article page.
+ */
+import { getPostTitleTransitionName, getPostUrl } from "@/utils/post";
+import { getI18n, type Lang } from "@/i18n";
+import { LANGUAGES } from "@/i18n/config";
+import { SITE } from "@/config";
+import { formatDate } from "@/utils/i18n/date";
+
+export interface Props {
+  title: string;
+  description: string;
+  pubDatetime: Date;
+  timezone?: string;
+  slug: string;
+  isFallback?: boolean;
+  originalLocale?: Lang;
+}
+
+const {
+  title,
+  description,
+  pubDatetime,
+  timezone,
+  slug,
+  isFallback = false,
+  originalLocale,
+} = Astro.props;
+
+const { lang } = getI18n(Astro.currentLocale as Lang);
+const href = getPostUrl(lang, slug);
+const date = new Date(pubDatetime);
+const formatted = formatDate(date, lang, "short", timezone ?? SITE.timezone);
+---
+
+<li class="post-row" data-testid="home-post-item">
+  <a {href} class="post-row__link">
+    <h3
+      class="post-row__title"
+      transition:name={getPostTitleTransitionName(slug)}
+    >
+      {title}
+    </h3>
+    <p class="post-row__meta">
+      <time datetime={date.toISOString()}>{formatted}</time>
+      {isFallback && originalLocale && (
+        <span class="post-row__lang" lang={originalLocale}>
+          · {LANGUAGES[originalLocale]}
+        </span>
+      )}
+    </p>
+    <p class="post-row__desc">{description}</p>
+  </a>
+</li>
+
+<style>
+  .post-row {
+    list-style: none;
+    border-block-start: 1px solid
+      color-mix(in oklab, var(--color-border) 55%, transparent);
+  }
+
+  .post-row__link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1.5rem;
+    row-gap: 0.375rem;
+    padding-block: 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 0.25rem;
+  }
+
+  .post-row__link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  .post-row__title {
+    grid-column: 1;
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+    color: var(--color-foreground);
+    text-wrap: balance;
+    transition: color 0.15s ease;
+  }
+
+  .post-row__meta {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding-block-start: 0.2rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-row__desc {
+    grid-column: 1;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (hover: hover) {
+    .post-row__link:hover .post-row__title {
+      color: var(--color-accent);
+    }
+  }
+
+  /* Phones: stack the date under the title instead of a squeezed column. */
+  @media (max-width: 36rem) {
+    .post-row__link {
+      grid-template-columns: 1fr;
+    }
+    .post-row__meta {
+      grid-column: 1;
+      grid-row: auto;
+      padding: 0;
+      order: -1;
+    }
+  }
+</style>
