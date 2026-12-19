@@ -5,39 +5,39 @@
 
 main {
   /* Surface Tokens */
-  --color-canvas-default: #fafafa;
-  --color-canvas-subtle: #f1f2f5;
+  --color-canvas-default: #fbfaf7;
+  --color-canvas-subtle: #f4f2ee;
   --color-canvas-overlay: #ffffff;
-  --color-canvas-inset: #e8e9ed;
+  --color-canvas-inset: #ece9e4;
 
   /* Border Tokens */
-  --color-border-default: #c9cdd3;
-  --color-border-muted: rgba(201, 205, 211, 0.7);
+  --color-border-default: #d1cdc7;
+  --color-border-muted: rgba(209, 205, 199, 0.7);
   --color-neutral-muted: rgba(0, 0, 0, 0.04);
 
   /* Typography Tokens */
-  --color-fg-default: #212121;
-  --color-fg-muted: #595959;
-  --color-fg-subtle: #757575;
+  --color-fg-default: #1e1a16;
+  --color-fg-muted: #5a544f;
+  --color-fg-subtle: #7a746e;
 
   /* Interaction & Accent Tokens */
-  --color-accent-fg: #005fcc;
-  --color-accent-emphasis: #005fcc;
-  --color-accent-muted: rgba(0, 95, 204, 0.15);
-  --color-accent-subtle: rgba(0, 95, 204, 0.06);
+  --color-accent-fg: #145ec1;
+  --color-accent-emphasis: #145ec1;
+  --color-accent-muted: rgba(20, 94, 193, 0.15);
+  --color-accent-subtle: rgba(20, 94, 193, 0.06);
 
   /* Primary Action Button */
-  --color-btn-primary-bg: #005fcc;
-  --color-btn-primary-hover-bg: #004fb0;
+  --color-btn-primary-bg: #145ec1;
+  --color-btn-primary-hover-bg: #004cad;
   --color-btn-primary-text: #ffffff;
   --color-btn-primary-border: transparent;
 
   /* Standard Buttons */
   --color-btn-bg: #ffffff;
-  --color-btn-border: #c9cdd3;
-  --color-btn-text: #212121;
-  --color-btn-hover-bg: #f1f2f5;
-  --color-btn-hover-border: #757575;
+  --color-btn-border: #d1cdc7;
+  --color-btn-text: #1e1a16;
+  --color-btn-hover-bg: #f4f2ee;
+  --color-btn-hover-border: #7a746e;
 
   font-family:
     Inter,
@@ -80,7 +80,7 @@ main,
 
 .gsc-comment-box:focus-within {
   border-color: var(--color-accent-fg);
-  box-shadow: 0 0 0 2px rgba(0, 95, 204, 0.15);
+  box-shadow: 0 0 0 2px rgba(20, 94, 193, 0.15);
 }
 
 .gsc-comment-box-tabs {
@@ -192,7 +192,7 @@ main,
 }
 
 .gsc-comment-content pre {
-  background-color: #f0f0f0 !important;
+  background-color: #f2f0ec !important;
   border: 1px solid var(--color-border-default) !important;
   border-radius: 8px !important;
   padding: 12px !important;
@@ -201,8 +201,8 @@ main,
 }
 
 .gsc-comment-content code:not(pre code) {
-  background-color: #f0f0f0;
-  color: #212121;
+  background-color: #f2f0ec;
+  color: #1e1a16;
   padding: 2px 6px;
   border-radius: 4px;
   font-family: "JetBrains Mono", ui-monospace, monospace;
