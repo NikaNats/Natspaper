@@ -61,7 +61,7 @@ const {
 } = Astro.props;
 
 // Get translations for current locale
-const { t, lang } = getI18n(Astro.currentLocale as Lang);
+const { t, lang, tTag } = getI18n(Astro.currentLocale as Lang);
 
 // Polymorphic Heading for semantic flexibility
 const Heading = variant;
@@ -87,13 +87,14 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
     <article class="post-card__article">
       {/* Language Fallback Badge */}
       {isFallback && originalLocale && (
-        <div class="post-card__badge post-card__badge--language">
-          <span>{LANGUAGES[originalLocale]}</span>
+        <div class="post-card__badge">
+          <span lang={originalLocale}>{LANGUAGES[originalLocale]}</span>
         </div>
       )}
 
       {/* Title */}
       <Heading
+        lang={originalLocale}
         class="post-card__title"
         transition:name={getPostTitleTransitionName(slug)}
       >
@@ -107,7 +108,9 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
       </div>
 
       {/* Description */}
-      <p class="post-card__description">{description}</p>
+      <p lang={originalLocale} class="post-card__description">
+        {description}
+      </p>
 
       {/* Tags */}
       {visibleTags.length > 0 && (
@@ -118,7 +121,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
         >
           {visibleTags.map(tag => (
             <span class="post-card__tag" role="listitem">
-              {tag}
+              {tTag(tag)}
             </span>
           ))}
           {hiddenTagsCount > 0 && (
@@ -174,8 +177,9 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
     padding-block: var(--card-padding);
   }
 
-  /* Featured Badge */
+  /* Language badge */
   .post-card__badge {
+    width: fit-content;
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -183,7 +187,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
     padding: 0.125rem 0.625rem;
     border-radius: 9999px;
     background: color-mix(in oklab, var(--color-accent) 10%, transparent);
-    font-size: clamp(0.6875rem, 0.625rem + 0.125vw, 0.75rem);
+    font-size: 0.8125rem;
     font-weight: 600;
     /* Mix toward the foreground, not black: darkens in light mode and
        lightens in dark mode, so contrast improves in both themes. */
@@ -192,18 +196,6 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
       var(--color-accent) 85%,
       var(--color-foreground)
     );
-  }
-
-  /* Language Badge - Different styling */
-  .post-card__badge--language {
-    background: color-mix(
-      in oklab,
-      var(--color-orange, #f97316) 10%,
-      transparent
-    );
-    color: var(--color-orange, #f97316);
-    margin-block-start: 0;
-    display: inline-flex;
   }
 
   /* Title - Fluid typography */
@@ -263,7 +255,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
     padding: 0.125rem 0.5rem;
     border-radius: 9999px;
     border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--color-text-secondary);
     transition:
@@ -283,7 +275,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
   }
 
   .post-card__tag-overflow {
-    font-size: clamp(0.6875rem, 0.625rem + 0.125vw, 0.75rem);
+    font-size: 0.8125rem;
     color: var(--color-text-secondary);
   }
 

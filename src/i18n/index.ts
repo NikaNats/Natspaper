@@ -105,3 +105,10 @@ export function getCurrentLocale(pathname: string): Lang | undefined {
   const firstSegment = pathname.split("/").find(Boolean);
   return isValidLanguage(firstSegment) ? firstSegment : undefined;
 }
+
+const tagTranslators = supportedLangs.map(createTagTranslator);
+export function searchKeywords(tags: string[]): string {
+  return tags
+    .flatMap(tag => [tag, ...tagTranslators.map(translate => translate(tag))])
+    .join(" ");
+}

@@ -21,7 +21,10 @@ const finalCopyrightText =
   })();
 ---
 
-<footer class:list={["w-full", { "mt-auto": !noMarginTop }]}>
+<footer
+  lang={Astro.currentLocale}
+  class:list={["w-full", { "mt-auto": !noMarginTop }]}
+>
   <div class="flex flex-col items-center gap-1 text-sm text-text-secondary">
     {/* REFACTORED: The component simply renders the text it's given. */}
     <p>{finalCopyrightText}</p>

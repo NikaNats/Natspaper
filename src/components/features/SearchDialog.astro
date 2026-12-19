@@ -59,7 +59,10 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
           data-testid="search-dialog-input"
         />
         <button type="button" class="search-dialog__close" data-search-close>
-          <kbd>Esc</kbd>
+          <kbd class="hidden md:inline">Esc</kbd>
+          <span class="text-2xl md:hidden" aria-hidden="true">
+            ×
+          </span>
           <span class="sr-only">{t("search.close")}</span>
         </button>
       </div>
@@ -478,6 +481,7 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
 
         const title = document.createElement("span");
         title.className = "search-result__title";
+        if (entry.l) title.lang = "en";
         appendHighlighted(title, entry.t, terms);
 
         const meta = document.createElement("span");
@@ -486,6 +490,7 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
 
         const desc = document.createElement("span");
         desc.className = "search-result__desc";
+        if (entry.l) desc.lang = "en";
         appendHighlighted(desc, entry.d, terms);
 
         link.append(title, meta, desc);

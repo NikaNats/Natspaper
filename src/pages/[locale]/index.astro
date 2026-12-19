@@ -10,7 +10,7 @@ import PostListItem from "@/components/post/PostListItem.astro";
 import { getSocials } from "@/data/socials";
 import type { Lang } from "@/i18n";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
-import { getPostSlug } from "@/utils/post";
+import { getPostSlug, getPostUrl } from "@/utils/post";
 import postFilter from "@/utils/post/postFilter";
 import profilePic from "@/assets/images/me.jpeg";
 
@@ -31,16 +31,22 @@ const locale = (
 const posts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
   ({ post }) => postFilter(post)
 );
-// Selected writing: posts flagged `featured: true` in frontmatter (max 3).
-// The newest posts stand in until something is marked featured, so the home
-// page is never empty. Everything else lives on the Posts page.
-const MAX_SELECTED = 3;
-const featuredPosts = posts.filter(({ post }) => post.data.featured);
-const selectedPosts = (featuredPosts.length > 0 ? featuredPosts : posts).slice(
-  0,
-  MAX_SELECTED
-);
 
+const latest = posts.slice(0, 2);
+const selectedPosts = posts
+  .filter(item => item.post.data.featured && !latest.includes(item))
+  .slice(0, 3);
+const series = new Map<string, typeof posts>();
+for (const item of posts) {
+  const id = item.post.data.series?.id;
+  if (id) {
+    const parts = series.get(id) ?? [];
+    parts.push(item);
+    series.set(id, parts);
+  }
+}
+for (const parts of series.values())
+  parts.sort((a, b) => a.post.data.series!.order - b.post.data.series!.order);
 const socials = getSocials();
 
 const homeContentByLocale: Record<
@@ -48,6 +54,7 @@ const homeContentByLocale: Record<
   {
     role: string;
     intro: string[];
+    bio: string;
     selected: string;
     allPosts: string;
     photoAlt: string;
@@ -55,13 +62,11 @@ const homeContentByLocale: Record<
 > = {
   en: {
     role: "Software engineer and former physicist",
-    intro: [
-      `I build backend systems in .NET, currently at Georgia's national
+    bio: `I build backend systems in .NET, currently at Georgia's national
       Information Technology Agency. I studied physics first, and it left me
       wanting to understand the laws underneath a system, not only to build it.`,
-      `Here I write about software architecture, physics, philosophy and
-      cognition: technical deep dives, notes from experiments and the
-      occasional reflection.`,
+    intro: [
+      "I write about software architecture, physics, philosophy and cognition.",
     ],
     selected: "Selected writing",
     allPosts: "All posts",
@@ -69,13 +74,11 @@ const homeContentByLocale: Record<
   },
   ka: {
     role: "პროგრამული ინჟინერი და ყოფილი ფიზიკოსი",
-    intro: [
-      `ვქმნი ბექენდ სისტემებს .NET-ზე, ამჟამად ინფორმაციული ტექნოლოგიების
+    bio: `ვქმნი ბექენდ სისტემებს .NET-ზე, ამჟამად ინფორმაციული ტექნოლოგიების
       სააგენტოში. ჯერ ფიზიკა ვისწავლე და მისგან დამრჩა სურვილი, არა მხოლოდ
       ავაგო სისტემა, არამედ გავიგო ის კანონები, რომლებიც მის საფუძველშია.`,
-      `აქ ვწერ პროგრამული არქიტექტურის, ფიზიკის, ფილოსოფიისა და შემეცნების
-      შესახებ: ტექნიკური კვლევები, ექსპერიმენტების ჩანაწერები და ზოგჯერ
-      ფიქრები.`,
+    intro: [
+      "ვწერ პროგრამულ არქიტექტურაზე, ფიზიკაზე, ფილოსოფიასა და შემეცნებაზე.",
     ],
     selected: "რჩეული სტატიები",
     allPosts: "ყველა სტატია",
@@ -107,39 +110,96 @@ const content = homeContentByLocale[locale];
       )}
     </Hero>
 
-    {selectedPosts.length > 0 && (
-      <section class="home__section" aria-labelledby="selected-heading">
-        <div class="home__section-head">
-          <h2 id="selected-heading" class="home__section-title">
-            {content.selected}
-          </h2>
-          <a href={`/${locale}/posts/`} class="home__more">
-            {content.allPosts} <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <ul class="home__posts">
-          {selectedPosts.map(({ post, isFallback, originalLocale }) => (
-            <PostListItem
-              title={post.data.title}
-              description={post.data.description}
-              pubDatetime={post.data.pubDatetime}
-              timezone={post.data.timezone}
-              slug={getPostSlug(post.id)}
-              isFallback={isFallback}
-              originalLocale={originalLocale}
-              divided={false}
-            />
-          ))}
-        </ul>
-      </section>
+    <details class="home__bio">
+      <summary>{locale === "ka" ? "ჩემ შესახებ" : "About me"}</summary>
+      <p>{content.bio}</p>
+    </details>
+    {[
+      {
+        id: "latest",
+        title: locale === "ka" ? "უახლესი სტატიები" : "Latest posts",
+        items: latest,
+      },
+      { id: "selected", title: content.selected, items: selectedPosts },
+    ].map(
+      ({ id, title, items }) =>
+        items.length > 0 && (
+          <section class="home__section" aria-labelledby={id}>
+            <div class="home__section-head">
+              <h2 id={id} class="home__section-title">
+                {title}
+              </h2>
+              {id === "latest" && (
+                <a href={`/${locale}/posts/`} class="home__more">
+                  {content.allPosts} <span aria-hidden="true">→</span>
+                </a>
+              )}
+            </div>
+            <ul class="home__posts">
+              {items.map(({ post, isFallback, originalLocale }) => (
+                <PostListItem
+                  title={post.data.title}
+                  description={post.data.description}
+                  pubDatetime={post.data.pubDatetime}
+                  timezone={post.data.timezone}
+                  slug={getPostSlug(post.id)}
+                  isFallback={isFallback}
+                  originalLocale={originalLocale}
+                  divided={false}
+                />
+              ))}
+            </ul>
+          </section>
+        )
+    )}
+    {Array.from(series.values()).map(
+      parts =>
+        parts.length > 1 && (
+          <section class="home__section">
+            <h2 class="home__section-title">
+              {locale === "ka" ? "სერია" : "Series"} ·{" "}
+              <span lang={parts[0]?.originalLocale}>
+                {parts[0]?.post.data.series?.title}
+              </span>
+            </h2>
+            <ol class="list-decimal ps-5">
+              {parts.map(({ post, originalLocale }) => (
+                <li>
+                  <a
+                    class="inline-block py-2 hover:underline"
+                    lang={originalLocale}
+                    href={getPostUrl(locale, getPostSlug(post.id))}
+                  >
+                    {post.data.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
     )}
   </main>
   <Footer />
 </Layout>
 
 <style>
+  .home__bio summary {
+    cursor: pointer;
+    color: var(--color-accent);
+    padding-block: 0.6rem;
+    width: fit-content;
+  }
+  .home__bio p {
+    max-width: 62ch;
+    line-height: 1.8;
+  }
+  .home__section {
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: 1.25rem;
+  }
+
   .home {
-    padding-block: clamp(3rem, 8vh, 6rem) clamp(2rem, 6vh, 4rem);
+    padding-block: clamp(1.5rem, 5vh, 3rem) clamp(2rem, 6vh, 4rem);
   }
 
   /* Socials sit beside the CTA, left-aligned, slightly quieter. */
@@ -159,11 +219,12 @@ const content = homeContentByLocale[locale];
   .home__section {
     max-width: none;
     padding-inline: 0;
-    margin-block-start: clamp(3.5rem, 9vh, 5.5rem);
+    margin-block-start: clamp(1.25rem, 3vh, 2rem);
   }
 
   .home__section-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
@@ -179,7 +240,7 @@ const content = homeContentByLocale[locale];
     color: var(--color-text-secondary);
   }
 
-  :global(html[lang="ka"]) .home__section-title {
+  :global(html:lang(ka)) .home__section-title {
     /* Georgian has no case: tracking alone reads as a label. */
     text-transform: none;
     letter-spacing: 0.02em;
