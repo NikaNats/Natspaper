@@ -47,11 +47,11 @@ const {
   <Picture
     src={profileImage}
     formats={["avif", "webp"]}
-    widths={[72, 144, 216]}
-    sizes="72px"
+    widths={[88, 176, 264]}
+    sizes="88px"
     alt={profileAlt}
-    width={72}
-    height={72}
+    width={88}
+    height={88}
     class="hero__image"
     loading="eager"
     fetchpriority="high"
@@ -90,10 +90,13 @@ const {
   }
 
   .hero__image {
-    width: 4.5rem;
-    height: 4.5rem;
-    border-radius: 50%;
+    width: 5.5rem;
+    height: 5.5rem;
+    /* Rounded square instead of a circle: shows more of the portrait and
+       reads as calmer next to the left-aligned text. */
+    border-radius: 1.25rem;
     object-fit: cover;
+    object-position: center 25%;
     /* A hairline ring keeps the photo's edge crisp on both themes. */
     box-shadow: 0 0 0 1px
       color-mix(in oklab, var(--color-foreground) 12%, transparent);

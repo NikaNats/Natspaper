@@ -50,8 +50,6 @@ const homeContentByLocale: Record<
     intro: string[];
     aboutCta: string;
     selected: string;
-    subscribe: string;
-    rss: string;
     allPosts: string;
     photoAlt: string;
   }
@@ -68,8 +66,6 @@ const homeContentByLocale: Record<
     ],
     aboutCta: "About me & CV",
     selected: "Selected writing",
-    subscribe: "Get new posts in your feed reader:",
-    rss: "RSS feed",
     allPosts: "All posts",
     photoAlt: "Portrait of Nika Natsvlishvili",
   },
@@ -85,8 +81,6 @@ const homeContentByLocale: Record<
     ],
     aboutCta: "ჩემ შესახებ და CV",
     selected: "რჩეული სტატიები",
-    subscribe: "ახალი სტატიები შენს RSS მკითხველში:",
-    rss: "RSS არხი",
     allPosts: "ყველა სტატია",
     photoAlt: "ნიკა ნაცვლიშვილის პორტრეტი",
   },
@@ -146,13 +140,6 @@ const content = homeContentByLocale[locale];
         </ul>
       </section>
     )}
-
-    <p class="home__subscribe">
-      {content.subscribe}{" "}
-      <a href={`/${locale}/rss.xml`} class="home__subscribe-link">
-        {content.rss}
-      </a>
-    </p>
   </main>
   <Footer />
 </Layout>
@@ -260,17 +247,6 @@ const content = homeContentByLocale[locale];
   /* Rows are grouped by whitespace alone, so give each one more air. */
   .home__posts :global(.post-row--plain .post-row__link) {
     padding-block: 1.125rem;
-  }
-
-  .home__subscribe {
-    margin: 3rem 0 0;
-    font-size: 0.9375rem;
-    color: var(--color-text-secondary);
-  }
-
-  .home__subscribe-link {
-    color: var(--color-accent);
-    text-underline-offset: 0.2em;
   }
 </style>
 
