@@ -1,0 +1,69 @@
+---
+/**
+ * TL;DR box under the article header, from the optional `tldr` frontmatter.
+ * A short bulleted summary lets skimmers decide quickly whether to read on
+ * and gives readers a scaffold for the sections that follow.
+ */
+import { getI18n, type Lang } from "@/i18n";
+
+export interface Props {
+  points?: string[];
+  locale: Lang;
+  /** BCP 47 tag of the article body (may differ from the UI locale) */
+  lang?: string;
+}
+
+const { points = [], locale, lang } = Astro.props;
+const { t } = getI18n(locale);
+---
+
+{points.length > 0 && (
+  <aside
+    class="key-points"
+    aria-labelledby="key-points-heading"
+    data-testid="key-points"
+  >
+    <h2 id="key-points-heading" class="key-points__heading">
+      {t("post.keyPoints")}
+    </h2>
+    <ul class="key-points__list" lang={lang}>
+      {points.map(point => (
+        <li>{point}</li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<style>
+  .key-points {
+    margin-block: 2rem 2.5rem;
+    padding: 1.25rem 1.5rem;
+    border-inline-start: 3px solid var(--color-accent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: var(--color-muted);
+  }
+
+  .key-points__heading {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .key-points__list {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    list-style: disc;
+    line-height: 1.6;
+  }
+
+  .key-points__list li + li {
+    margin-top: 0.35rem;
+  }
+
+  .key-points__list li::marker {
+    color: var(--color-accent);
+  }
+</style>

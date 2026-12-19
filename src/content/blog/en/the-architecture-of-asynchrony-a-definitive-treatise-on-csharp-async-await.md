@@ -2,6 +2,7 @@
 author: Nika Natsvlishvili
 pubDatetime: 2025-05-15T14:30:00.000Z
 modDatetime: 2025-05-20T09:15:00.000Z
+featured: true
 title: "The Architecture of Asynchrony: A Definitive Treatise on C# Async/Await"
 tags:
   - csharp

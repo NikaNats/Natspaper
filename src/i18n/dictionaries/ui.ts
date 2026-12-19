@@ -51,6 +51,8 @@ export const ui = {
     "post.viewSource": "View Source",
     "post.doi": "DOI",
     "post.related": "Read next",
+    "post.keyPoints": "Key points",
+    "post.resume": "Continue where you left off",
 
     // Navigation helpers
     "nav.previousPost": "← Previous",
@@ -169,6 +171,8 @@ export const ui = {
     "post.viewSource": "წყაროს ნახვა",
     "post.doi": "DOI",
     "post.related": "შემდეგი საკითხავი",
+    "post.keyPoints": "მთავარი იდეები",
+    "post.resume": "გააგრძელე იქიდან, სადაც გაჩერდი",
 
     // Navigation helpers
     "nav.previousPost": "← წინა",

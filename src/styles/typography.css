@@ -116,16 +116,16 @@
     h2 {
       @apply mb-5;
       margin-block-start: 3rem;
-      /* Root is 18px, so this is ~23px → 27px. Kept clearly below the post
-         title (~45px) so section headings read as structure, not as a
-         second title: a modular step of ~1.25–1.5 between levels. */
-      font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+      /* 26px on phones (16px root) → 31.5px on desktop (18px root), the
+         brief's H2 range; still clearly below the post title so section
+         headings read as structure, not as a second title. */
+      font-size: clamp(1.625rem, 1.4rem + 0.6vw, 1.75rem);
       line-height: 1.25;
     }
     h3 {
       @apply mt-8 mb-4;
-      /* ~20px → 22.5px */
-      font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+      /* 21px on phones → ~24.75px on desktop (brief: H3 21–27px) */
+      font-size: clamp(1.3125rem, 1.2rem + 0.3vw, 1.375rem);
       font-weight: 650;
     }
     h4 {
@@ -376,6 +376,64 @@
     embed {
       width: 100%;
       max-width: 100%;
+    }
+
+    /* Callouts (GitHub alert syntax, see src/lib/remark-callouts.mjs).
+       The type is carried by a visible label; the coloured rule only
+       reinforces it (WCAG 1.4.1). Flat, no shadow, small radius. */
+    .callout {
+      --callout-color: var(--color-accent);
+      margin-block: 1.75rem;
+      padding: 0.875rem 1.25rem;
+      border-inline-start: 3px solid var(--callout-color);
+      border-radius: 0 0.5rem 0.5rem 0;
+      background: var(--color-muted);
+
+      > :last-child {
+        margin-bottom: 0;
+      }
+      > .callout__title + * {
+        margin-top: 0;
+      }
+    }
+    .callout--tip {
+      --callout-color: oklch(0.55 0.12 155);
+    }
+    .callout--warning {
+      --callout-color: oklch(0.65 0.14 70);
+    }
+    .callout--caution {
+      --callout-color: oklch(0.56 0.18 28);
+    }
+    .callout__title {
+      margin: 0 0 0.25rem;
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-foreground);
+    }
+
+    /* GFM footnotes: quieter, sans, separated by one hairline */
+    section[data-footnotes] {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid
+        color-mix(in oklab, var(--color-border) 55%, transparent);
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+
+      ol {
+        padding-inline-start: 1.25rem;
+      }
+    }
+    sup > a[data-footnote-ref] {
+      padding-inline: 0.1em;
+      font-family: var(--font-inter), sans-serif;
+      font-weight: 600;
+      text-decoration: none;
     }
 
     /* Code */

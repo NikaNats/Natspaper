@@ -35,7 +35,16 @@ const { tTag } = getI18n(locale);
 const posts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
   ({ post }) => postFilter(post)
 );
-const latestPosts = posts.slice(0, FEATURES.postPerIndex);
+// Selected writing: posts flagged `featured: true` in frontmatter (max 3).
+// They are left out of "Latest" so the two lists never repeat each other.
+const MAX_SELECTED = 3;
+const selectedPosts = posts
+  .filter(({ post }) => post.data.featured)
+  .slice(0, MAX_SELECTED);
+const selectedIds = new Set(selectedPosts.map(({ post }) => post.id));
+const latestPosts = posts
+  .filter(({ post }) => !selectedIds.has(post.id))
+  .slice(0, FEATURES.postPerIndex);
 
 // Topics: tags ranked by how many posts use them.
 const tagCounts = new Map<string, number>();
@@ -60,6 +69,9 @@ const homeContentByLocale: Record<
     intro: string[];
     aboutCta: string;
     latest: string;
+    selected: string;
+    subscribe: string;
+    rss: string;
     allPosts: string;
     topics: string;
     allTopics: string;
@@ -78,6 +90,9 @@ const homeContentByLocale: Record<
     ],
     aboutCta: "About me & CV",
     latest: "Latest writing",
+    selected: "Selected writing",
+    subscribe: "Get new posts in your feed reader:",
+    rss: "RSS feed",
     allPosts: "All posts",
     topics: "Topics",
     allTopics: "All tags",
@@ -95,6 +110,9 @@ const homeContentByLocale: Record<
     ],
     aboutCta: "ჩემ შესახებ და CV",
     latest: "ბოლო სტატიები",
+    selected: "რჩეული სტატიები",
+    subscribe: "ახალი სტატიები შენს RSS მკითხველში:",
+    rss: "RSS არხი",
     allPosts: "ყველა სტატია",
     topics: "თემები",
     allTopics: "ყველა თეგი",
@@ -129,6 +147,29 @@ const content = homeContentByLocale[locale];
         </div>
       )}
     </Hero>
+
+    {selectedPosts.length > 0 && (
+      <section class="home__section" aria-labelledby="selected-heading">
+        <div class="home__section-head">
+          <h2 id="selected-heading" class="home__section-title">
+            {content.selected}
+          </h2>
+        </div>
+        <ul class="home__posts">
+          {selectedPosts.map(({ post, isFallback, originalLocale }) => (
+            <PostListItem
+              title={post.data.title}
+              description={post.data.description}
+              pubDatetime={post.data.pubDatetime}
+              timezone={post.data.timezone}
+              slug={getPostSlug(post.id)}
+              isFallback={isFallback}
+              originalLocale={originalLocale}
+            />
+          ))}
+        </ul>
+      </section>
+    )}
 
     {latestPosts.length > 0 && (
       <section class="home__section" aria-labelledby="latest-heading">
@@ -178,6 +219,12 @@ const content = homeContentByLocale[locale];
         </ul>
       </section>
     )}
+    <p class="home__subscribe">
+      {content.subscribe}{" "}
+      <a href={`/${locale}/rss.xml`} class="home__subscribe-link">
+        {content.rss}
+      </a>
+    </p>
   </main>
   <Footer />
 </Layout>
@@ -283,6 +330,17 @@ const content = homeContentByLocale[locale];
     padding: 0;
     border-block-end: 1px solid
       color-mix(in oklab, var(--color-border) 55%, transparent);
+  }
+
+  .home__subscribe {
+    margin: 3rem 0 0;
+    font-size: 0.9375rem;
+    color: var(--color-text-secondary);
+  }
+
+  .home__subscribe-link {
+    color: var(--color-accent);
+    text-underline-offset: 0.2em;
   }
 
   .home__topics {

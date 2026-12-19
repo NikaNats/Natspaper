@@ -183,6 +183,13 @@ const blog = defineCollection({
         ),
 
       /**
+       * Optional TL;DR: 1–4 short key points shown in a "Key points" box
+       * under the article header. Omit it for short posts.
+       * @optional
+       */
+      tldr: z.array(z.string().trim().min(1)).min(1).max(4).optional(),
+
+      /**
        * Canonical URL for cross-posted content
        * Use when republishing content from another source
        * @optional

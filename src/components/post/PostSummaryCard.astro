@@ -95,7 +95,6 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
       {/* Featured Badge */}
       {featured && (
         <div class="post-card__badge">
-          <span aria-hidden="true">✨</span>
           <span>{t("post.featured")}</span>
         </div>
       )}
@@ -103,7 +102,6 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
       {/* Language Fallback Badge */}
       {isFallback && originalLocale && (
         <div class="post-card__badge post-card__badge--language">
-          <span aria-hidden="true">🌍</span>
           <span>{LANGUAGES[originalLocale]}</span>
         </div>
       )}

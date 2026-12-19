@@ -30,6 +30,8 @@ import serifLatinUrl from "@fontsource/source-serif-4/files/source-serif-4-latin
 import serifGeorgianUrl from "@fontsource/noto-serif-georgian/files/noto-serif-georgian-georgian-400-normal.woff2?url";
 import SeriesBox from "@/components/post/SeriesBox.astro";
 import Bibliography from "@/components/post/Bibliography.astro";
+import KeyPoints from "@/components/post/KeyPoints.astro";
+import ReadingPosition from "@/components/post/ReadingPosition.astro";
 import RelatedPosts, {
   type RelatedItem,
 } from "@/components/post/RelatedPosts.astro";
@@ -270,6 +272,8 @@ const uiLangTag = LOCALE_CODES[locale];
         {description}
       />
 
+      <KeyPoints points={post.data.tldr} locale={locale} lang={contentLang} />
+
       <!-- Mobile Table of Contents (mirrors the 84rem rail threshold: no TOC gap) -->
       <div class="block min-[84rem]:hidden">
         <MobileTableOfContents headings={headings} />
@@ -302,6 +306,7 @@ const uiLangTag = LOCALE_CODES[locale];
         <RelatedPosts items={readNext} locale={locale} />
       </PostFooter>
     </main>
+    <ReadingPosition />
   </div>
 
   <Footer {copyrightText} />
