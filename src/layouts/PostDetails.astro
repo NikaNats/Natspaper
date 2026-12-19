@@ -30,6 +30,10 @@ import serifLatinUrl from "@fontsource/source-serif-4/files/source-serif-4-latin
 import serifGeorgianUrl from "@fontsource/noto-serif-georgian/files/noto-serif-georgian-georgian-400-normal.woff2?url";
 import SeriesBox from "@/components/post/SeriesBox.astro";
 import Bibliography from "@/components/post/Bibliography.astro";
+import RelatedPosts, {
+  type RelatedItem,
+} from "@/components/post/RelatedPosts.astro";
+import postFilter from "@/utils/post/postFilter";
 
 export interface Props {
   post: CollectionEntry<"blog">;
@@ -113,6 +117,35 @@ if (seriesParts.length > 0) {
   prevPost = chronoNav.previous;
   nextPost = chronoNav.next;
 }
+
+// 4b. Related writing: other posts ranked by shared tags (newest first on a
+// tie), excluding the current post and its series siblings, which the
+// series box and prev/next links already cover.
+const MAX_RELATED = 3;
+const currentTags = new Set(tags.map((tag: string) => tag.toLowerCase()));
+const seriesIds = new Set(seriesParts.map(p => p.post.id));
+const relatedPosts: RelatedItem[] = (
+  await PostRepository.getByLocaleWithFallback(locale)
+)
+  .filter(
+    ({ post: p }) =>
+      p.slug !== post.slug && !seriesIds.has(p.id) && postFilter(p)
+  )
+  .map(item => ({
+    item,
+    shared: item.post.data.tags.filter((tag: string) =>
+      currentTags.has(tag.toLowerCase())
+    ).length,
+  }))
+  .filter(({ shared }) => shared > 0)
+  .sort(
+    (a, b) =>
+      b.shared - a.shared ||
+      b.item.post.data.pubDatetime.valueOf() -
+        a.item.post.data.pubDatetime.valueOf()
+  )
+  .slice(0, MAX_RELATED)
+  .map(({ item }) => item);
 
 // 5. Config & Helpers
 const editPostConfig = FEATURES.editPost;
@@ -246,6 +279,8 @@ const uiLangTag = LOCALE_CODES[locale];
       {post.data.references && post.data.references.length > 0 && (
         <Bibliography references={post.data.references} locale={locale} />
       )}
+
+      <RelatedPosts items={relatedPosts} locale={locale} />
 
       <PostFooter
         {tags}

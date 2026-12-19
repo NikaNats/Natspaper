@@ -1,0 +1,75 @@
+---
+/**
+ * "Related writing" list at the end of an article: up to three other posts
+ * that share the most tags with the current one. Uses the same hairline row
+ * as the home page so the two lists read as one system.
+ */
+import PostListItem from "./PostListItem.astro";
+import { getPostSlug } from "@/utils/post";
+import { getI18n, type Lang } from "@/i18n";
+import type { CollectionEntry } from "astro:content";
+
+export interface RelatedItem {
+  post: CollectionEntry<"blog">;
+  isFallback?: boolean;
+  originalLocale?: Lang;
+}
+
+export interface Props {
+  items: RelatedItem[];
+  locale: Lang;
+}
+
+const { items, locale } = Astro.props;
+const { t } = getI18n(locale);
+---
+
+{
+  items.length > 0 && (
+    <section class="related" aria-labelledby="related-heading">
+      <h2 id="related-heading" class="related__heading">
+        {t("post.related")}
+      </h2>
+      <ul class="related__list">
+        {items.map(({ post, isFallback, originalLocale }) => (
+          <PostListItem
+            title={post.data.title}
+            description={post.data.description}
+            pubDatetime={post.data.pubDatetime}
+            timezone={post.data.timezone}
+            slug={getPostSlug(post.id)}
+            isFallback={isFallback}
+            originalLocale={originalLocale}
+          />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  /* base.css gives every section mx-auto/px-4/max-width; align with the
+     article column instead. */
+  .related {
+    max-width: none;
+    padding-inline: 0;
+    margin-block: 3.5rem 0;
+  }
+
+  .related__heading {
+    margin: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .related__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: 1px solid
+      color-mix(in oklab, var(--color-border) 55%, transparent);
+  }
+</style>

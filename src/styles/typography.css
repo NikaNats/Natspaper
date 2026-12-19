@@ -40,25 +40,37 @@
        universal serif-vs-sans winner on screen (Beier & Thiessen 2026), so
        the choice is about voice and contrast with the UI: the serif marks
        "this is the essay", the sans marks "this is the interface".
-       19px with a 1.7 line height sits inside the 18–20px / 1.6–1.8 range
-       recommended for screen reading; at the 42rem measure that is roughly
-       65–70 characters per line. */
+       Sizing follows the 2026 typography review: 18px on phones, 20px from
+       tablet width up, line height 1.7, and a measure capped at 68ch
+       (roughly 65–75 characters per line). */
     &:lang(en) {
       font-family: var(--font-serif-latin), serif;
       font-size-adjust: none;
-      font-size: 1.0556rem; /* 19px at the 18px root */
+      /* The root is 16px below 768px and 18px above (base.css). */
+      font-size: 1.125rem; /* 18px on phones */
       line-height: 1.7;
       letter-spacing: 0;
       font-optical-sizing: auto;
+      max-width: min(var(--prose-measure, 42rem), 68ch);
+
+      @media (min-width: 48rem) {
+        font-size: 1.1111rem; /* 20px at the 18px root */
+      }
     }
 
-    /* Base Georgian Prose: disable Latin aspect normalization */
+    /* Base Georgian Prose: disable Latin aspect normalization.
+       Georgian glyphs are taller and wider than Latin ones, so the size
+       steps up more gently and the line height is slightly looser (1.75). */
     &:lang(ka) {
       font-family: var(--font-serif-georgian), serif;
       font-size-adjust: none;
-      font-size: 1.03rem;
-      line-height: 1.8;
+      font-size: 1.125rem; /* 18px on phones */
+      line-height: 1.75;
       letter-spacing: 0.005em;
+
+      @media (min-width: 48rem) {
+        font-size: 1.0556rem; /* 19px at the 18px root */
+      }
     }
 
     /* Inline English inside Georgian prose follows the serif voice too. */
@@ -368,20 +380,26 @@
 
     /* Code */
     :not(pre) > code {
-      @apply rounded bg-muted px-1.5 py-0.5 text-[0.9em] text-foreground before:hidden after:hidden;
+      @apply rounded bg-muted px-1.5 py-0.5 text-[0.92em] text-foreground before:hidden after:hidden;
       /* prose defaults to 600; regular weight keeps paragraph color even */
       font-weight: 400;
       font-family: var(--font-jetbrains-mono), monospace;
       /* Match inline code x-height to surrounding Inter prose */
       font-size-adjust: 0.5459;
       font-variant-numeric: tabular-nums;
+      font-variant-ligatures: none;
     }
+    /* Code blocks: 15px on phones, ~17px on desktop, line height 1.6, so
+       code stays compact and scannable (Expressive Code blocks get the same
+       values from ec.config.mjs). */
     pre {
       @apply my-6 overflow-x-auto rounded-lg border border-border p-4;
       font-family: var(--font-jetbrains-mono), monospace;
+      font-size: 0.9375rem;
+      line-height: 1.6;
     }
 
-    /* Explicitly disable programming ligatures in educational code blocks */
+    /* Disable programming ligatures so every character reads literally */
     pre code,
     .astro-code code {
       font-variant-ligatures: none;

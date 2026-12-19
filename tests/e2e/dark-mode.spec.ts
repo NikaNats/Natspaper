@@ -449,7 +449,7 @@ test.describe("Dark Mode - ClientRouter navigation", () => {
           .querySelector('meta[name="theme-color"]')
           ?.getAttribute("content")
       )
-    ).toBe("#141517");
+    ).toBe("#13110f");
   });
 
   test("follow-system survives an astro:after-swap navigation and still toggles", async ({

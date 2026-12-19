@@ -46,9 +46,11 @@ const { t, lang } = getI18n((locale ?? Astro.currentLocale) as Lang);
 
 const getPostHref = (p: { id: string }) => getPostUrl(lang, p.id);
 
-// Shared Tailwind Classes (DRY)
+// Shared Tailwind Classes (DRY). Open, hairline-separated rows instead of
+// boxed cards: grouping comes from space and alignment (Gestalt proximity),
+// which keeps the end of the article visually quiet.
 const navLinkClasses =
-  "group relative flex flex-col gap-1 rounded-2xl border border-border/50 bg-muted/30 p-6 transition-colors motion-reduce:transition-none hover:border-accent/40 hover:bg-muted/40 hover:shadow-sm h-full no-underline";
+  "group relative flex flex-col gap-1 border-t border-border/55 py-5 transition-colors motion-reduce:transition-none h-full no-underline";
 ---
 
 <!--
@@ -72,7 +74,7 @@ const navLinkClasses =
   )}
 
   <!-- Toolbar -->
-  <div class="mb-16 flex flex-col items-center justify-between gap-6 rounded-2xl border border-border/50 bg-muted/30 px-4 py-4 sm:flex-row sm:gap-4 sm:px-6">
+  <div class="mb-12 flex flex-col items-center justify-between gap-6 border-y border-border/55 py-4 sm:flex-row sm:gap-4">
     <ShareLinks />
     <div class="flex w-full items-center justify-center gap-4 sm:w-auto sm:justify-end">
       {showEditPost && (
@@ -87,7 +89,7 @@ const navLinkClasses =
 
   <!-- Navigation -->
   <nav
-    class="grid grid-cols-1 gap-6 sm:grid-cols-2"
+    class="grid grid-cols-1 gap-x-8 sm:grid-cols-2"
     aria-label={t("a11y.postNavigation")}
   >
     {/* Previous Post */}

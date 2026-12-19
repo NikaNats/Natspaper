@@ -124,7 +124,7 @@ function load({
 
   document.head.innerHTML =
     '<meta name="color-scheme" content="light dark">' +
-    '<meta name="theme-color" content="#141517">';
+    '<meta name="theme-color" content="#13110f">';
   document.body.innerHTML = '<button id="theme-btn"></button>';
 
   vm.runInThisContext(SOURCE);
@@ -230,13 +230,13 @@ describe("handleToggle", () => {
 
   it("writes the same theme-color constants the inline first-paint script uses (never a computed rgba)", () => {
     load({ os: "light", stored: null });
-    expect(themeColor()).toBe("#fafafa");
+    expect(themeColor()).toBe("#fbfaf7");
 
     clickToggle();
-    expect(themeColor()).toBe("#141517");
+    expect(themeColor()).toBe("#13110f");
 
     clickToggle();
-    expect(themeColor()).toBe("#fafafa");
+    expect(themeColor()).toBe("#fbfaf7");
     expect(themeColor()).not.toMatch(/rgba?\(/);
   });
 
@@ -345,7 +345,7 @@ describe("astro:after-swap (ClientRouter)", () => {
     root().className = "";
     document.head.innerHTML =
       '<meta name="color-scheme" content="light dark">' +
-      '<meta name="theme-color" content="#141517">';
+      '<meta name="theme-color" content="#13110f">';
     document.body.innerHTML = '<button id="theme-btn"></button>';
 
     document.dispatchEvent(new Event("astro:after-swap"));
@@ -353,7 +353,7 @@ describe("astro:after-swap (ClientRouter)", () => {
     expect(root().dataset.theme).toBe("dark");
     expect(root().style.colorScheme).toBe("dark");
     expect(schemeMeta()).toBe("dark");
-    expect(themeColor()).toBe("#141517");
+    expect(themeColor()).toBe("#13110f");
   });
 
   it('keeps "light dark" after a swap when nothing is saved', () => {
@@ -361,7 +361,7 @@ describe("astro:after-swap (ClientRouter)", () => {
 
     document.head.innerHTML =
       '<meta name="color-scheme" content="light dark">' +
-      '<meta name="theme-color" content="#141517">';
+      '<meta name="theme-color" content="#13110f">';
     document.dispatchEvent(new Event("astro:after-swap"));
 
     expect(root().dataset.theme).toBe("dark");
