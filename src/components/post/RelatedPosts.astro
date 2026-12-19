@@ -1,8 +1,10 @@
 ---
 /**
- * "Related writing" list at the end of an article: up to three other posts
- * that share the most tags with the current one. Uses the same hairline row
- * as the home page so the two lists read as one system.
+ * "Read next" list at the end of an article: the next series part, then
+ * posts that share the most tags, then chronological neighbours as filler
+ * (ranking lives in PostDetails.astro). It replaces separate prev/next
+ * links, so the end of a post offers one clear choice instead of two
+ * overlapping ones. Rows reuse the home page list style.
  */
 import PostListItem from "./PostListItem.astro";
 import { getPostSlug } from "@/utils/post";
@@ -52,7 +54,10 @@ const { t } = getI18n(locale);
   .related {
     max-width: none;
     padding-inline: 0;
-    margin-block: 3.5rem 0;
+    margin-block: 0;
+    padding-block-start: 1.75rem;
+    border-block-start: 1px solid
+      color-mix(in oklab, var(--color-border) 55%, transparent);
   }
 
   .related__heading {

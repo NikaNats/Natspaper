@@ -50,7 +50,7 @@ export const ui = {
     "post.references": "References",
     "post.viewSource": "View Source",
     "post.doi": "DOI",
-    "post.related": "Related writing",
+    "post.related": "Read next",
 
     // Navigation helpers
     "nav.previousPost": "← Previous",
@@ -168,7 +168,7 @@ export const ui = {
     "post.references": "ლიტერატურა",
     "post.viewSource": "წყაროს ნახვა",
     "post.doi": "DOI",
-    "post.related": "მსგავსი სტატიები",
+    "post.related": "შემდეგი საკითხავი",
 
     // Navigation helpers
     "nav.previousPost": "← წინა",

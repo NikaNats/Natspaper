@@ -4,52 +4,24 @@ import ShareLinks from "@/components/features/ShareLinks.astro";
 import EditPost from "@/components/features/EditPost.astro";
 import BackToTopButton from "@/components/features/BackToTopButton.astro";
 import Comments from "@/components/features/Comments.astro";
-import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
-import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
 import { slugifyStr } from "@/utils/core";
-import { getPostUrl } from "@/utils/post/postUrl";
 import { getI18n, type Lang } from "@/i18n";
 import { isGiscusConfigured } from "@/config";
 import type { CollectionEntry } from "astro:content";
-
-export interface NavigationPost {
-  id: string;
-  title: string;
-  filePath?: string;
-}
 
 export interface Props {
   tags: string[];
   showEditPost: boolean;
   editPostConfig: { url: string; text: string };
   post: CollectionEntry<"blog">;
-  prevPost?: NavigationPost | null;
-  nextPost?: NavigationPost | null;
   tTag: (tag: string) => string;
   locale?: string;
 }
 
-const {
-  tags,
-  showEditPost,
-  editPostConfig,
-  post,
-  prevPost,
-  nextPost,
-  tTag,
-  locale,
-} = Astro.props;
+const { tags, showEditPost, editPostConfig, post, tTag, locale } = Astro.props;
 
 // Get translations for the page locale (normalized to a supported language)
 const { t, lang } = getI18n((locale ?? Astro.currentLocale) as Lang);
-
-const getPostHref = (p: { id: string }) => getPostUrl(lang, p.id);
-
-// Shared Tailwind Classes (DRY). No boxes and no per-row rules: the end
-// matter is grouped by whitespace and alignment (Gestalt proximity), with a
-// single hairline above the prev/next navigation.
-const navLinkClasses =
-  "group relative flex flex-col gap-1 py-2 transition-colors motion-reduce:transition-none h-full no-underline";
 ---
 
 <!--
@@ -73,7 +45,7 @@ const navLinkClasses =
   )}
 
   <!-- Toolbar -->
-  <div class="mb-10 flex flex-col items-center justify-between gap-6 sm:flex-row sm:gap-4">
+  <div class="mb-8 flex flex-col items-center justify-between gap-6 sm:flex-row sm:gap-4">
     <ShareLinks />
     <div class="flex w-full items-center justify-center gap-4 sm:w-auto sm:justify-end">
       {showEditPost && (
@@ -86,42 +58,8 @@ const navLinkClasses =
     </div>
   </div>
 
-  <!-- Navigation -->
-  <nav
-    class="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-border/55 pt-6 sm:grid-cols-2"
-    aria-label={t("a11y.postNavigation")}
-  >
-    {/* Previous Post */}
-    {prevPost ? (
-      <a href={getPostHref(prevPost)} class={navLinkClasses}>
-        <span class="mb-1 flex items-center gap-2 text-xs font-bold tracking-wider text-text-secondary uppercase group-hover:text-accent">
-          <IconChevronLeft class="size-3 transition-transform group-hover:-translate-x-1" />{" "}
-          {t("nav.previousArticle")}
-        </span>
-        <span class="line-clamp-3 font-medium text-foreground group-hover:text-accent">
-          {prevPost.title}
-        </span>
-      </a>
-    ) : (
-      <div />
-    )}
-
-    {/* Next Post */}
-    {nextPost && (
-      <a
-        href={getPostHref(nextPost)}
-        class={`${navLinkClasses} sm:items-end sm:text-right`}
-      >
-        <span class="mb-1 flex items-center gap-2 text-xs font-bold tracking-wider text-text-secondary uppercase group-hover:text-accent">
-          {t("nav.nextArticle")}{" "}
-          <IconChevronRight class="size-3 transition-transform group-hover:translate-x-1" />
-        </span>
-        <span class="line-clamp-3 font-medium text-foreground group-hover:text-accent">
-          {nextPost.title}
-        </span>
-      </a>
-    )}
-  </nav>
+  <!-- "Read next" list, passed in by the post layout -->
+  <slot />
 
   <!-- Comments: rendered only when Giscus is configured (no empty heading) -->
   {isGiscusConfigured && (
