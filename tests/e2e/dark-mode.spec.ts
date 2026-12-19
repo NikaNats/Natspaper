@@ -416,8 +416,8 @@ test.describe("Dark Mode - ClientRouter navigation", () => {
       });
     });
     await ensureMenuOpen(page);
-    await page.locator('a[href="/en/about"]:visible').first().click();
-    await page.waitForURL("**/en/about**");
+    await page.locator('a[href="/en/archives"]:visible').first().click();
+    await page.waitForURL("**/en/archives**");
     await page.waitForLoadState("networkidle");
 
     const state = await page.evaluate(() => {
@@ -449,7 +449,7 @@ test.describe("Dark Mode - ClientRouter navigation", () => {
           .querySelector('meta[name="theme-color"]')
           ?.getAttribute("content")
       )
-    ).toBe("#13110f");
+    ).toBe("#141517");
   });
 
   test("follow-system survives an astro:after-swap navigation and still toggles", async ({

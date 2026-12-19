@@ -356,53 +356,53 @@
         "$type": "color",
         "background": {
           "$extensions": {
-            "com.natspaper.srgb": "#13110F"
+            "com.natspaper.srgb": "#141517"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
               0.18,
-              0.005,
-              70
+              0.006,
+              260
             ]
           }
         },
         "muted": {
           "$extensions": {
-            "com.natspaper.srgb": "#1E1B19"
+            "com.natspaper.srgb": "#1E1F24"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.225,
-              0.006,
-              70
+              0.22,
+              0.008,
+              260
             ]
           }
         },
         "border": {
           "$extensions": {
-            "com.natspaper.srgb": "#6C6864"
+            "com.natspaper.srgb": "#65686E"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.52,
-              0.008,
-              70
+              0.45,
+              0.01,
+              260
             ]
           }
         },
         "codeBg": {
           "$extensions": {
-            "com.natspaper.srgb": "#282623"
+            "com.natspaper.srgb": "#2a2a2e"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.27,
-              0.006,
-              70
+              0.285,
+              0.008,
+              260
             ]
           }
         }
@@ -411,27 +411,27 @@
         "$type": "color",
         "primary": {
           "$extensions": {
-            "com.natspaper.srgb": "#EAE7E3"
+            "com.natspaper.srgb": "#EBEBEB"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.93,
-              0.006,
-              80
+              0.92,
+              0.005,
+              260
             ]
           }
         },
         "secondary": {
           "$extensions": {
-            "com.natspaper.srgb": "#B7B4AF"
+            "com.natspaper.srgb": "#B4B9C2"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.77,
+              0.74,
               0.008,
-              80
+              260
             ]
           }
         }
@@ -455,14 +455,14 @@
         "foreground": {
           "$description": "Dark-on-light: white on the light dark-mode accent is only 2.4:1, so filled accent surfaces use the dark background (7.7:1, WCAG AA + APCA).",
           "$extensions": {
-            "com.natspaper.srgb": "#13110F"
+            "com.natspaper.srgb": "#141517"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
               0.18,
-              0.005,
-              70
+              0.006,
+              260
             ]
           }
         }

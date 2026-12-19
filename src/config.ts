@@ -108,7 +108,6 @@ export const NAVIGATION: NavigationItem[] = [
   { href: "/posts", text: "nav.posts" },
   { href: "/tags", text: "nav.tags" },
   { href: "/archives", text: "nav.archives" },
-  { href: "/about", text: "nav.about" },
 ];
 
 // 5. Giscus Comments Configuration

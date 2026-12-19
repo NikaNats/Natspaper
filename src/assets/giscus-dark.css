@@ -5,39 +5,39 @@
 
 main {
   /* Surface Tokens */
-  --color-canvas-default: #13110f;
-  --color-canvas-subtle: #1e1b19;
-  --color-canvas-overlay: #1e1b19;
-  --color-canvas-inset: #0f0d0c;
+  --color-canvas-default: #141517;
+  --color-canvas-subtle: #1e1f24;
+  --color-canvas-overlay: #1e1f24;
+  --color-canvas-inset: #0e0f10;
 
   /* Border Tokens */
-  --color-border-default: #6c6864;
-  --color-border-muted: rgba(108, 104, 100, 0.4);
+  --color-border-default: #65686e;
+  --color-border-muted: rgba(101, 104, 110, 0.4);
   --color-neutral-muted: rgba(255, 255, 255, 0.04);
 
   /* Typography Tokens */
-  --color-fg-default: #eae7e3;
-  --color-fg-muted: #b7b4af;
-  --color-fg-subtle: #898681;
+  --color-fg-default: #ebebeb;
+  --color-fg-muted: #b4b9c2;
+  --color-fg-subtle: #8a8f98;
 
   /* Interaction & Accent Tokens */
-  --color-accent-fg: #6aa7f4;
-  --color-accent-emphasis: #6aa7f4;
-  --color-accent-muted: rgba(106, 167, 244, 0.15);
-  --color-accent-subtle: rgba(106, 167, 244, 0.08);
+  --color-accent-fg: #6aadff;
+  --color-accent-emphasis: #6aadff;
+  --color-accent-muted: rgba(106, 173, 255, 0.15);
+  --color-accent-subtle: rgba(106, 173, 255, 0.08);
 
   /* Primary Action Button */
-  --color-btn-primary-bg: #6aa7f4;
-  --color-btn-primary-hover-bg: #87bafd;
-  --color-btn-primary-text: #13110f;
+  --color-btn-primary-bg: #6aadff;
+  --color-btn-primary-hover-bg: #89beff;
+  --color-btn-primary-text: #141517;
   --color-btn-primary-border: transparent;
 
   /* Standard Buttons */
-  --color-btn-bg: #1e1b19;
-  --color-btn-border: #6c6864;
-  --color-btn-text: #eae7e3;
-  --color-btn-hover-bg: #282623;
-  --color-btn-hover-border: #898681;
+  --color-btn-bg: #1e1f24;
+  --color-btn-border: #65686e;
+  --color-btn-text: #ebebeb;
+  --color-btn-hover-bg: #272930;
+  --color-btn-hover-border: #8a8f98;
 
   font-family:
     Inter,
@@ -83,7 +83,7 @@ main,
 
 .gsc-comment-box:focus-within {
   border-color: var(--color-accent-fg);
-  box-shadow: 0 0 0 2px rgba(106, 167, 244, 0.2);
+  box-shadow: 0 0 0 2px rgba(106, 173, 255, 0.2);
 }
 
 /* Editor Tab Bar (Write / Preview) */
@@ -202,7 +202,7 @@ main,
 
 /* Code Blocks & Inline Code */
 .gsc-comment-content pre {
-  background-color: #282623 !important;
+  background-color: #2a2a2e !important;
   border: 1px solid var(--color-border-muted) !important;
   border-radius: 8px !important;
   padding: 12px !important;
@@ -211,8 +211,8 @@ main,
 }
 
 .gsc-comment-content code:not(pre code) {
-  background-color: #282623;
-  color: #eae7e3;
+  background-color: #2a2a2e;
+  color: #ebebeb;
   padding: 2px 6px;
   border-radius: 4px;
   font-family: "JetBrains Mono", ui-monospace, monospace;

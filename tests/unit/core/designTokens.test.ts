@@ -39,7 +39,7 @@ describe("DTCG 2025.10 Design Tokens Format Specification", () => {
 
     // Dark mode semantic tokens (near-black OLED-safe, off-white text)
     expect(compiledCss).toContain('html[data-theme="dark"] {');
-    expect(compiledCss).toContain("--background: oklch(0.18 0.005 70);");
+    expect(compiledCss).toContain("--background: oklch(0.18 0.006 260);");
     expect(compiledCss).toContain("--accent: oklch(0.72 0.13 255);");
   });
 
@@ -64,7 +64,7 @@ describe("DTCG 2025.10 Design Tokens Format Specification", () => {
     expect(compiledCss).toContain("--foreground: oklch(0.22 0.01 60);");
     expect(compiledCss).toContain("--code-bg: oklch(0.955 0.005 85);");
     expect(compiledCss).toMatch(
-      /html\[data-theme="dark"\] \{[^}]*--foreground: oklch\(0\.93 0\.006 80\);/
+      /html\[data-theme="dark"\] \{[^}]*--foreground: oklch\(0\.92 0\.005 260\);/
     );
   });
 
@@ -73,14 +73,14 @@ describe("DTCG 2025.10 Design Tokens Format Specification", () => {
     // White on the light dark-mode accent is ~2.4:1; it must use the dark bg.
     expect(compiledCss).toContain("--accent-foreground: oklch(1 0 0);");
     expect(compiledCss).toMatch(
-      /html\[data-theme="dark"\] \{[^}]*--accent-foreground: oklch\(0\.18 0\.005 70\);/
+      /html\[data-theme="dark"\] \{[^}]*--accent-foreground: oklch\(0\.18 0\.006 260\);/
     );
   });
 
   it("emits a prefers-color-scheme fallback for pages without data-theme (no JS)", () => {
     const compiledCss = compileTokens(fs.readFileSync(TOKENS_PATH, "utf8"));
     expect(compiledCss).toMatch(
-      /@media \(prefers-color-scheme: dark\) \{\s*html:not\(\[data-theme\]\) \{[^}]*--background: oklch\(0\.18 0\.005 70\);/
+      /@media \(prefers-color-scheme: dark\) \{\s*html:not\(\[data-theme\]\) \{[^}]*--background: oklch\(0\.18 0\.006 260\);/
     );
   });
 

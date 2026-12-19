@@ -124,7 +124,7 @@ function load({
 
   document.head.innerHTML =
     '<meta name="color-scheme" content="light dark">' +
-    '<meta name="theme-color" content="#13110f">';
+    '<meta name="theme-color" content="#141517">';
   document.body.innerHTML = '<button id="theme-btn"></button>';
 
   vm.runInThisContext(SOURCE);
@@ -233,7 +233,7 @@ describe("handleToggle", () => {
     expect(themeColor()).toBe("#fbfaf7");
 
     clickToggle();
-    expect(themeColor()).toBe("#13110f");
+    expect(themeColor()).toBe("#141517");
 
     clickToggle();
     expect(themeColor()).toBe("#fbfaf7");
@@ -345,7 +345,7 @@ describe("astro:after-swap (ClientRouter)", () => {
     root().className = "";
     document.head.innerHTML =
       '<meta name="color-scheme" content="light dark">' +
-      '<meta name="theme-color" content="#13110f">';
+      '<meta name="theme-color" content="#141517">';
     document.body.innerHTML = '<button id="theme-btn"></button>';
 
     document.dispatchEvent(new Event("astro:after-swap"));
@@ -353,7 +353,7 @@ describe("astro:after-swap (ClientRouter)", () => {
     expect(root().dataset.theme).toBe("dark");
     expect(root().style.colorScheme).toBe("dark");
     expect(schemeMeta()).toBe("dark");
-    expect(themeColor()).toBe("#13110f");
+    expect(themeColor()).toBe("#141517");
   });
 
   it('keeps "light dark" after a swap when nothing is saved', () => {
@@ -361,7 +361,7 @@ describe("astro:after-swap (ClientRouter)", () => {
 
     document.head.innerHTML =
       '<meta name="color-scheme" content="light dark">' +
-      '<meta name="theme-color" content="#13110f">';
+      '<meta name="theme-color" content="#141517">';
     document.dispatchEvent(new Event("astro:after-swap"));
 
     expect(root().dataset.theme).toBe("dark");

@@ -56,7 +56,7 @@ describe("W3C CSS Color Module Level 5 & OKLCH Implementation", () => {
     // Dark theme (near-black OLED-safe)
     expect(compiledCss).toContain('html[data-theme="dark"] {');
     expect(compiledCss).toContain("--accent: oklch(0.72 0.13 255);");
-    expect(compiledCss).toContain("--background: oklch(0.18 0.005 70);");
+    expect(compiledCss).toContain("--background: oklch(0.18 0.006 260);");
   });
 
   it("emits every semantic color natively in oklch() (no bare hex fallbacks)", () => {

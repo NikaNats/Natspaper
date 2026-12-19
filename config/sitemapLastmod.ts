@@ -125,7 +125,8 @@ export function isFallbackPostSlug(
  * - 404 pages are excluded;
  * - archives are excluded when the feature is disabled (URLs carry a
  *   trailing slash, so normalize before comparing);
- * - locale-fallback post pages are excluded (they are noindex by design).
+ * - locale-fallback post pages are excluded (they are noindex by design);
+ * - the About/CV page is excluded (it is unlisted: noindex, no site links).
  */
 export function shouldIncludeSitemapPage(
   url: string,
@@ -137,6 +138,7 @@ export function shouldIncludeSitemapPage(
   if (pathname.includes("/404")) return false;
   const normalized = pathname.replace(/\/$/, "");
   if (!showArchives && normalized.endsWith("/archives")) return false;
+  if (/^\/[^/]+\/about$/.test(normalized)) return false;
   const postMatch = /^\/([^/]+)\/posts\/([^/]+)$/.exec(normalized);
   if (postMatch?.[1] && postMatch[2]) {
     if (isFallbackPostSlug(nativeKeys, postMatch[1], postMatch[2])) {

@@ -48,7 +48,6 @@ const homeContentByLocale: Record<
   {
     role: string;
     intro: string[];
-    aboutCta: string;
     selected: string;
     allPosts: string;
     photoAlt: string;
@@ -64,7 +63,6 @@ const homeContentByLocale: Record<
       cognition: technical deep dives, notes from experiments and the
       occasional reflection.`,
     ],
-    aboutCta: "About me & CV",
     selected: "Selected writing",
     allPosts: "All posts",
     photoAlt: "Portrait of Nika Natsvlishvili",
@@ -79,7 +77,6 @@ const homeContentByLocale: Record<
       შესახებ: ტექნიკური კვლევები, ექსპერიმენტების ჩანაწერები და ზოგჯერ
       ფიქრები.`,
     ],
-    aboutCta: "ჩემ შესახებ და CV",
     selected: "რჩეული სტატიები",
     allPosts: "ყველა სტატია",
     photoAlt: "ნიკა ნაცვლიშვილის პორტრეტი",
@@ -103,10 +100,6 @@ const content = homeContentByLocale[locale];
       profileImage={profilePic}
       profileAlt={content.photoAlt}
     >
-      <a slot="actions" href={`/${locale}/about/`} class="home__cta">
-        {content.aboutCta}
-        <span aria-hidden="true">→</span>
-      </a>
       {socials.length > 0 && (
         <div slot="socials" class="home__socials">
           <Socials links={socials} />
@@ -147,41 +140,6 @@ const content = homeContentByLocale[locale];
 <style>
   .home {
     padding-block: clamp(3rem, 8vh, 6rem) clamp(2rem, 6vh, 4rem);
-  }
-
-  .home__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.55rem 1.1rem;
-    border-radius: 9999px;
-    background: var(--color-foreground);
-    color: var(--color-background);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition:
-      background-color 0.15s ease,
-      transform 0.15s ease;
-  }
-
-  .home__cta span {
-    transition: transform 0.15s ease;
-  }
-
-  @media (hover: hover) {
-    .home__cta:hover {
-      background: color-mix(in oklab, var(--color-foreground) 85%, transparent);
-    }
-    .home__cta:hover span {
-      transform: translateX(2px);
-    }
-  }
-
-  .home__cta:focus-visible,
-  .home__more:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
   }
 
   /* Socials sit beside the CTA, left-aligned, slightly quieter. */
