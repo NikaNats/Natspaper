@@ -24,7 +24,6 @@ import PostContent from "@/components/post/PostContent.astro";
 import PostFooter from "@/components/post/PostFooter.astro";
 import TableOfContents from "@/components/post/TableOfContents.astro";
 import MobileTableOfContents from "@/components/post/MobileTableOfContents.astro";
-import AuthorNote from "@/components/post/AuthorNote.astro";
 // Body-serif files, preloaded on article pages so the swap from the fallback
 // face lands before first paint on typical connections (less layout shift).
 import serifLatinUrl from "@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2?url";
@@ -247,8 +246,6 @@ const uiLangTag = LOCALE_CODES[locale];
       {post.data.references && post.data.references.length > 0 && (
         <Bibliography references={post.data.references} locale={locale} />
       )}
-
-      <AuthorNote locale={locale} />
 
       <PostFooter
         {tags}
