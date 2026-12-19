@@ -35,6 +35,11 @@
   --font-inter: "Inter", "Inter-Fallback";
   --font-georgian: "Noto Sans Georgian", "Georgian-Fallback";
   --font-jetbrains-mono: "JetBrains Mono", "Mono-Fallback";
+  /* Long-form reading faces (article body only). Georgia is the closest
+     widely installed serif while the webfont loads. */
+  --font-serif-latin: "Source Serif 4", Georgia, "Times New Roman";
+  --font-serif-georgian:
+    "Noto Serif Georgian", "Noto Sans Georgian", "Georgian-Fallback";
 
   /* Route the Tailwind font utilities through the same tokens. Without the
      --font-sans override, `font-sans` (used on <body>) resolved to Tailwind's

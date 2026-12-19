@@ -34,21 +34,37 @@
     width: 100%;
     text-wrap: pretty;
 
-    /* Base Latin Prose: x-height normalization only for Latin */
+    /* Base Latin Prose: a text serif for long-form reading.
+       Body copy uses Source Serif 4 (an optical-size text face designed for
+       screens) while headings, UI and code stay sans/mono. Studies find no
+       universal serif-vs-sans winner on screen (Beier & Thiessen 2026), so
+       the choice is about voice and contrast with the UI: the serif marks
+       "this is the essay", the sans marks "this is the interface".
+       19px with a 1.7 line height sits inside the 18–20px / 1.6–1.8 range
+       recommended for screen reading; at the 42rem measure that is roughly
+       65–70 characters per line. */
     &:lang(en) {
-      font-family: var(--font-inter), system-ui, sans-serif;
-      font-size-adjust: 0.5459;
-      line-height: 1.65;
-      letter-spacing: -0.011em;
+      font-family: var(--font-serif-latin), serif;
+      font-size-adjust: none;
+      font-size: 1.0556rem; /* 19px at the 18px root */
+      line-height: 1.7;
+      letter-spacing: 0;
+      font-optical-sizing: auto;
     }
 
     /* Base Georgian Prose: disable Latin aspect normalization */
     &:lang(ka) {
-      font-family: var(--font-georgian), system-ui, sans-serif;
+      font-family: var(--font-serif-georgian), serif;
       font-size-adjust: none;
       font-size: 1.03rem;
-      line-height: 1.78;
+      line-height: 1.8;
       letter-spacing: 0.005em;
+    }
+
+    /* Inline English inside Georgian prose follows the serif voice too. */
+    &:lang(ka) :is(cite, em, span):lang(en) {
+      font-family: var(--font-serif-latin), serif;
+      font-size: 1em;
     }
 
     /**
@@ -68,6 +84,9 @@
     h6,
     th {
       @apply relative scroll-mt-20 font-bold text-foreground;
+      /* Headings stay in the UI sans: a clear serif-body / sans-heading
+         contrast makes the outline easy to scan. */
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
       /* Normalize heading fallbacks by cap-height (two-value form; engines
          without it drop the declaration and inherit the ex-height value) */
       font-size-adjust: cap-height from-font;
@@ -112,6 +131,13 @@
       @apply mt-4 mb-2;
       /* Scales: 0.875rem (14px) → 1.125rem (18px) */
       font-size: clamp(0.875rem, 0.8rem + 0.375vw, 1.125rem);
+    }
+
+    /* Data and captions read as interface, not essay: back to the sans. */
+    table,
+    figcaption {
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      letter-spacing: -0.005em;
     }
 
     /* Content */

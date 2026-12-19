@@ -24,6 +24,11 @@ import PostContent from "@/components/post/PostContent.astro";
 import PostFooter from "@/components/post/PostFooter.astro";
 import TableOfContents from "@/components/post/TableOfContents.astro";
 import MobileTableOfContents from "@/components/post/MobileTableOfContents.astro";
+import AuthorNote from "@/components/post/AuthorNote.astro";
+// Body-serif files, preloaded on article pages so the swap from the fallback
+// face lands before first paint on typical connections (less layout shift).
+import serifLatinUrl from "@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2?url";
+import serifGeorgianUrl from "@fontsource/noto-serif-georgian/files/noto-serif-georgian-georgian-400-normal.woff2?url";
 import SeriesBox from "@/components/post/SeriesBox.astro";
 import Bibliography from "@/components/post/Bibliography.astro";
 
@@ -161,6 +166,14 @@ const uiLangTag = LOCALE_CODES[locale];
   noindex={isFallback}
   htmlLang={docLang}
 >
+  <link
+    slot="head"
+    rel="preload"
+    as="font"
+    type="font/woff2"
+    href={contentLang.startsWith("ka") ? serifGeorgianUrl : serifLatinUrl}
+    crossorigin
+  />
   <Header />
 
   <div class="article-layout">
@@ -211,6 +224,7 @@ const uiLangTag = LOCALE_CODES[locale];
         {modDatetime}
         {timezone}
         {readingTimeText}
+        {description}
       />
 
       <!-- Mobile Table of Contents (mirrors the 84rem rail threshold: no TOC gap) -->
@@ -233,6 +247,8 @@ const uiLangTag = LOCALE_CODES[locale];
       {post.data.references && post.data.references.length > 0 && (
         <Bibliography references={post.data.references} locale={locale} />
       )}
+
+      <AuthorNote locale={locale} />
 
       <PostFooter
         {tags}
@@ -286,11 +302,14 @@ const uiLangTag = LOCALE_CODES[locale];
       display: block;
       position: absolute;
       top: 2rem;
-      right: 100%;
+      /* Right rail: the article column stays the left-aligned anchor that
+         the header and breadcrumb share, and the outline sits where the eye
+         ends each line rather than where it starts. */
+      left: 100%;
       width: var(--rail-width, 14rem);
       height: 100%;
       /* The frame's 1rem padding already separates rail and text */
-      margin-right: calc(var(--rail-gap, 2.5rem) - 1rem);
+      margin-left: calc(var(--rail-gap, 2.5rem) - 1rem);
     }
     .article-sidebar__inner {
       position: sticky;
@@ -306,7 +325,7 @@ const uiLangTag = LOCALE_CODES[locale];
   @media (min-width: 100rem) {
     .article-sidebar {
       width: 16rem;
-      margin-right: 4rem;
+      margin-left: 4rem;
     }
   }
 

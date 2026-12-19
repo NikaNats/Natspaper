@@ -218,6 +218,12 @@ importers:
       '@fontsource/noto-sans-georgian':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/noto-serif-georgian':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/source-serif-4':
+        specifier: ^5.3.2
+        version: 5.3.2
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -694,6 +700,12 @@ packages:
 
   '@fontsource/noto-sans-georgian@5.3.0':
     resolution: {integrity: sha512-+a+N1mvCugsggDb5eKPKcwDXQQtbaV+x9/Zo2/p2c9yAZeib+qD2ftbezbPAoLvBf4MP+F8BdDwHdrlnNRSdng==}
+
+  '@fontsource/noto-serif-georgian@5.3.2':
+    resolution: {integrity: sha512-QbqYT57Qpocf5/tmwCuwdF4Ft329dOKi2I3mqlLH34/Zh6ELkxqC9m1AMUBmQ+X7cAdGy46Rc+RjBtLtEJA14g==}
+
+  '@fontsource/source-serif-4@5.3.2':
+    resolution: {integrity: sha512-HA1ODuOAOy/gNDqPIqzFA9R6d0zmqtpHVBnhZzDBfvWVodYSy57CD0V5hHdduZ+67YV6w10tZqJ2ngrUAwuWKQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4137,6 +4149,10 @@ snapshots:
   '@fontsource/jetbrains-mono@5.3.0': {}
 
   '@fontsource/noto-sans-georgian@5.3.0': {}
+
+  '@fontsource/noto-serif-georgian@5.3.2': {}
+
+  '@fontsource/source-serif-4@5.3.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
