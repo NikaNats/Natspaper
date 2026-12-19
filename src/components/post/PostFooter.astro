@@ -4,7 +4,6 @@ import ShareLinks from "@/components/features/ShareLinks.astro";
 import EditPost from "@/components/features/EditPost.astro";
 import BackToTopButton from "@/components/features/BackToTopButton.astro";
 import Comments from "@/components/features/Comments.astro";
-import IconHash from "@/assets/icons/IconHash.svg";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
 import IconChevronRight from "@/assets/icons/IconChevronRight.svg";
 import { slugifyStr } from "@/utils/core";
@@ -46,11 +45,11 @@ const { t, lang } = getI18n((locale ?? Astro.currentLocale) as Lang);
 
 const getPostHref = (p: { id: string }) => getPostUrl(lang, p.id);
 
-// Shared Tailwind Classes (DRY). Open, hairline-separated rows instead of
-// boxed cards: grouping comes from space and alignment (Gestalt proximity),
-// which keeps the end of the article visually quiet.
+// Shared Tailwind Classes (DRY). No boxes and no per-row rules: the end
+// matter is grouped by whitespace and alignment (Gestalt proximity), with a
+// single hairline above the prev/next navigation.
 const navLinkClasses =
-  "group relative flex flex-col gap-1 border-t border-border/55 py-5 transition-colors motion-reduce:transition-none h-full no-underline";
+  "group relative flex flex-col gap-1 py-2 transition-colors motion-reduce:transition-none h-full no-underline";
 ---
 
 <!--
@@ -61,7 +60,7 @@ const navLinkClasses =
 <footer class="mx-0 mt-12 mb-[clamp(3rem,8vh,6rem)] max-w-none px-0">
   <!-- Topics -->
   {tags.length > 0 && (
-    <nav aria-label={t("a11y.postTags")} class="mb-12 space-y-3">
+    <nav aria-label={t("a11y.postTags")} class="mb-8 space-y-3">
       <div class="text-[0.8125rem] font-bold tracking-[0.08em] text-text-secondary uppercase">
         {t("tags.topics")}
       </div>
@@ -74,7 +73,7 @@ const navLinkClasses =
   )}
 
   <!-- Toolbar -->
-  <div class="mb-12 flex flex-col items-center justify-between gap-6 border-y border-border/55 py-4 sm:flex-row sm:gap-4">
+  <div class="mb-10 flex flex-col items-center justify-between gap-6 sm:flex-row sm:gap-4">
     <ShareLinks />
     <div class="flex w-full items-center justify-center gap-4 sm:w-auto sm:justify-end">
       {showEditPost && (
@@ -89,7 +88,7 @@ const navLinkClasses =
 
   <!-- Navigation -->
   <nav
-    class="grid grid-cols-1 gap-x-8 sm:grid-cols-2"
+    class="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-border/55 pt-6 sm:grid-cols-2"
     aria-label={t("a11y.postNavigation")}
   >
     {/* Previous Post */}
@@ -111,7 +110,7 @@ const navLinkClasses =
     {nextPost && (
       <a
         href={getPostHref(nextPost)}
-        class={`${navLinkClasses} items-end text-right`}
+        class={`${navLinkClasses} sm:items-end sm:text-right`}
       >
         <span class="mb-1 flex items-center gap-2 text-xs font-bold tracking-wider text-text-secondary uppercase group-hover:text-accent">
           {t("nav.nextArticle")}{" "}
@@ -129,10 +128,9 @@ const navLinkClasses =
     <section class="mt-16 px-0" aria-labelledby="comments-heading">
       <h2
         id="comments-heading"
-        class="mb-8 flex items-center gap-2 text-xs font-bold tracking-widest text-text-secondary uppercase"
+        class="mb-8 text-[0.8125rem] font-bold tracking-[0.08em] text-text-secondary uppercase"
       >
-        <IconHash class="size-3.5 opacity-60" aria-hidden="true" />
-        <span>{t("comments.discussion")}</span>
+        {t("comments.discussion")}
       </h2>
       <Comments locale={lang} />
     </section>

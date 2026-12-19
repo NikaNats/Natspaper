@@ -119,17 +119,22 @@ if (seriesParts.length > 0) {
 }
 
 // 4b. Related writing: other posts ranked by shared tags (newest first on a
-// tie), excluding the current post and its series siblings, which the
-// series box and prev/next links already cover.
+// tie), excluding the current post, its series siblings and the prev/next
+// posts, which the series box and footer links already cover.
 const MAX_RELATED = 3;
 const currentTags = new Set(tags.map((tag: string) => tag.toLowerCase()));
-const seriesIds = new Set(seriesParts.map(p => p.post.id));
+// Prev/next posts are already linked right below, so skip them too.
+const excludedIds = new Set([
+  ...seriesParts.map(p => p.post.id),
+  ...(prevPost ? [prevPost.id] : []),
+  ...(nextPost ? [nextPost.id] : []),
+]);
 const relatedPosts: RelatedItem[] = (
   await PostRepository.getByLocaleWithFallback(locale)
 )
   .filter(
     ({ post: p }) =>
-      p.slug !== post.slug && !seriesIds.has(p.id) && postFilter(p)
+      p.slug !== post.slug && !excludedIds.has(p.id) && postFilter(p)
   )
   .map(item => ({
     item,

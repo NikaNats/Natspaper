@@ -23,6 +23,8 @@ export interface Props {
   keywords?: string;
   /** Heading level of the title; 3 under a section h2, 2 directly under h1. */
   headingLevel?: 2 | 3;
+  /** Hairline above the row; off where whitespace alone groups the list. */
+  divided?: boolean;
 }
 
 const {
@@ -35,6 +37,7 @@ const {
   originalLocale,
   keywords,
   headingLevel = 3,
+  divided = true,
 } = Astro.props;
 const Heading = headingLevel === 2 ? "h2" : "h3";
 
@@ -44,7 +47,11 @@ const date = new Date(pubDatetime);
 const formatted = formatDate(date, lang, "short", timezone ?? SITE.timezone);
 ---
 
-<li class="post-row" data-testid="home-post-item" data-keywords={keywords}>
+<li
+  class:list={["post-row", { "post-row--plain": !divided }]}
+  data-testid="home-post-item"
+  data-keywords={keywords}
+>
   <a {href} class="post-row__link">
     <Heading
       class="post-row__title"
@@ -69,6 +76,14 @@ const formatted = formatDate(date, lang, "short", timezone ?? SITE.timezone);
     list-style: none;
     border-block-start: 1px solid
       color-mix(in oklab, var(--color-border) 55%, transparent);
+  }
+
+  .post-row--plain {
+    border-block-start: 0;
+  }
+
+  .post-row--plain .post-row__link {
+    padding-block: 0.875rem;
   }
 
   .post-row__link {
