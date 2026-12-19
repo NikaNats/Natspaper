@@ -1,0 +1,549 @@
+---
+/**
+ * Search dialog (command-palette style).
+ *
+ * - Opens from the header search link, Ctrl/⌘+K, or "/" (when not typing).
+ * - Native <dialog> + showModal(): focus is trapped, the page behind is
+ *   inert, Esc closes it, and focus returns to the trigger.
+ * - The index (/{locale}/search-index.json) is fetched on first open only.
+ * - Results update as the user types: every word must match the title,
+ *   summary or tags (case- and accent-insensitive).
+ * - Combobox pattern: ↑/↓ move the active result, Enter opens it.
+ * - Progressive enhancement: without JS the header link goes to the
+ *   /{locale}/search/ page instead.
+ */
+import { getI18n, type Lang } from "@/i18n";
+
+const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
+---
+
+<search-dialog
+  data-index-url={`/${locale}/search-index.json`}
+  data-results-template={t("search.results")}
+  data-no-results={t("search.noResults")}
+  data-loading={t("search.loading")}
+>
+  <dialog
+    class="search-dialog"
+    aria-label={t("search.title")}
+    data-testid="search-dialog"
+  >
+    <div class="search-dialog__panel">
+      <div class="search-dialog__bar">
+        <svg
+          class="search-dialog__icon"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path>
+          <path d="M21 21l-6 -6"></path>
+        </svg>
+        <input
+          class="search-dialog__input"
+          type="search"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls="search-dialog-results"
+          aria-autocomplete="list"
+          aria-label={t("search.label")}
+          placeholder={t("search.placeholder")}
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="go"
+          data-testid="search-dialog-input"
+        />
+        <button type="button" class="search-dialog__close" data-search-close>
+          <kbd>Esc</kbd>
+          <span class="sr-only">{t("search.close")}</span>
+        </button>
+      </div>
+
+      <ul
+        id="search-dialog-results"
+        class="search-dialog__results"
+        role="listbox"
+        aria-label={t("search.title")}
+        data-testid="search-dialog-results"
+      ></ul>
+
+      <p class="search-dialog__status" role="status" aria-live="polite"></p>
+
+      <p class="search-dialog__hint" aria-hidden="true">
+        {t("search.hint")}
+      </p>
+    </div>
+  </dialog>
+</search-dialog>
+
+<style>
+  .search-dialog {
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: min(36rem, calc(100dvh - 4rem));
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.25);
+    overflow: hidden;
+  }
+
+  .search-dialog::backdrop {
+    background: rgb(20 17 15 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  .search-dialog[open] {
+    animation: search-in 160ms ease-out;
+  }
+
+  @keyframes search-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.99);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search-dialog[open] {
+      animation: none;
+    }
+  }
+
+  .search-dialog__panel {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+  }
+
+  .search-dialog__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--color-border) 70%, transparent);
+  }
+
+  .search-dialog__icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    color: var(--color-text-secondary);
+  }
+
+  .search-dialog__input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-foreground);
+    font: inherit;
+    font-size: 1.0625rem;
+  }
+
+  .search-dialog__input::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  .search-dialog__input:focus {
+    outline: none;
+  }
+
+  /* The bar shows focus instead of the borderless input (WCAG 2.4.7). */
+  .search-dialog__bar:focus-within {
+    box-shadow: inset 0 -2px 0 var(--color-accent);
+  }
+
+  .search-dialog__input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .search-dialog__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+
+  .search-dialog__close kbd {
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.3rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+  }
+
+  .search-dialog__close:hover,
+  .search-dialog__close:focus-visible {
+    color: var(--color-foreground);
+  }
+
+  .search-dialog__results {
+    margin: 0;
+    padding: 0.375rem;
+    overflow-y: auto;
+    list-style: none;
+    overscroll-behavior: contain;
+  }
+
+  .search-dialog__results:empty {
+    display: none;
+  }
+
+  .search-dialog__results :global(.search-result) {
+    display: block;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5rem;
+    color: var(--color-foreground);
+    text-decoration: none;
+  }
+
+  .search-dialog__results :global(.search-result[aria-selected="true"]),
+  .search-dialog__results :global(.search-result:hover) {
+    background: var(--color-muted);
+  }
+
+  .search-dialog__results :global(.search-result[aria-selected="true"]) {
+    box-shadow: inset 2px 0 0 var(--color-accent);
+  }
+
+  .search-dialog__results :global(.search-result__title) {
+    display: block;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .search-dialog__results :global(.search-result__meta) {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+  }
+
+  .search-dialog__results :global(.search-result__desc) {
+    display: -webkit-box;
+    margin-top: 0.25rem;
+    overflow: hidden;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+  }
+
+  .search-dialog__results :global(mark) {
+    background: color-mix(in oklab, var(--color-accent) 18%, transparent);
+    color: inherit;
+    border-radius: 0.15rem;
+  }
+
+  .search-dialog__status {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+  }
+
+  .search-dialog__status:empty {
+    display: none;
+  }
+
+  .search-dialog__hint {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border-top: 1px solid
+      color-mix(in oklab, var(--color-border) 70%, transparent);
+    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+  }
+
+  @media (max-width: 640px) {
+    .search-dialog {
+      margin-top: 1rem;
+    }
+
+    .search-dialog__hint {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  interface Entry {
+    t: string;
+    d: string;
+    k: string;
+    u: string;
+    p: string;
+    l: string;
+  }
+
+  const MAX_RESULTS = 8;
+
+  const normalize = (value: string) =>
+    value.toLocaleLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
+
+  const escapeRegExp = (value: string) =>
+    value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  /** Appends `text` to `parent`, wrapping matches of `terms` in <mark>. */
+  function appendHighlighted(
+    parent: HTMLElement,
+    text: string,
+    terms: string[]
+  ) {
+    if (terms.length === 0) {
+      parent.textContent = text;
+      return;
+    }
+    const pattern = new RegExp(`(${terms.map(escapeRegExp).join("|")})`, "giu");
+    for (const part of text.split(pattern)) {
+      if (!part) continue;
+      if (terms.some(term => normalize(part) === term)) {
+        const mark = document.createElement("mark");
+        mark.textContent = part;
+        parent.append(mark);
+      } else {
+        parent.append(part);
+      }
+    }
+  }
+
+  class SearchDialog extends HTMLElement {
+    #controller: AbortController | null = null;
+    #entries: (Entry & { hay: string })[] | null = null;
+    #loading: Promise<void> | null = null;
+    #active = -1;
+
+    connectedCallback() {
+      this.#controller?.abort();
+      this.#controller = new AbortController();
+      this.#init(this.#controller.signal);
+    }
+
+    disconnectedCallback() {
+      this.#controller?.abort();
+      this.#controller = null;
+    }
+
+    get #dialog() {
+      return this.querySelector("dialog") as HTMLDialogElement;
+    }
+    get #input() {
+      return this.querySelector("input") as HTMLInputElement;
+    }
+    get #list() {
+      return this.querySelector("[role=listbox]") as HTMLUListElement;
+    }
+    get #status() {
+      return this.querySelector("[role=status]") as HTMLElement;
+    }
+
+    #init(signal: AbortSignal) {
+      const dialog = this.#dialog;
+
+      document.addEventListener(
+        "click",
+        event => {
+          const trigger = (event.target as Element | null)?.closest?.(
+            "[data-search-trigger]"
+          );
+          if (!trigger) return;
+          event.preventDefault();
+          this.open();
+        },
+        // Capture phase: runs before the ClientRouter's own link handler,
+        // which skips events that are already defaultPrevented.
+        { signal, capture: true }
+      );
+
+      document.addEventListener(
+        "keydown",
+        event => {
+          if (dialog.open) return;
+          const target = event.target as HTMLElement | null;
+          const typing =
+            !!target &&
+            (target.isContentEditable ||
+              ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+          const isCmdK =
+            (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
+          if (isCmdK || (event.key === "/" && !typing)) {
+            event.preventDefault();
+            this.open();
+          }
+        },
+        { signal }
+      );
+
+      this.querySelector("[data-search-close]")?.addEventListener(
+        "click",
+        () => dialog.close(),
+        { signal }
+      );
+
+      // Click on the backdrop (outside the panel) closes the dialog.
+      dialog.addEventListener(
+        "click",
+        event => {
+          if (event.target === dialog) dialog.close();
+        },
+        { signal }
+      );
+
+      dialog.addEventListener(
+        "close",
+        () => {
+          this.#input.value = "";
+          this.#render();
+        },
+        { signal }
+      );
+
+      this.#input.addEventListener("input", () => this.#render(), { signal });
+      this.#input.addEventListener("keydown", event => this.#onKeydown(event), {
+        signal,
+      });
+    }
+
+    async open() {
+      const dialog = this.#dialog;
+      if (dialog.open) return;
+      dialog.showModal();
+      this.#input.focus();
+      await this.#load();
+      this.#render();
+    }
+
+    #load() {
+      if (this.#entries) return Promise.resolve();
+      if (!this.#loading) {
+        this.#status.textContent = this.dataset.loading ?? "";
+        this.#loading = fetch(this.dataset.indexUrl ?? "")
+          .then(response => (response.ok ? response.json() : []))
+          .then((entries: Entry[]) => {
+            this.#entries = entries.map(entry => ({
+              ...entry,
+              hay: normalize(`${entry.t} ${entry.d} ${entry.k}`),
+            }));
+          })
+          .catch(() => {
+            this.#entries = [];
+          })
+          .finally(() => {
+            this.#loading = null;
+          });
+      }
+      return this.#loading;
+    }
+
+    #render() {
+      const entries = this.#entries;
+      const list = this.#list;
+      const input = this.#input;
+      list.replaceChildren();
+      this.#active = -1;
+      input.removeAttribute("aria-activedescendant");
+      if (!entries) return;
+
+      const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+      const matches = entries.filter(entry =>
+        terms.every(term => entry.hay.includes(term))
+      );
+      const shown = matches.slice(0, MAX_RESULTS);
+
+      shown.forEach((entry, index) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "presentation");
+        const link = document.createElement("a");
+        link.className = "search-result";
+        link.id = `search-result-${index}`;
+        link.href = entry.u;
+        link.setAttribute("role", "option");
+        link.setAttribute("aria-selected", "false");
+        link.tabIndex = -1;
+
+        const title = document.createElement("span");
+        title.className = "search-result__title";
+        appendHighlighted(title, entry.t, terms);
+
+        const meta = document.createElement("span");
+        meta.className = "search-result__meta";
+        meta.textContent = entry.l ? `${entry.p} · ${entry.l}` : entry.p;
+
+        const desc = document.createElement("span");
+        desc.className = "search-result__desc";
+        appendHighlighted(desc, entry.d, terms);
+
+        link.append(title, meta, desc);
+        link.addEventListener("click", () => this.#dialog.close());
+        li.append(link);
+        list.append(li);
+      });
+
+      input.setAttribute("aria-expanded", String(shown.length > 0));
+      if (shown.length > 0) this.#setActive(0);
+
+      this.#status.textContent =
+        matches.length === 0
+          ? (this.dataset.noResults ?? "")
+          : terms.length === 0
+            ? ""
+            : (this.dataset.resultsTemplate ?? "{count} / {total}")
+                .replace("{count}", String(matches.length))
+                .replace("{total}", String(entries.length));
+    }
+
+    #options() {
+      return [
+        ...this.#list.querySelectorAll<HTMLAnchorElement>("[role=option]"),
+      ];
+    }
+
+    #setActive(index: number) {
+      const options = this.#options();
+      if (options.length === 0) return;
+      this.#active = (index + options.length) % options.length;
+      options.forEach((option, i) =>
+        option.setAttribute("aria-selected", String(i === this.#active))
+      );
+      const current = options[this.#active];
+      if (!current) return;
+      this.#input.setAttribute("aria-activedescendant", current.id);
+      current.scrollIntoView({ block: "nearest" });
+    }
+
+    #onKeydown(event: KeyboardEvent) {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        this.#setActive(this.#active + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        this.#setActive(this.#active - 1);
+      } else if (event.key === "Enter") {
+        const current = this.#options()[this.#active];
+        if (current) {
+          event.preventDefault();
+          current.click();
+        }
+      }
+    }
+  }
+
+  if (!customElements.get("search-dialog")) {
+    customElements.define("search-dialog", SearchDialog);
+  }
+</script>

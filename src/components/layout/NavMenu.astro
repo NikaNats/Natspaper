@@ -49,11 +49,13 @@ const navLinks = NAVIGATION.filter(
     <a
       href={`/${locale}/search/`}
       data-testid="nav-search"
+      data-search-trigger
+      aria-keyshortcuts="Control+K Meta+K /"
       class:list={{
         "active-nav text-accent": isActive(currentPath, "/search", locale),
       }}
       class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md p-2 text-foreground no-underline transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:min-w-9 md:p-2"
-      title={t("nav.search")}
+      title={`${t("nav.search")} (Ctrl+K)`}
       aria-label={t("nav.search")}
     >
       <IconSearch class="size-7 md:size-4.5" aria-hidden="true" />
