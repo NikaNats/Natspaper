@@ -24,8 +24,18 @@ import PostContent from "@/components/post/PostContent.astro";
 import PostFooter from "@/components/post/PostFooter.astro";
 import TableOfContents from "@/components/post/TableOfContents.astro";
 import MobileTableOfContents from "@/components/post/MobileTableOfContents.astro";
+// Body-serif files, preloaded on article pages so the swap from the fallback
+// face lands before first paint on typical connections (less layout shift).
+import serifLatinUrl from "@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2?url";
+import serifGeorgianUrl from "@fontsource/noto-serif-georgian/files/noto-serif-georgian-georgian-400-normal.woff2?url";
 import SeriesBox from "@/components/post/SeriesBox.astro";
 import Bibliography from "@/components/post/Bibliography.astro";
+import KeyPoints from "@/components/post/KeyPoints.astro";
+import ReadingPosition from "@/components/post/ReadingPosition.astro";
+import RelatedPosts, {
+  type RelatedItem,
+} from "@/components/post/RelatedPosts.astro";
+import postFilter from "@/utils/post/postFilter";
 
 export interface Props {
   post: CollectionEntry<"blog">;
@@ -88,26 +98,66 @@ if (post.data.series) {
 }
 breadcrumbItems.push({ label: title });
 
-// 4. Navigation Override (Prev/Next logic)
-// Series posts navigate *within* the series (ascending series order), never
-// chronologically. Both neighbors come from the series list outright —
-// boundaries are null. The previous implementation only overwrote a neighbor
-// when one existed, so Part 1 kept its chronological "previous" (Part 2,
-// newer) alongside the series "next" (also Part 2): both footer links pointed
-// at the same post, and the last part's "next" pointed back at the first.
-let prevPost: ReturnType<typeof getAdjacentPosts>["previous"];
-let nextPost: ReturnType<typeof getAdjacentPosts>["next"];
+// 4. "Read next": ONE end-of-article list instead of separate prev/next
+// links plus a related list (which kept repeating each other). Order:
+//   1. the next part of the series, if this post is in one;
+//   2. posts sharing the most tags (newest first on a tie);
+//   3. chronological neighbours, only to fill the list up.
+// Series siblings other than the next part are left out: the series box at
+// the top of the article already lists them.
+const MAX_READ_NEXT = 3;
+const allPosts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
+  ({ post: p }) => p.slug !== post.slug && postFilter(p)
+);
+const byId = new Map(allPosts.map(item => [item.post.id, item]));
+const readNext: RelatedItem[] = [];
+const chosen = new Set<string>();
+const pick = (id: string | undefined | null) => {
+  const item = id ? byId.get(id) : undefined;
+  if (!item || chosen.has(item.post.id) || readNext.length >= MAX_READ_NEXT)
+    return;
+  chosen.add(item.post.id);
+  readNext.push(item);
+};
+
 if (seriesParts.length > 0) {
-  const seriesNav = getAdjacentPosts(
-    seriesParts.map(p => p.post),
-    post.id
+  pick(
+    getAdjacentPosts(
+      seriesParts.map(p => p.post),
+      post.id
+    ).next?.id
   );
-  prevPost = seriesNav.previous;
-  nextPost = seriesNav.next;
-} else {
-  const chronoNav = getAdjacentPosts(posts, post.id);
-  prevPost = chronoNav.previous;
-  nextPost = chronoNav.next;
+}
+
+const seriesIds = new Set(seriesParts.map(p => p.post.id));
+const currentTags = new Set(tags.map((tag: string) => tag.toLowerCase()));
+allPosts
+  .filter(({ post: p }) => !seriesIds.has(p.id))
+  .map(item => ({
+    item,
+    shared: item.post.data.tags.filter((tag: string) =>
+      currentTags.has(tag.toLowerCase())
+    ).length,
+  }))
+  .filter(({ shared }) => shared > 0)
+  .sort(
+    (a, b) =>
+      b.shared - a.shared ||
+      b.item.post.data.pubDatetime.valueOf() -
+        a.item.post.data.pubDatetime.valueOf()
+  )
+  .forEach(({ item }) => pick(item.post.id));
+
+if (readNext.length < 2) {
+  const chrono = getAdjacentPosts(posts, post.id);
+  pick(chrono.next?.id);
+  pick(chrono.previous?.id);
+  // Still short (e.g. the newest post has no newer neighbour): add the most
+  // recent remaining posts.
+  for (const item of allPosts) {
+    if (readNext.length >= 2) break;
+    if (!seriesIds.has(item.post.id)) pick(item.post.id);
+  }
 }
 
 // 5. Config & Helpers
@@ -161,6 +211,14 @@ const uiLangTag = LOCALE_CODES[locale];
   noindex={isFallback}
   htmlLang={docLang}
 >
+  <link
+    slot="head"
+    rel="preload"
+    as="font"
+    type="font/woff2"
+    href={contentLang.startsWith("ka") ? serifGeorgianUrl : serifLatinUrl}
+    crossorigin
+  />
   <Header />
 
   <div class="article-layout">
@@ -211,7 +269,10 @@ const uiLangTag = LOCALE_CODES[locale];
         {modDatetime}
         {timezone}
         {readingTimeText}
+        {description}
       />
+
+      <KeyPoints points={post.data.tldr} locale={locale} lang={contentLang} />
 
       <!-- Mobile Table of Contents (mirrors the 84rem rail threshold: no TOC gap) -->
       <div class="block min-[84rem]:hidden">
@@ -239,12 +300,13 @@ const uiLangTag = LOCALE_CODES[locale];
         {showEditPost}
         {editPostConfig}
         {post}
-        {prevPost}
-        {nextPost}
         {tTag}
         locale={locale}
-      />
+      >
+        <RelatedPosts items={readNext} locale={locale} />
+      </PostFooter>
     </main>
+    <ReadingPosition />
   </div>
 
   <Footer {copyrightText} />
@@ -286,11 +348,14 @@ const uiLangTag = LOCALE_CODES[locale];
       display: block;
       position: absolute;
       top: 2rem;
-      right: 100%;
+      /* Right rail: the article column stays the left-aligned anchor that
+         the header and breadcrumb share, and the outline sits where the eye
+         ends each line rather than where it starts. */
+      left: 100%;
       width: var(--rail-width, 14rem);
       height: 100%;
       /* The frame's 1rem padding already separates rail and text */
-      margin-right: calc(var(--rail-gap, 2.5rem) - 1rem);
+      margin-left: calc(var(--rail-gap, 2.5rem) - 1rem);
     }
     .article-sidebar__inner {
       position: sticky;
@@ -306,7 +371,7 @@ const uiLangTag = LOCALE_CODES[locale];
   @media (min-width: 100rem) {
     .article-sidebar {
       width: 16rem;
-      margin-right: 4rem;
+      margin-left: 4rem;
     }
   }
 

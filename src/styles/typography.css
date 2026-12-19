@@ -34,21 +34,49 @@
     width: 100%;
     text-wrap: pretty;
 
-    /* Base Latin Prose: x-height normalization only for Latin */
+    /* Base Latin Prose: a text serif for long-form reading.
+       Body copy uses Source Serif 4 (an optical-size text face designed for
+       screens) while headings, UI and code stay sans/mono. Studies find no
+       universal serif-vs-sans winner on screen (Beier & Thiessen 2026), so
+       the choice is about voice and contrast with the UI: the serif marks
+       "this is the essay", the sans marks "this is the interface".
+       Sizing follows the 2026 typography review: 18px on phones, 20px from
+       tablet width up, line height 1.7, and a measure capped at 68ch
+       (roughly 65–75 characters per line). */
     &:lang(en) {
-      font-family: var(--font-inter), system-ui, sans-serif;
-      font-size-adjust: 0.5459;
-      line-height: 1.65;
-      letter-spacing: -0.011em;
+      font-family: var(--font-serif-latin), serif;
+      font-size-adjust: none;
+      /* The root is 16px below 768px and 18px above (base.css). */
+      font-size: 1.125rem; /* 18px on phones */
+      line-height: 1.7;
+      letter-spacing: 0;
+      font-optical-sizing: auto;
+      max-width: min(var(--prose-measure, 42rem), 68ch);
+
+      @media (min-width: 48rem) {
+        font-size: 1.1111rem; /* 20px at the 18px root */
+      }
     }
 
-    /* Base Georgian Prose: disable Latin aspect normalization */
+    /* Base Georgian Prose: disable Latin aspect normalization.
+       Georgian glyphs are taller and wider than Latin ones, so the size
+       steps up more gently and the line height is slightly looser (1.75). */
     &:lang(ka) {
-      font-family: var(--font-georgian), system-ui, sans-serif;
+      font-family: var(--font-serif-georgian), serif;
       font-size-adjust: none;
-      font-size: 1.03rem;
-      line-height: 1.78;
+      font-size: 1.125rem; /* 18px on phones */
+      line-height: 1.75;
       letter-spacing: 0.005em;
+
+      @media (min-width: 48rem) {
+        font-size: 1.0556rem; /* 19px at the 18px root */
+      }
+    }
+
+    /* Inline English inside Georgian prose follows the serif voice too. */
+    &:lang(ka) :is(cite, em, span):lang(en) {
+      font-family: var(--font-serif-latin), serif;
+      font-size: 1em;
     }
 
     /**
@@ -68,6 +96,9 @@
     h6,
     th {
       @apply relative scroll-mt-20 font-bold text-foreground;
+      /* Headings stay in the UI sans: a clear serif-body / sans-heading
+         contrast makes the outline easy to scan. */
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
       /* Normalize heading fallbacks by cap-height (two-value form; engines
          without it drop the declaration and inherit the ex-height value) */
       font-size-adjust: cap-height from-font;
@@ -85,18 +116,23 @@
     h2 {
       @apply mb-5;
       margin-block-start: 3rem;
-      /* Scales: 1.5rem (24px) → 2.25rem (36px) */
-      font-size: clamp(1.5rem, 1.15rem + 1.75vw, 2.25rem);
+      /* 26px on phones (16px root) → 31.5px on desktop (18px root), the
+         brief's H2 range; still clearly below the post title so section
+         headings read as structure, not as a second title. */
+      font-size: clamp(1.625rem, 1.4rem + 0.6vw, 1.75rem);
+      line-height: 1.25;
     }
     h3 {
       @apply mt-8 mb-4;
-      /* Scales: 1.25rem (20px) → 1.875rem (30px) */
-      font-size: clamp(1.25rem, 1rem + 1.25vw, 1.875rem);
+      /* 21px on phones → ~24.75px on desktop (brief: H3 21–27px) */
+      font-size: clamp(1.3125rem, 1.2rem + 0.3vw, 1.375rem);
+      font-weight: 650;
     }
     h4 {
       @apply mt-6 mb-3;
-      /* Scales: 1.125rem (18px) → 1.5rem (24px) */
-      font-size: clamp(1.125rem, 0.95rem + 0.875vw, 1.5rem);
+      /* ~19px → 20px */
+      font-size: clamp(1.0625rem, 1rem + 0.15vw, 1.125rem);
+      font-weight: 600;
     }
     h5 {
       @apply mt-5 mb-2;
@@ -107,6 +143,13 @@
       @apply mt-4 mb-2;
       /* Scales: 0.875rem (14px) → 1.125rem (18px) */
       font-size: clamp(0.875rem, 0.8rem + 0.375vw, 1.125rem);
+    }
+
+    /* Data and captions read as interface, not essay: back to the sans. */
+    table,
+    figcaption {
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      letter-spacing: -0.005em;
     }
 
     /* Content */
@@ -335,22 +378,86 @@
       max-width: 100%;
     }
 
+    /* Callouts (GitHub alert syntax, see src/lib/remark-callouts.mjs).
+       The type is carried by a visible label; the coloured rule only
+       reinforces it (WCAG 1.4.1). Flat, no shadow, small radius. */
+    .callout {
+      --callout-color: var(--color-accent);
+      margin-block: 1.75rem;
+      padding: 0.875rem 1.25rem;
+      border-inline-start: 3px solid var(--callout-color);
+      border-radius: 0 0.5rem 0.5rem 0;
+      background: var(--color-muted);
+
+      > :last-child {
+        margin-bottom: 0;
+      }
+      > .callout__title + * {
+        margin-top: 0;
+      }
+    }
+    .callout--tip {
+      --callout-color: oklch(0.55 0.12 155);
+    }
+    .callout--warning {
+      --callout-color: oklch(0.65 0.14 70);
+    }
+    .callout--caution {
+      --callout-color: oklch(0.56 0.18 28);
+    }
+    .callout__title {
+      margin: 0 0 0.25rem;
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-foreground);
+    }
+
+    /* GFM footnotes: quieter, sans, separated by one hairline */
+    section[data-footnotes] {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid
+        color-mix(in oklab, var(--color-border) 55%, transparent);
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+
+      ol {
+        padding-inline-start: 1.25rem;
+      }
+    }
+    sup > a[data-footnote-ref] {
+      padding-inline: 0.1em;
+      font-family: var(--font-inter), sans-serif;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
     /* Code */
     :not(pre) > code {
-      @apply rounded bg-muted px-1.5 py-0.5 text-[0.9em] text-foreground before:hidden after:hidden;
+      @apply rounded bg-muted px-1.5 py-0.5 text-[0.92em] text-foreground before:hidden after:hidden;
       /* prose defaults to 600; regular weight keeps paragraph color even */
       font-weight: 400;
       font-family: var(--font-jetbrains-mono), monospace;
       /* Match inline code x-height to surrounding Inter prose */
       font-size-adjust: 0.5459;
       font-variant-numeric: tabular-nums;
+      font-variant-ligatures: none;
     }
+    /* Code blocks: 15px on phones, ~17px on desktop, line height 1.6, so
+       code stays compact and scannable (Expressive Code blocks get the same
+       values from ec.config.mjs). */
     pre {
       @apply my-6 overflow-x-auto rounded-lg border border-border p-4;
       font-family: var(--font-jetbrains-mono), monospace;
+      font-size: 0.9375rem;
+      line-height: 1.6;
     }
 
-    /* Explicitly disable programming ligatures in educational code blocks */
+    /* Disable programming ligatures so every character reads literally */
     pre code,
     .astro-code code {
       font-variant-ligatures: none;
@@ -536,10 +643,10 @@
      * ============================================
      * Scales smoothly from 320px mobile to 4K (2560px+)
      * min: 1.75rem (28px) - Readable on smallest screens
-     * max: 4rem (64px) - Impactful on 4K without overwhelming
+     * max: 3rem (48px) - Confident without shouting
      * preferred: 1.25rem + 3.5vw - Smooth transition curve
      */
-    font-size: clamp(1.75rem, 1.25rem + 3.5vw, 4rem);
+    font-size: clamp(1.875rem, 1.25rem + 2.5vw, 3rem);
     /* -0.025em is optimal for large headings: tight but not cramped */
     letter-spacing: -0.025em;
     text-wrap: balance;

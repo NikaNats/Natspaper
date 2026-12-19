@@ -52,9 +52,9 @@ describe("parseHex()", () => {
 });
 
 describe("Design System Contrast Gates", () => {
-  const lightBg = "#FAFAFA";
-  const lightPrimaryText = "#212121";
-  const lightSecondaryText = "#595959";
+  const lightBg = "#FBFAF7";
+  const lightPrimaryText = "#1E1A16";
+  const lightSecondaryText = "#5A544F";
   const darkBg = "#141517";
   const darkPrimaryText = "#EBEBEB";
   const darkBorder = "#65686E";

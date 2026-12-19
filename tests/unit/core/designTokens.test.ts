@@ -33,9 +33,9 @@ describe("DTCG 2025.10 Design Tokens Format Specification", () => {
     const compiledCss = compileTokens(rawContent);
 
     // Dual-gate tokens: opaque semantic surfaces (WCAG 2.2 AA + APCA).
-    expect(compiledCss).toContain("--background: oklch(0.985 0.002 260);");
-    expect(compiledCss).toContain("--accent: oklch(0.52 0.2 260);");
-    expect(compiledCss).toContain("--border: oklch(0.85 0.008 260);");
+    expect(compiledCss).toContain("--background: oklch(0.985 0.004 85);");
+    expect(compiledCss).toContain("--accent: oklch(0.5 0.17 258);");
+    expect(compiledCss).toContain("--border: oklch(0.85 0.01 85);");
 
     // Dark mode semantic tokens (near-black OLED-safe, off-white text)
     expect(compiledCss).toContain('html[data-theme="dark"] {');
@@ -61,8 +61,8 @@ describe("DTCG 2025.10 Design Tokens Format Specification", () => {
     ]) {
       expect(compiledCss).toContain(varName);
     }
-    expect(compiledCss).toContain("--foreground: oklch(0.2 0.01 260);");
-    expect(compiledCss).toContain("--code-bg: oklch(0.9551 0 0);");
+    expect(compiledCss).toContain("--foreground: oklch(0.22 0.01 60);");
+    expect(compiledCss).toContain("--code-bg: oklch(0.955 0.005 85);");
     expect(compiledCss).toMatch(
       /html\[data-theme="dark"\] \{[^}]*--foreground: oklch\(0\.92 0\.005 260\);/
     );

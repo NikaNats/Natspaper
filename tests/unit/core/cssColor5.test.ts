@@ -50,8 +50,8 @@ describe("W3C CSS Color Module Level 5 & OKLCH Implementation", () => {
     const compiledCss = compileTokens(read("tokens/design-tokens.tokens.json"));
 
     // Light theme (dual-gate opaque surfaces)
-    expect(compiledCss).toContain("--accent: oklch(0.52 0.2 260);");
-    expect(compiledCss).toContain("--background: oklch(0.985 0.002 260);");
+    expect(compiledCss).toContain("--accent: oklch(0.5 0.17 258);");
+    expect(compiledCss).toContain("--background: oklch(0.985 0.004 85);");
 
     // Dark theme (near-black OLED-safe)
     expect(compiledCss).toContain('html[data-theme="dark"] {');
@@ -89,7 +89,7 @@ describe("W3C CSS Color Module Level 5 & OKLCH Implementation", () => {
       "src/components/post/Bibliography.astro",
       "src/components/features/Hero.astro",
       "src/components/post/PostSummaryCard.astro",
-      "src/components/post/FeaturedPostCard.astro",
+      "src/components/post/PostListItem.astro",
     ]) {
       expect(read(file)).not.toContain("in srgb");
     }

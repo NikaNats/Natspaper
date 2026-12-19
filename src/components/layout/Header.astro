@@ -3,6 +3,7 @@
 
 import { SITE } from "@/config";
 import MobileMenu from "./MobileMenu.astro";
+import SearchDialog from "../features/SearchDialog.astro";
 import type { LanguageLink } from "../features/LanguagePicker.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getI18n, type Lang } from "@/i18n";
@@ -52,4 +53,5 @@ const otherLanguageLinks: LanguageLink[] = SUPPORTED_LANGS.filter(
       </div>
     </nav>
   </div>
+  <SearchDialog />
 </header>

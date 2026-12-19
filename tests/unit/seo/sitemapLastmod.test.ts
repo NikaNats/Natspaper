@@ -83,6 +83,13 @@ describe("native post keys / sitemap inclusion", () => {
     expect(inc("https://example.com/")).toBe(false);
     expect(inc("https://example.com/en/")).toBe(true);
   });
+
+  it("keeps the unlisted About/CV page out of the sitemap", () => {
+    const inc = (u: string) => shouldIncludeSitemapPage(u, nativeKeys(), true);
+    expect(inc("https://example.com/en/about/")).toBe(false);
+    expect(inc("https://example.com/ka/about/")).toBe(false);
+    expect(inc("https://example.com/en/posts/about-me/")).toBe(true);
+  });
 });
 
 describe("lastmodForUrl", () => {

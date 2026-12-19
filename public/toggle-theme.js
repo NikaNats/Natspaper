@@ -37,7 +37,7 @@
   // script. That script runs before <body> exists and before CSS loads, so it
   // cannot read computed styles; both places use these constants so first
   // paint and toggle agree.
-  const themeColors = { dark: "#141517", light: "#fafafa" };
+  const themeColors = { dark: "#141517", light: "#fbfaf7" };
 
   const isPinned = () => {
     const saved = readSaved();

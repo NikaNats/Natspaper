@@ -86,7 +86,7 @@ const pageContent = pageContentByLocale[locale];
       Responsive Post Layout:
       - Single vertical column at all breakpoints for optimal readability
       */}
-    <ul class="flex flex-col gap-6">
+    <ul class="flex flex-col">
       {page.data.map(item => {
         // Calculate word count for reading time
         const wordCount = item.body?.split(/\s+/).length || 0;
@@ -100,7 +100,6 @@ const pageContent = pageContentByLocale[locale];
             slug={getPostSlug(item.slug)}
             wordCount={wordCount}
             tags={item.data.tags}
-            featured={item.data.featured}
             isFallback={item.isFallback}
             originalLocale={item.originalLocale}
           />

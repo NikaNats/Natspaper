@@ -152,8 +152,11 @@ test.describe("Localization - Content Translation", () => {
     await ensureMenuOpen(page);
 
     // Check for English-specific content
-    // Navigation should have English text
-    const postsLink = page.getByRole("link", { name: /posts/i });
+    // Navigation should have English text (scoped to the site header: the
+    // home page body also has an "All posts" link)
+    const postsLink = page
+      .locator("body > header")
+      .getByRole("link", { name: /posts/i });
     await expect(postsLink).toBeVisible();
   });
 

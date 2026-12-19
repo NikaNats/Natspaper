@@ -52,8 +52,8 @@ export default defineEcConfig({
     // Use your site's JetBrains Mono variable
     codeFontFamily:
       "var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace",
-    codeFontSize: "0.875rem", // 14px
-    codeLineHeight: "1.7", // High readability
+    codeFontSize: "0.9375rem", // 15px on phones (16px root), ~17px on desktop (18px root)
+    codeLineHeight: "1.6",
 
     // Line numbers — must meet WCAG 4.5:1 on code background
     // github-dark-dimmed code bg is ≈#22272e; rgba(255,255,255,0.55) ≈#9C9EA1 → 5.4:1 ✓

@@ -1,0 +1,176 @@
+---
+/**
+ * Reading-position restore for long articles.
+ *
+ * Saves how far the reader got (localStorage, per article URL). When they
+ * come back later, a small "Continue where you left off" button appears at
+ * the bottom; it never scrolls by itself, so the page does not jump under
+ * the reader. The button hides after a few seconds or once they scroll.
+ * Positions near the very top or the end are not saved.
+ */
+import { getI18n, type Lang } from "@/i18n";
+
+const { t } = getI18n(Astro.currentLocale as Lang);
+---
+
+<reading-position>
+  <button type="button" class="resume" hidden data-testid="resume-reading">
+    {t("post.resume")} <span aria-hidden="true">↓</span>
+  </button>
+</reading-position>
+
+<style>
+  .resume {
+    position: fixed;
+    inset-inline: 0;
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 40;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    margin-inline: auto;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    font-weight: 500;
+    box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.3);
+    cursor: pointer;
+    animation: resume-in 200ms ease-out;
+  }
+
+  .resume:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .resume:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @keyframes resume-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .resume {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const PREFIX = "read-pos:";
+  const MIN_RATIO = 0.08;
+  const MAX_RATIO = 0.92;
+  const HIDE_AFTER_MS = 8000;
+
+  const storage = {
+    get(key: string) {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    set(key: string, value: string) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        /* storage unavailable: feature silently off */
+      }
+    },
+    remove(key: string) {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        /* ignore */
+      }
+    },
+  };
+
+  class ReadingPosition extends HTMLElement {
+    #controller: AbortController | null = null;
+
+    connectedCallback() {
+      this.#controller?.abort();
+      this.#controller = new AbortController();
+      this.#init(this.#controller.signal);
+    }
+
+    disconnectedCallback() {
+      this.#controller?.abort();
+      this.#controller = null;
+    }
+
+    #init(signal: AbortSignal) {
+      const button = this.querySelector("button");
+      if (!button) return;
+      const key = PREFIX + location.pathname;
+      const scrollable = () =>
+        document.documentElement.scrollHeight - window.innerHeight;
+
+      // Offer to resume (only without a #fragment, which wins).
+      const saved = Number(storage.get(key));
+      if (!location.hash && saved > MIN_RATIO && saved < MAX_RATIO) {
+        button.hidden = false;
+        const timer = window.setTimeout(
+          () => (button.hidden = true),
+          HIDE_AFTER_MS
+        );
+        signal.addEventListener("abort", () => clearTimeout(timer));
+        button.addEventListener(
+          "click",
+          () => {
+            button.hidden = true;
+            const reduce = matchMedia(
+              "(prefers-reduced-motion: reduce)"
+            ).matches;
+            window.scrollTo({
+              top: saved * scrollable(),
+              behavior: reduce ? "auto" : "smooth",
+            });
+          },
+          { signal }
+        );
+      }
+
+      // Save progress (rAF-throttled, passive listener).
+      let queued = false;
+      let firstScroll = true;
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (firstScroll) {
+            firstScroll = false;
+            // Reader started scrolling on their own: get out of the way.
+            window.setTimeout(() => (button.hidden = true), 1500);
+          }
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            const max = scrollable();
+            if (max <= 0) return;
+            const ratio = window.scrollY / max;
+            if (ratio > MIN_RATIO && ratio < MAX_RATIO) {
+              storage.set(key, ratio.toFixed(4));
+            } else if (ratio >= MAX_RATIO) {
+              storage.remove(key); // finished: nothing to resume
+            }
+          });
+        },
+        { passive: true, signal }
+      );
+    }
+  }
+
+  if (!customElements.get("reading-position")) {
+    customElements.define("reading-position", ReadingPosition);
+  }
+</script>

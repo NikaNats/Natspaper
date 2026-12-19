@@ -84,14 +84,14 @@ const pageContentByLocale: Record<
   en: {
     title: "Archives",
     pageTitle: "Archives",
-    pageDesc: "All the articles I've archived.",
+    pageDesc: "Every published article, by date.",
     postLabel: "post",
     postsLabel: "posts",
   },
   ka: {
     title: "არქივი",
     pageTitle: "არქივი",
-    pageDesc: "ყველა სტატია რომელიც მე დავამარხე.",
+    pageDesc: "ყველა გამოქვეყნებული სტატია, თარიღის მიხედვით.",
     postLabel: "პოსტი",
     postsLabel: "პოსტი",
   },
@@ -163,7 +163,7 @@ const yearMonthOf = (post: (typeof postsData)[number]) =>
                       </div>
 
                       {/* Posts List */}
-                      <ul class="space-y-4">
+                      <ul>
                         {monthGroup
                           .sort(
                             (a, b) =>

@@ -1,6 +1,4 @@
 ---
-import IconHash from "@/assets/icons/IconHash.svg";
-
 export interface Props {
   tag: string;
   tagName: string;
@@ -13,13 +11,11 @@ const { tag, tagName, size = "sm" } = Astro.props;
 const variants = {
   sm: {
     li: "my-1",
-    a: "text-xs px-2.5 py-1 gap-1",
-    icon: "size-3",
+    a: "text-sm px-3 py-1",
   },
   lg: {
     li: "mx-1 my-2",
-    a: "text-sm px-3.5 py-1.5 gap-1.5",
-    icon: "size-4",
+    a: "text-base px-3.5 py-1.5",
   },
 };
 
@@ -32,27 +28,22 @@ const current = variants[size];
     transition:name={tag}
     class:list={[
       // Layout
-      "relative flex items-center rounded-md border no-underline transition-all duration-200",
+      // Outlined pill, the same as the home page topics: one tag style
+      // across the site (Gestalt similarity), no "#" decoration.
+      "relative flex items-center rounded-full border no-underline transition-colors duration-150 motion-reduce:transition-none",
       current.a,
 
-      // Default State: Subtle background, neutral text
-      "border-transparent bg-muted/50 text-text-secondary",
+      // Default State: hairline border, primary text
+      "border-border/70 text-foreground",
 
-      // Hover State: Accent tint, distinct border, colored text
-      "hover:border-accent/20 hover:bg-accent/5 hover:text-accent",
+      // Hover State: accent border and text
+      "hover:border-accent hover:text-accent",
 
       // Focus State (Accessibility)
       "focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/20 focus-visible:outline-none",
     ]}
     data-testid="post-tag-link"
   >
-    <IconHash
-      class:list={[
-        "inline-block opacity-40 transition-opacity duration-200 group-hover:opacity-100",
-        current.icon,
-      ]}
-      aria-hidden="true"
-    />
-    <span class="font-medium tracking-wide">{tagName}</span>
+    <span>{tagName}</span>
   </a>
 </li>

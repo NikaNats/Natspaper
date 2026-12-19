@@ -230,13 +230,13 @@ describe("handleToggle", () => {
 
   it("writes the same theme-color constants the inline first-paint script uses (never a computed rgba)", () => {
     load({ os: "light", stored: null });
-    expect(themeColor()).toBe("#fafafa");
+    expect(themeColor()).toBe("#fbfaf7");
 
     clickToggle();
     expect(themeColor()).toBe("#141517");
 
     clickToggle();
-    expect(themeColor()).toBe("#fafafa");
+    expect(themeColor()).toBe("#fbfaf7");
     expect(themeColor()).not.toMatch(/rgba?\(/);
   });
 

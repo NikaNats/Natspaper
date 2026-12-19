@@ -82,15 +82,41 @@ const giscusLang = SUPPORTED_GISCUS_LANGS.has(locale) ? locale : "en";
    *   and updates it in place, so a pinned hash silently disables comments on
    *   the next upstream release. CSP `script-src https://giscus.app` already
    *   restricts what may load.
-   * - Custom theme CSS must be fetchable by giscus.app, which cannot reach a
-   *   loopback address. On localhost the built-in light/dark themes are used
-   *   instead of guessing production URLs (whose content hash may not exist).
+   * - Custom theme CSS must be fetchable from the giscus iframe without
+   *   credentials. It is probed first; on localhost or a protected preview the
+   *   built-in light/dark themes are used instead.
    */
   const GISCUS_ORIGIN = "https://giscus.app";
 
   type Theme = "light" | "dark";
 
   let teardown: (() => void) | null = null;
+
+  // Whether giscus.app will be able to load our custom theme CSS. When it
+  // can't (loopback host, or a Vercel preview behind Deployment Protection,
+  // where a cookie-less cross-site request gets a 401), giscus renders with no
+  // theme at all and its text follows the OS colour scheme: white text on a
+  // light page. In that case use the built-in light/dark themes instead.
+  let customThemeUsable = false;
+
+  async function probeCustomTheme(wrapper: HTMLElement): Promise<boolean> {
+    if (isLocalHost()) return false;
+    const path = wrapper.dataset.giscusLightUrl;
+    if (!path) return false;
+    try {
+      // Same request shape as the iframe's stylesheet: CORS, no credentials.
+      const res = await fetch(path, {
+        mode: "cors",
+        credentials: "omit",
+        cache: "force-cache",
+      });
+      return (
+        res.ok && (res.headers.get("content-type") ?? "").includes("text/css")
+      );
+    } catch {
+      return false;
+    }
+  }
 
   function getCurrentTheme(): Theme {
     return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -106,7 +132,7 @@ const giscusLang = SUPPORTED_GISCUS_LANGS.has(locale) ? locale : "en";
   }
 
   function resolveTheme(wrapper: HTMLElement, theme: Theme): string {
-    if (isLocalHost()) return theme;
+    if (!customThemeUsable) return theme;
     const path =
       theme === "dark"
         ? wrapper.dataset.giscusDarkUrl
@@ -190,7 +216,11 @@ const giscusLang = SUPPORTED_GISCUS_LANGS.has(locale) ? locale : "en";
       entries => {
         if (entries.some(entry => entry.isIntersecting)) {
           observer.disconnect();
-          injectClient(wrapper);
+          void probeCustomTheme(wrapper).then(usable => {
+            if (signal.aborted) return;
+            customThemeUsable = usable;
+            injectClient(wrapper);
+          });
         }
       },
       { rootMargin: "200px" }

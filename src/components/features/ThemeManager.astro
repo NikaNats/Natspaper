@@ -26,7 +26,7 @@
  *      JavaScript never runs.
  *    - **Pinned** (`"light"` or `"dark"` saved): the literal saved theme.
  *    Both scripts below write it, and they MUST stay in step. The same goes
- *    for the `theme-color` pair (#141517 dark / #fafafa light), duplicated
+ *    for the `theme-color` pair (#141517 dark / #fbfaf7 light), duplicated
  *    because this inline script cannot import `/toggle-theme.js`.
  *
  * 3. **Instant theme detection** (inline script):
@@ -139,7 +139,7 @@
     if (meta) {
       meta.setAttribute(
         "content",
-        activeTheme === "dark" ? "#141517" : "#fafafa"
+        activeTheme === "dark" ? "#141517" : "#fbfaf7"
       );
     }
   })();

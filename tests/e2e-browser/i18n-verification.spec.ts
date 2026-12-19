@@ -186,8 +186,9 @@ test.describe('i18n Implementation - Verification Tests', () => {
       // Open mobile menu if needed
       await openMobileMenuIfNeeded(page);
 
-      // Check navigation items exist using href attributes
-      const postsLink = page.locator('a[href*="/en/posts"]');
+      // Check the header navigation (the home page body also links to
+      // individual posts, so an unscoped selector matches several links)
+      const postsLink = page.locator('body > header a[href*="/en/posts"]');
       await expect(postsLink).toBeVisible();
     });
 
@@ -219,8 +220,9 @@ test.describe('i18n Implementation - Verification Tests', () => {
       // Open mobile menu if needed
       await openMobileMenuIfNeeded(page);
 
-      // Check navigation items exist using href attributes
-      const postsLink = page.locator('a[href*="/ka/posts"]');
+      // Check the header navigation (the home page body also links to
+      // individual posts, so an unscoped selector matches several links)
+      const postsLink = page.locator('body > header a[href*="/ka/posts"]');
       await expect(postsLink).toBeVisible();
     });
 

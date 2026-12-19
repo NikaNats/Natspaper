@@ -1,0 +1,204 @@
+---
+/**
+ * Search page: a static list of every article plus a small client-side
+ * filter. With a few dozen posts an index service would be overkill; the
+ * whole list ships in the HTML (it still works, unfiltered, without JS) and
+ * the script only hides rows that do not match. `?q=` pre-fills the query.
+ */
+import type { GetStaticPaths } from "astro";
+import { PostRepository } from "@/utils/post/repository";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/layout/Header.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Main from "@/layouts/Main.astro";
+import PostListItem from "@/components/post/PostListItem.astro";
+import { getPostSlug } from "@/utils/post";
+import postFilter from "@/utils/post/postFilter";
+import { getI18n, type Lang } from "@/i18n";
+import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
+
+export const getStaticPaths = (() =>
+  SUPPORTED_LANGS.map(locale => ({
+    params: { locale },
+  }))) satisfies GetStaticPaths;
+
+const locale = (
+  SUPPORTED_LANGS.includes(Astro.params.locale as Lang)
+    ? Astro.params.locale
+    : DEFAULT_LANG
+) as Lang;
+const { t, tTag } = getI18n(locale);
+
+const posts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
+  ({ post }) => postFilter(post)
+);
+const total = posts.length;
+// Template with placeholders kept for the client script.
+const resultsTemplate = t("search.results");
+---
+
+<Layout title={t("search.title")} description={t("search.description")}>
+  <Header />
+  <Main
+    pageTitle={t("search.title")}
+    pageDesc={t("search.description")}
+    width="app"
+  >
+    <search class="search" data-results-template={resultsTemplate}>
+      <form class="search__form" action="" method="get">
+        <label for="search-input" class="search__label">
+          {t("search.label")}
+        </label>
+        <input
+          id="search-input"
+          name="q"
+          type="search"
+          class="search__input"
+          placeholder={t("search.placeholder")}
+          autocomplete="off"
+          spellcheck="false"
+          data-testid="search-input"
+        />
+      </form>
+
+      <p class="search__status" role="status" aria-live="polite">
+        {t("search.results", { count: total, total })}
+      </p>
+
+      <ul class="search__list" data-testid="search-results">
+        {posts.map(({ post, isFallback, originalLocale }) => (
+          <PostListItem
+            title={post.data.title}
+            description={post.data.description}
+            pubDatetime={post.data.pubDatetime}
+            timezone={post.data.timezone}
+            slug={getPostSlug(post.id)}
+            isFallback={isFallback}
+            originalLocale={originalLocale}
+            headingLevel={2}
+            keywords={post.data.tags
+              .map((tag: string) => `${tag} ${tTag(tag)}`)
+              .join(" ")}
+          />
+        ))}
+      </ul>
+
+      <p class="search__empty" hidden data-testid="search-empty">
+        {t("search.noResults")}
+      </p>
+    </search>
+  </Main>
+  <Footer />
+</Layout>
+
+<style>
+  .search {
+    display: block;
+    margin-top: 2rem;
+  }
+
+  .search__label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .search__input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--color-foreground);
+    font: inherit;
+  }
+
+  .search__input::placeholder {
+    color: var(--color-text-secondary);
+  }
+
+  .search__input:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-color: var(--color-accent);
+  }
+
+  .search__status {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .search__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-end: 1px solid
+      color-mix(in oklab, var(--color-border) 55%, transparent);
+  }
+
+  /* Rows come from PostListItem, whose own display rule would beat the
+     UA [hidden] style. */
+  .search__list :global(> li[hidden]) {
+    display: none;
+  }
+
+  .search__empty {
+    margin-top: 1.5rem;
+    color: var(--color-text-secondary);
+  }
+</style>
+
+<script>
+  const normalize = (value: string) =>
+    value.toLocaleLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
+
+  function initSearch() {
+    const root = document.querySelector<HTMLElement>("search.search");
+    const input = root?.querySelector<HTMLInputElement>("#search-input");
+    const status = root?.querySelector<HTMLElement>(".search__status");
+    const empty = root?.querySelector<HTMLElement>(".search__empty");
+    const form = root?.querySelector<HTMLFormElement>("form");
+    if (!root || !input || !status || !empty || !form) return;
+
+    const rows = [...root.querySelectorAll<HTMLElement>(".search__list > li")];
+    const haystacks = rows.map(row =>
+      normalize(`${row.textContent ?? ""} ${row.dataset.keywords ?? ""}`)
+    );
+    const template = root.dataset.resultsTemplate ?? "{count} / {total}";
+
+    const apply = () => {
+      const terms = normalize(input.value).split(/\s+/).filter(Boolean);
+      let shown = 0;
+      rows.forEach((row, i) => {
+        const match = terms.every(term => (haystacks[i] ?? "").includes(term));
+        row.hidden = !match;
+        if (match) shown++;
+      });
+      status.textContent = template
+        .replace("{count}", String(shown))
+        .replace("{total}", String(rows.length));
+      empty.hidden = shown > 0;
+
+      const url = new URL(location.href);
+      if (input.value) url.searchParams.set("q", input.value);
+      else url.searchParams.delete("q");
+      history.replaceState(history.state, "", url);
+    };
+
+    form.addEventListener("submit", event => event.preventDefault());
+    input.addEventListener("input", apply);
+
+    const initial = new URL(location.href).searchParams.get("q");
+    if (initial) {
+      input.value = initial;
+      apply();
+    }
+  }
+
+  document.addEventListener("astro:page-load", initSearch);
+</script>

@@ -7,6 +7,7 @@ import { DEFAULT_LANG, SUPPORTED_LANGS } from "./src/i18n/config";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { remarkGuardCodeFences } from "./src/lib/remark-guard-code-fences.mjs";
+import { remarkCallouts } from "./src/lib/remark-callouts.mjs";
 import { rehypeEagerFirstImage } from "./src/lib/rehype-eager-first-image.mjs";
 import { rehypeFigureCaptions } from "./src/lib/rehype-figure-captions.mjs";
 import { rehypeScrollableTables } from "./src/lib/rehype-scrollable-tables.mjs";
@@ -44,7 +45,7 @@ export default defineConfig({
       // remarkGuardCodeFences runs on mdast before rehype/expressive-code:
       // trims leading fence blank lines and clamps numeric meta ranges
       // (security-audit run-1 build-time amplification shapes).
-      remarkPlugins: [remarkMath, remarkGuardCodeFences],
+      remarkPlugins: [remarkMath, remarkGuardCodeFences, remarkCallouts],
       rehypePlugins: [
         [
           rehypeKatex,

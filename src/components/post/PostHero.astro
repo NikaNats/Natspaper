@@ -22,10 +22,19 @@ export interface Props {
   modDatetime?: Date | null;
   timezone?: string;
   readingTimeText: string;
+  /** One- or two-sentence summary shown as a lede under the title */
+  description?: string;
 }
 
-const { slug, title, pubDatetime, modDatetime, timezone, readingTimeText } =
-  Astro.props;
+const {
+  slug,
+  title,
+  pubDatetime,
+  modDatetime,
+  timezone,
+  readingTimeText,
+  description,
+} = Astro.props;
 ---
 
 <header class="post-hero">
@@ -36,6 +45,7 @@ const { slug, title, pubDatetime, modDatetime, timezone, readingTimeText } =
   >
     {title}
   </h1>
+  {description && <p class="post-hero__lede">{description}</p>}
   <div class="post-hero__meta">
     <Datetime {pubDatetime} {modDatetime} {timezone} size="sm" />
     <span class="post-hero__divider" aria-hidden="true">
@@ -79,6 +89,18 @@ const { slug, title, pubDatetime, modDatetime, timezone, readingTimeText } =
     margin: 0;
     margin-block-end: var(--hero-gap);
     text-wrap: balance;
+  }
+
+  /* Lede: tells the reader in one glance what the article will give them
+     (the first of the four questions a page should answer quickly). */
+  .post-hero__lede {
+    margin: 0;
+    margin-block-end: var(--hero-gap);
+    max-width: 38rem;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
   }
 
   /* Metadata Row */

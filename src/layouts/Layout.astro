@@ -15,6 +15,13 @@ import "@fontsource/inter/700.css";
 import "@fontsource/noto-sans-georgian/400.css";
 import "@fontsource/noto-sans-georgian/700.css";
 import "@fontsource/jetbrains-mono/400.css";
+// Article body serifs. Only requested on pages that render .app-prose text,
+// because browsers fetch a @font-face file the first time a glyph needs it.
+import "@fontsource/source-serif-4/400.css";
+import "@fontsource/source-serif-4/400-italic.css";
+import "@fontsource/source-serif-4/600.css";
+import "@fontsource/noto-serif-georgian/400.css";
+import "@fontsource/noto-serif-georgian/600.css";
 
 // Import our new, specialized components
 import Seo from "@/components/features/Seo.astro";
