@@ -11,8 +11,8 @@
  * @see https://vercel.com/docs/analytics/privacy-and-compliance
  *
  * NOTE: Vercel Web Analytics is enabled via @astrojs/vercel adapter in astro.config.ts
- * (webAnalytics: { enabled: true }). We only import SpeedInsights here since the
- * adapter doesn't include it automatically.
+ * (webAnalytics: { enabled: true }). Speed Insights is loaded below through the
+ * @vercel/speed-insights SDK, since the adapter doesn't include it automatically.
  *
  * Features:
  * - User opt-out via localStorage ('va-disable')
@@ -112,58 +112,97 @@ const isDev = import.meta.env.DEV;
 </script>
 
 <!--
-  Speed Insights — guarded manual injection.
+  Speed Insights — official @vercel/speed-insights SDK.
 
-  WHY: @vercel/speed-insights/astro re-registers an `astro:page-load` handler
-  every time this component is rendered.  With Astro View Transitions the body
-  is swapped on every navigation, so the handler count grows unboundedly and
-  every blocked-by-ad-blocker error is logged once per accumulated handler.
+  WHY NOT <SpeedInsights /> from "@vercel/speed-insights/astro": its custom
+  element only injects the script on the first page. Under the ClientRouter
+  every later navigation keeps the first page's `route`, so all soft
+  navigations would be grouped under the landing page in the dashboard.
 
-  FIX:
-  1. A `window.__siInit` guard ensures the <script> tag is appended exactly once.
-  2. `onerror` is a no-op — ad blockers routinely block telemetry endpoints and
-     the error is expected / non-actionable for end users.
-  3. A single, idempotent `astro:page-load` listener (also guarded) nudges the
-     already-loaded SDK to report each soft-navigation as a new page view.
+  HOW:
+  1. Each rendered page carries its own vercel-si-route element with the
+     pathname and Astro params, so `computeRoute` can turn
+     "/en/posts/my-post" into "/[locale]/posts/[...slug]"-style routes.
+  2. A bundled module (evaluated once per session) calls
+     `injectSpeedInsights` once; the SDK de-duplicates the <script> tag and
+     registers `window.speedInsightsBeforeSend` (opt-out + localhost filter).
+  3. The injected script is kept across the ClientRouter's head swap (see
+     the astro:before-swap handler), and on every `astro:page-load` the route is
+     refreshed via `setRoute`.
 
-  NOTE: Vercel Web Analytics is already enabled via @astrojs/vercel adapter
-  in astro.config.ts, so we don't need a separate VercelAnalytics component.
+  Skipped in dev / on localhost: /_vercel/speed-insights/script.js is only
+  served by Vercel's edge.
 -->
-<script is:inline define:vars={{ isDev }}>
-  (function () {
-    // ── Fix VM58:2 startTime crash — skip Speed Insights in dev/localhost ────
-    // Speed Insights script is only served by Vercel prod edge (/_vercel/...).
-    // In `astro dev` / localhost it 404s and its internal PerformanceObserver
-    // (`et.reportAllChanges` reading `entry.startTime`) throws.
-    if (isDev) return;
-    if (
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1"
-    )
+<vercel-si-route
+  data-pathname={Astro.url.pathname}
+  data-params={JSON.stringify(Astro.params)}
+  data-dev={isDev ? "true" : undefined}
+  hidden
+></vercel-si-route>
+
+<script>
+  import { computeRoute, injectSpeedInsights } from "@vercel/speed-insights";
+
+  type SpeedInsightsHandle = ReturnType<typeof injectSpeedInsights>;
+  let handle: SpeedInsightsHandle = null;
+
+  const PERSIST_ATTR = "data-astro-transition-persist";
+  const PERSIST_ID = "vercel-speed-insights";
+
+  function currentRoute(): string | null {
+    const el = document.querySelector<HTMLElement>("vercel-si-route");
+    if (!el) return null;
+    const pathname = el.dataset.pathname ?? window.location.pathname;
+    try {
+      const params = JSON.parse(el.dataset.params ?? "{}") as Record<
+        string,
+        string | string[]
+      >;
+      return computeRoute(pathname, params);
+    } catch {
+      return pathname;
+    }
+  }
+
+  function isLocal(): boolean {
+    const host = window.location.hostname;
+    return host === "localhost" || host === "127.0.0.1";
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    const el = document.querySelector<HTMLElement>("vercel-si-route");
+    if (el?.dataset.dev === "true" || isLocal()) return;
+
+    const route = currentRoute();
+    if (handle) {
+      handle.setRoute(route);
       return;
-
-    // ── Guard: run the bootstrap logic only once per browser session ──────────
-    if (window.__siInit) return;
-    window.__siInit = true;
-
-    // ── Inject the Speed Insights loader script ───────────────────────────────
-    const s = document.createElement("script");
-    s.src = "/_vercel/speed-insights/script.js";
-    s.async = true;
-    s.defer = true;
-    // Silently swallow blocked-by-ad-blocker / net errors — these are
-    // expected when the user has an ad blocker enabled and are not actionable.
-    s.onerror = function () {};
-    document.head.appendChild(s);
-
-    // ── Re-report on Astro View Transition page loads ─────────────────────────
-    // After the script loads, window.si (the Speed Insights API) becomes
-    // available.  On each soft-navigation we ask it to flush pending vitals.
-    document.addEventListener("astro:page-load", function () {
-      // `window.si` is the Speed Insights push function injected by the script.
-      if (typeof window.si === "function") {
-        window.si("event", { name: "Astro View Transition" });
-      }
+    }
+    handle = injectSpeedInsights({
+      framework: "astro",
+      route,
+      beforeSend: window.speedInsightsBeforeSend,
     });
-  })();
+
+    const script = document.head.querySelector<HTMLScriptElement>(
+      'script[src*="/speed-insights/script"]'
+    );
+    if (script) {
+      script.setAttribute(PERSIST_ATTR, PERSIST_ID);
+      // Tell the ClientRouter this script already ran; otherwise it re-creates
+      // it after each swap, executing the SDK twice and orphaning `handle`.
+      script.dataset.astroExec = "";
+    }
+  });
+
+  // The ClientRouter rebuilds <head> on every navigation and only keeps an
+  // element when the incoming page has a match for its persist id. Without a
+  // match the injected tag would be dropped and setRoute() would write to a
+  // detached element, so give every incoming head a placeholder to match.
+  document.addEventListener("astro:before-swap", event => {
+    if (!handle) return;
+    const placeholder = event.newDocument.createElement("meta");
+    placeholder.setAttribute(PERSIST_ATTR, PERSIST_ID);
+    event.newDocument.head.append(placeholder);
+  });
 </script>

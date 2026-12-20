@@ -1,6 +1,8 @@
 // src/types/global.d.ts
 /// <reference types="astro/client" />
 
+import type { BeforeSendMiddleware } from "@vercel/speed-insights";
+
 export {};
 
 /**
@@ -100,8 +102,6 @@ declare global {
     webAnalyticsBeforeSend?: (
       event: Record<string, unknown> & { url: string }
     ) => Record<string, unknown> | null;
-    speedInsightsBeforeSend?: (
-      data: Record<string, unknown>
-    ) => Record<string, unknown> | null;
+    speedInsightsBeforeSend?: BeforeSendMiddleware;
   }
 }
