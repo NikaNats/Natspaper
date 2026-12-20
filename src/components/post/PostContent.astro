@@ -132,15 +132,24 @@ const { t } = getI18n(Astro.currentLocale as Lang);
       --content-gap: 1rem;
     }
 
-    /* Full-bleed for code blocks and figures on mobile */
-    .post-content :global(pre),
-    .post-content :global(figure),
-    .post-content :global(.astro-code),
+    /* Full-bleed for code blocks and figures on mobile. Expressive Code
+       nests <figure> and <pre> inside its own wrapper, so only that wrapper
+       bleeds; bleeding the nested ones too clipped line numbers and the
+       copy button off both screen edges. */
+    .post-content
+      :global(:is(pre, figure, .astro-code):not(.expressive-code *)),
+    .post-content :global(.expressive-code),
     .post-content :global(.table-scroll) {
       margin-inline: calc(var(--article-padding-inline, 1rem) * -1);
       width: calc(100% + var(--article-padding-inline, 1rem) * 2);
       border-radius: 0;
       border-inline: none;
+    }
+    .post-content :global(.expressive-code) {
+      --ec-brdRad: 0;
+    }
+    .post-content :global(.expressive-code :is(.frame pre, .frame .header)) {
+      border-inline-width: 0;
     }
 
     /* Full-bleed images on narrow containers */
@@ -159,7 +168,7 @@ const { t } = getI18n(Astro.currentLocale as Lang);
     }
 
     /* Figures bleed to the screen edge here; keep captions on the text axis */
-    .post-content :global(figcaption) {
+    .post-content :global(figcaption:not(.expressive-code *)) {
       padding-inline: var(--article-padding-inline, 1rem);
     }
   }
