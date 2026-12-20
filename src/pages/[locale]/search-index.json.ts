@@ -4,7 +4,7 @@
  */
 import type { APIRoute } from "astro";
 import { SUPPORTED_LANGS, LANGUAGES, type Lang } from "@/i18n/config";
-import { getI18n } from "@/i18n";
+import { searchKeywords } from "@/i18n";
 import { SITE } from "@/config";
 import { PostRepository } from "@/utils/post/repository";
 import { getPostSlug, getPostUrl } from "@/utils/post";
@@ -32,7 +32,7 @@ export function getStaticPaths() {
 
 export const GET: APIRoute = async ({ params }) => {
   const locale = (params.locale as Lang) || "en";
-  const { tTag } = getI18n(locale);
+
   const posts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
     ({ post }) => postFilter(post)
   );
@@ -41,7 +41,7 @@ export const GET: APIRoute = async ({ params }) => {
     ({ post, isFallback, originalLocale }) => ({
       t: post.data.title,
       d: post.data.description,
-      k: post.data.tags.map((tag: string) => `${tag} ${tTag(tag)}`).join(" "),
+      k: searchKeywords(post.data.tags),
       u: getPostUrl(locale, getPostSlug(post.id)),
       p: formatDate(
         post.data.pubDatetime,

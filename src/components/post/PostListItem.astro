@@ -54,6 +54,7 @@ const formatted = formatDate(date, lang, "short", timezone ?? SITE.timezone);
 >
   <a {href} class="post-row__link">
     <Heading
+      lang={originalLocale}
       class="post-row__title"
       transition:name={getPostTitleTransitionName(slug)}
     >
@@ -67,7 +68,9 @@ const formatted = formatDate(date, lang, "short", timezone ?? SITE.timezone);
         </span>
       )}
     </p>
-    <p class="post-row__desc">{description}</p>
+    <p lang={originalLocale} class="post-row__desc">
+      {description}
+    </p>
   </a>
 </li>
 

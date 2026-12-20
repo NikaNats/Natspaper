@@ -56,12 +56,7 @@ const homeContentByLocale: Record<
   en: {
     role: "Software engineer and former physicist",
     intro: [
-      `I build backend systems in .NET, currently at Georgia's national
-      Information Technology Agency. I studied physics first, and it left me
-      wanting to understand the laws underneath a system, not only to build it.`,
-      `Here I write about software architecture, physics, philosophy and
-      cognition: technical deep dives, notes from experiments and the
-      occasional reflection.`,
+      "I write about software architecture, physics, philosophy and cognition.",
     ],
     selected: "Selected writing",
     allPosts: "All posts",
@@ -70,12 +65,7 @@ const homeContentByLocale: Record<
   ka: {
     role: "პროგრამული ინჟინერი და ყოფილი ფიზიკოსი",
     intro: [
-      `ვქმნი ბექენდ სისტემებს .NET-ზე, ამჟამად ინფორმაციული ტექნოლოგიების
-      სააგენტოში. ჯერ ფიზიკა ვისწავლე და მისგან დამრჩა სურვილი, არა მხოლოდ
-      ავაგო სისტემა, არამედ გავიგო ის კანონები, რომლებიც მის საფუძველშია.`,
-      `აქ ვწერ პროგრამული არქიტექტურის, ფიზიკის, ფილოსოფიისა და შემეცნების
-      შესახებ: ტექნიკური კვლევები, ექსპერიმენტების ჩანაწერები და ზოგჯერ
-      ფიქრები.`,
+      "ვწერ პროგრამულ არქიტექტურაზე, ფიზიკაზე, ფილოსოფიასა და შემეცნებაზე.",
     ],
     selected: "რჩეული სტატიები",
     allPosts: "ყველა სტატია",
@@ -139,7 +129,7 @@ const content = homeContentByLocale[locale];
 
 <style>
   .home {
-    padding-block: clamp(3rem, 8vh, 6rem) clamp(2rem, 6vh, 4rem);
+    padding-block: clamp(1.5rem, 5vh, 3rem) clamp(2rem, 6vh, 4rem);
   }
 
   /* Socials sit beside the CTA, left-aligned, slightly quieter. */
@@ -179,7 +169,7 @@ const content = homeContentByLocale[locale];
     color: var(--color-text-secondary);
   }
 
-  :global(html[lang="ka"]) .home__section-title {
+  :global(html:lang(ka)) .home__section-title {
     /* Georgian has no case: tracking alone reads as a label. */
     text-transform: none;
     letter-spacing: 0.02em;

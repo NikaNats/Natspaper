@@ -68,8 +68,13 @@
     const themeBtn = document.querySelector("#theme-btn");
     if (themeBtn) {
       const label =
-        theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
-      themeBtn.setAttribute("aria-label", label);
+        theme === "dark"
+          ? themeBtn.dataset.lightLabel
+          : themeBtn.dataset.darkLabel;
+      if (label) {
+        themeBtn.setAttribute("aria-label", label);
+        themeBtn.title = label;
+      }
     }
 
     // WRITE: address-bar colour; same constants as the first-paint script.

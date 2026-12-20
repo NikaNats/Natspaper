@@ -221,7 +221,7 @@ const uiLangTag = LOCALE_CODES[locale];
   />
   <Header />
 
-  <div class="article-layout">
+  <div lang={uiLangTag} class="article-layout">
     <!-- Desktop Sidebar (TOC) -->
     <aside class="article-sidebar" aria-label={t("a11y.tableOfContents")}>
       <div class="article-sidebar__inner">
@@ -240,7 +240,7 @@ const uiLangTag = LOCALE_CODES[locale];
           role="note"
           aria-label={t("a11y.languageNotice")}
           lang={uiLangTag}
-          class="fallback-disclaimer mx-auto my-4 mb-8 max-w-app rounded-lg border border-border bg-subtle p-4 text-sm"
+          class="fallback-disclaimer flex items-center gap-2 my-4 text-sm text-text-secondary"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -257,12 +257,12 @@ const uiLangTag = LOCALE_CODES[locale];
             <line x1="12" y1="16" x2="12" y2="12" />
             <line x1="12" y1="8" x2="12.01" y2="8" />
           </svg>
-          <p class="font-semibold text-foreground">{t("post.fallbackTitle")}</p>
-          <p class="mt-1 text-text-secondary">{t("post.fallbackBody")}</p>
+          <p>{t("post.fallbackTitle")}</p>
         </aside>
       )}
 
       <PostHero
+        {contentLang}
         slug={post.slug}
         {title}
         {pubDatetime}

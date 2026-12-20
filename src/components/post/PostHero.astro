@@ -17,6 +17,7 @@ import ReadingTime from "./ReadingTime.astro";
 
 export interface Props {
   slug: string;
+  contentLang: string;
   title: string;
   pubDatetime: Date;
   modDatetime?: Date | null;
@@ -28,6 +29,7 @@ export interface Props {
 
 const {
   slug,
+  contentLang,
   title,
   pubDatetime,
   modDatetime,
@@ -39,13 +41,18 @@ const {
 
 <header class="post-hero">
   <h1
+    lang={contentLang}
     transition:name={getPostTitleTransitionName(slug)}
     class="post-hero__title"
     data-testid="post-title"
   >
     {title}
   </h1>
-  {description && <p class="post-hero__lede">{description}</p>}
+  {description && (
+    <p lang={contentLang} class="post-hero__lede">
+      {description}
+    </p>
+  )}
   <div class="post-hero__meta">
     <Datetime {pubDatetime} {modDatetime} {timezone} size="sm" />
     <span class="post-hero__divider" aria-hidden="true">

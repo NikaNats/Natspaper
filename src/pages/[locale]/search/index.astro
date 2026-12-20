@@ -14,7 +14,7 @@ import Main from "@/layouts/Main.astro";
 import PostListItem from "@/components/post/PostListItem.astro";
 import { getPostSlug } from "@/utils/post";
 import postFilter from "@/utils/post/postFilter";
-import { getI18n, type Lang } from "@/i18n";
+import { getI18n, searchKeywords, type Lang } from "@/i18n";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
 
 export const getStaticPaths = (() =>
@@ -27,7 +27,7 @@ const locale = (
     ? Astro.params.locale
     : DEFAULT_LANG
 ) as Lang;
-const { t, tTag } = getI18n(locale);
+const { t } = getI18n(locale);
 
 const posts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
   ({ post }) => postFilter(post)
@@ -76,9 +76,7 @@ const resultsTemplate = t("search.results");
             isFallback={isFallback}
             originalLocale={originalLocale}
             headingLevel={2}
-            keywords={post.data.tags
-              .map((tag: string) => `${tag} ${tTag(tag)}`)
-              .join(" ")}
+            keywords={searchKeywords(post.data.tags)}
           />
         ))}
       </ul>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getI18n } from '@/i18n';
+import { getI18n, searchKeywords } from '@/i18n';
 import { tagTranslations } from '../../../src/i18n/dictionaries/tags';
 import { assertDefined } from '../../test-utils';
 
@@ -227,4 +227,12 @@ describe('i18n Tag Translation System', () => {
   describe('Locale Support', testLocaleSupport);
   describe('Edge Cases', testEdgeCases);
   describe('Translation Consistency', testTranslationConsistency);
+});
+
+it('indexes topic slugs and labels in both languages', () => {
+  const keywords = searchKeywords(['system-design', 'custom-topic']);
+  expect(keywords).toContain('system-design');
+  expect(keywords).toContain('System Design');
+  expect(keywords).toContain('სისტემების დიზაინი');
+  expect(keywords).toContain('custom-topic');
 });

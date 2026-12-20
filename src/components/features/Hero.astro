@@ -44,24 +44,29 @@ const {
   class:list={["hero", className]}
   aria-labelledby="hero-heading"
 >
-  <Picture
-    src={profileImage}
-    formats={["avif", "webp"]}
-    widths={[88, 176, 264]}
-    sizes="88px"
-    alt={profileAlt}
-    width={88}
-    height={88}
-    class="hero__image"
-    loading="eager"
-    fetchpriority="high"
-    decoding="async"
-  />
+  <div class="hero__identity">
+    <Picture
+      src={profileImage}
+      formats={["avif", "webp"]}
+      quality={100}
+      widths={[100, 200, 300, 400]}
+      sizes="(max-width: 36rem) 4rem, 5.5rem"
+      alt={profileAlt}
+      width={88}
+      height={88}
+      class="hero__image"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
 
-  <h1 id="hero-heading" class="hero__name">
-    {name}
-  </h1>
-  <p class="hero__role">{role}</p>
+    <div>
+      <h1 id="hero-heading" class="hero__name">
+        {name}
+      </h1>
+      <p class="hero__role">{role}</p>
+    </div>
+  </div>
 
   {intro.length > 0 && (
     <div class="hero__intro">
@@ -78,9 +83,30 @@ const {
 </section>
 
 <style>
+  .hero__identity {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .hero__identity :global(picture) {
+    flex: none;
+  }
+  @media (max-width: 36rem) {
+    .hero__identity {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .hero__identity .hero__image {
+      width: 4rem;
+      height: 4rem;
+    }
+  }
+
   .hero {
     /* Opt out of the global section gutter so the hero lines up with the
-       header's left edge (main already carries the page padding). */
+         header's left edge (main already carries the page padding). */
+    margin-block-end: 0;
     max-width: none;
     padding-inline: 0;
     display: flex;
@@ -93,14 +119,13 @@ const {
     width: 5.5rem;
     height: 5.5rem;
     /* Rounded square instead of a circle: shows more of the portrait and
-       reads as calmer next to the left-aligned text. */
+         reads as calmer next to the left-aligned text. */
     border-radius: 1.25rem;
     object-fit: cover;
     object-position: center 25%;
     /* A hairline ring keeps the photo's edge crisp on both themes. */
     box-shadow: 0 0 0 1px
       color-mix(in oklab, var(--color-foreground) 12%, transparent);
-    margin-block-end: 1.75rem;
   }
 
   .hero__name {
@@ -157,7 +182,7 @@ const {
   }
 
   /* Georgian glyphs run taller and wider: give lines a little more air. */
-  :global(html[lang="ka"]) .hero__intro {
+  :global(html:lang(ka)) .hero__intro {
     line-height: 1.8;
   }
 
@@ -166,6 +191,6 @@ const {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.25rem;
-    margin-block-start: 2rem;
+    margin-block-start: 1rem;
   }
 </style>

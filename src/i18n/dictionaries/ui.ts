@@ -19,12 +19,14 @@ export const ui = {
     "nav.closeMenu": "Close Menu",
     "nav.toggleTheme": "Toggle light & dark theme",
     "nav.search": "Search",
+    "nav.light": "Switch to light theme",
+    "nav.dark": "Switch to dark theme",
     "search.title": "Search",
     "search.description": "Find an article by title, summary or topic.",
     "search.label": "Search articles",
     "search.placeholder": "Type a word, e.g. consensus",
     "search.results": "{count} of {total} articles",
-    "search.noResults": "No articles match your search.",
+    "search.noResults": "No matches. Try a shorter phrase or a topic.",
     "search.close": "Close search",
     "search.hint": "↑ ↓ to move · Enter to open · Esc to close",
     "search.loading": "Loading…",
@@ -132,19 +134,22 @@ export const ui = {
   ka: {
     // Navigation - fully Georgian
     "nav.posts": "სტატიები",
-    "nav.tags": "თეგები",
+    "nav.tags": "თემები",
     "nav.about": "შესახებ",
     "nav.archives": "არქივი",
     "nav.openMenu": "მენიუს გახსნა",
     "nav.closeMenu": "მენიუს დახურვა",
     "nav.toggleTheme": "ღია და მუქი თემის გადართვა",
     "nav.search": "ძებნა",
+    "nav.light": "ღია თემაზე გადასვლა",
+    "nav.dark": "მუქ თემაზე გადასვლა",
     "search.title": "ძებნა",
     "search.description": "იპოვე სტატია სათაურით, აღწერით ან თემით.",
     "search.label": "სტატიების ძებნა",
     "search.placeholder": "ჩაწერე სიტყვა, მაგ. consensus",
     "search.results": "{count} / {total} სტატია",
-    "search.noResults": "ამ ძებნით სტატია ვერ მოიძებნა.",
+    "search.noResults":
+      "სტატია ვერ მოიძებნა. სცადე უფრო მოკლე ფრაზა ან თემის სახელი.",
     "search.close": "ძებნის დახურვა",
     "search.hint": "↑ ↓ არჩევა · Enter გახსნა · Esc დახურვა",
     "search.loading": "იტვირთება…",
@@ -161,7 +166,7 @@ export const ui = {
     "post.updated": "განახლდა:",
     "post.readingTime": "წთ კითხვა",
     "post.shareOn": "გაზიარება",
-    "post.shareThisPost": "გააზიარე ეს პოსტი:",
+    "post.shareThisPost": "გააზიარე ეს სტატია:",
     "post.featured": "გამორჩეული",
     "post.englishOnly": "მხოლოდ ინგლისურად",
     "post.series": "სტატიების სერია",
@@ -181,13 +186,13 @@ export const ui = {
     "nav.nextArticle": "შემდეგი სტატია",
 
     // Tag page
-    "tags.allTags": "ყველა თეგი",
-    "tags.postsWithTag": "პოსტები თეგით",
+    "tags.allTags": "ყველა თემა",
+    "tags.postsWithTag": "სტატიები თემაზე",
     "tags.topics": "თემები",
 
     // Archives
     "archives.title": "არქივი",
-    "archives.byYear": "პოსტები წლების მიხედვით",
+    "archives.byYear": "სტატიები წლების მიხედვით",
 
     // Pagination
     "pagination.previous": "← წინა",
@@ -201,22 +206,22 @@ export const ui = {
     "comments.discussion": "განხილვა",
 
     // Hero / Index page
-    "hero.featuredPosts": "გამორჩეული პოსტები",
+    "hero.featuredPosts": "გამორჩეული სტატიები",
 
     // Dates
     "date.format.short": "D MMM, YYYY",
     "date.format.long": "D MMMM, YYYY",
 
     // Accessibility
-    "a11y.postTags": "პოსტის თეგები",
+    "a11y.postTags": "სტატიის თემები",
     "a11y.tableOfContents": "სარჩევი",
-    "a11y.postNavigation": "პოსტებში ნავიგაცია",
+    "a11y.postNavigation": "სტატიებში ნავიგაცია",
     "a11y.breadcrumb": "ნავიგაციის ბილიკი",
     "a11y.pagination": "გვერდებად დაყოფა",
     "a11y.seriesParts": "სერიის ნაწილები",
     "a11y.backToTop": "გვერდის თავში დაბრუნება",
-    "a11y.readPost": "პოსტის წაკითხვა: {title}",
-    "a11y.readFeaturedPost": "გამორჩეული პოსტის წაკითხვა: {title}",
+    "a11y.readPost": "სტატიის წაკითხვა: {title}",
+    "a11y.readFeaturedPost": "გამორჩეული სტატიის წაკითხვა: {title}",
     "a11y.languageNotice": "შეტყობინება ენის ხელმისაწვდომობის შესახებ",
     "a11y.enlargeImage": "სურათის გადიდება",
     "a11y.closeImage": "გადიდებული სურათის დახურვა",
@@ -245,7 +250,7 @@ export const ui = {
     "share.viaEmail": "ელფოსტით გაზიარება",
 
     // Translation fallback notice
-    "post.fallbackTitle": "სტატია ხელმისაწვდომია მხოლოდ ინგლისურ ენაზე",
+    "post.fallbackTitle": "სტატია მხოლოდ ინგლისურადაა.",
     "post.fallbackBody":
       "თქვენ იმყოფებით ქართულენოვან ინტერფეისში, თუმცა წინამდებარე პუბლიკაცია წარმოდგენილია ორიგინალ ენაზე.",
   },
