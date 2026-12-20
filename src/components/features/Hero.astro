@@ -48,8 +48,9 @@ const {
     <Picture
       src={profileImage}
       formats={["avif", "webp"]}
-      widths={[88, 176, 264]}
-      sizes="88px"
+      quality={100}
+      widths={[100, 200, 300, 400]}
+      sizes="(max-width: 36rem) 4rem, 5.5rem"
       alt={profileAlt}
       width={88}
       height={88}
