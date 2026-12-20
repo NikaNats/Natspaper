@@ -1,6 +1,6 @@
 # Natspaper — AI Coding Agent Instructions
 
-**Stack**: Astro 7.4 (100 % SSG) · TypeScript 6 strict · Tailwind CSS 4.3 · Vitest 5 + Playwright · pnpm 12 (Node 24)
+**Stack**: Astro 7.4 (100 % SSG) · TypeScript 6 strict · Tailwind CSS 4.3 · Vitest 5 + Playwright · pnpm 12 (Node 26)
 
 > Versions are authoritative in `package.json` (`dependencies`, `packageManager`); update this line when they change.
 
