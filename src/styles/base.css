@@ -369,6 +369,31 @@
     break-inside: avoid;
   }
 
+  /* Expressive Code keeps each token's colour per theme in --0 (dark,
+     the base theme) and --1 (light). Paper is light, so always print the
+     light-theme colours; the dark ones were near-invisible on #f8f9fa. */
+  .expressive-code .ec-line span[style^="--"] {
+    color: var(--1, #000000) !important;
+  }
+  .expressive-code .frame .header,
+  .expressive-code .frame .header::before,
+  .expressive-code .frame .title {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #cccccc !important;
+  }
+  .expressive-code .gutter .ln {
+    color: #767676 !important;
+  }
+  .expressive-code .ec-line.ins,
+  .expressive-code .ec-line.del,
+  .expressive-code .ec-line.mark {
+    background: #f0f0f0 !important;
+  }
+  .expressive-code .copy {
+    display: none !important;
+  }
+
   /* External link destinations printed inline (citation anchors use
      fragment hrefs, so they never match this rule) */
   article a[href^="http"]::after {

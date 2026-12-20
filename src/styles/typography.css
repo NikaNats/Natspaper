@@ -588,13 +588,23 @@
         Uses fluid padding variable to calculate proper negative margin.
         This ensures bleed works correctly across all viewport sizes.
       */
-      figure,
-      .astro-code,
-      pre {
+      /* Expressive Code nests <figure> and <pre> inside its own wrapper, so
+         only the wrapper may bleed: bleeding the nested elements too widened
+         the block twice and clipped line numbers and the copy button. */
+      :where(figure, .astro-code, pre):not(.expressive-code *),
+      .expressive-code {
         --bleed-margin: calc(var(--layout-padding-fluid, 1rem) * -1);
         margin-inline: var(--bleed-margin);
         width: calc(100% + var(--layout-padding-fluid, 1rem) * 2);
         @apply rounded-none border-x-0;
+      }
+      .expressive-code {
+        /* Edge-to-edge block: square corners, no side borders */
+        --ec-brdRad: 0;
+        & .frame pre,
+        & .frame .header {
+          border-inline-width: 0;
+        }
       }
 
       /* Full-bleed images on mobile */
