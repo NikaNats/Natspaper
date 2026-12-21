@@ -46,6 +46,7 @@ export const FEATURES: FeaturesConfig = {
   lightAndDarkMode: true,
   showBackButton: true,
   showArchives: true,
+  showAbout: false, // Work in progress: dev server only until this is true
   scrollSmooth: true,
 
   // Content & Navigation

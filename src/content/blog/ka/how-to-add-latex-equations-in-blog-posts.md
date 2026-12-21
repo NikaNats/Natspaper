@@ -1,6 +1,7 @@
 ---
 author: Alberto Perdomo
 pubDatetime: 2024-09-08T20:58:52.737Z
+draft: true
 modDatetime: 2026-11-09T00:00:00.000Z
 title: როგორ დავამატოთ LaTeX განტოლებები Astro ბლოგის პოსტებში
 tags:

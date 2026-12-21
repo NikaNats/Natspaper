@@ -2,23 +2,23 @@
 // REFACTORED: Pure presentational component that accepts copyrightText as prop
 // If not provided, calculates it internally for backward compatibility
 
-import { getI18n } from "@/i18n";
+import { getI18n, type Lang } from "@/i18n";
+import { DEFAULT_LANG } from "@/i18n/config";
 
 export interface Props {
   copyrightText?: string;
   noMarginTop?: boolean;
 }
 
+const locale = (Astro.currentLocale ?? DEFAULT_LANG) as Lang;
+const { t } = getI18n(locale);
+
 const { copyrightText, noMarginTop = false } = Astro.props;
 
 // Calculate copyright text if not provided (backward compatibility)
 const finalCopyrightText =
   copyrightText ??
-  (() => {
-    const { t } = getI18n(Astro.currentLocale as "en" | "ka" | undefined);
-    const currentYear = new Date().getFullYear();
-    return `Copyright © ${currentYear} • ${t("footer.copyright")}`;
-  })();
+  `Copyright © ${new Date().getFullYear()} • ${t("footer.copyright")}`;
 ---
 
 <footer
@@ -28,5 +28,27 @@ const finalCopyrightText =
   <div class="flex flex-col items-center gap-1 text-sm text-text-secondary">
     {/* REFACTORED: The component simply renders the text it's given. */}
     <p>{finalCopyrightText}</p>
+    <p class="flex gap-4">
+      <a class="footer-link" href="/rss.xml">
+        RSS
+      </a>
+      <a class="footer-link" href={`/${locale}/accessibility/`}>
+        {t("footer.accessibility")}
+      </a>
+    </p>
   </div>
 </footer>
+
+<style>
+  /* 24px minimum target height (WCAG 2.5.8) */
+  .footer-link {
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  .footer-link:hover {
+    color: var(--color-accent);
+  }
+</style>

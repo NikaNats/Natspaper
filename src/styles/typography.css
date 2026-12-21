@@ -41,8 +41,9 @@
        the choice is about voice and contrast with the UI: the serif marks
        "this is the essay", the sans marks "this is the interface".
        Sizing follows the 2026 typography review: 18px on phones, 20px from
-       tablet width up, line height 1.7, and a measure capped at 68ch
-       (roughly 65–75 characters per line). */
+       tablet width up, line height 1.7, and the full article column as the
+       measure (about 70 characters per line), so the text shares its left
+       edge with the title, tables and code. */
     &:lang(en) {
       font-family: var(--font-serif-latin), serif;
       font-size-adjust: none;
@@ -51,7 +52,6 @@
       line-height: 1.7;
       letter-spacing: 0;
       font-optical-sizing: auto;
-      max-width: min(var(--prose-measure, 42rem), 68ch);
 
       @media (min-width: 48rem) {
         font-size: 1.1111rem; /* 20px at the 18px root */

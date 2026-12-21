@@ -3,7 +3,7 @@
 import { ClientRouter } from "astro:transitions";
 // FIX: Remove broken import from astro:env/client
 // import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client"
-import { SITE, FEATURES } from "@/config";
+import { SITE, FEATURES, SOCIALS } from "@/config";
 import "@/styles/global.css";
 import { getI18n, type Lang, LOCALE_CODES } from "@/i18n";
 import { canonicalizeLanguageTag } from "@/utils/i18n/bcp47";
@@ -102,6 +102,11 @@ const pageUrl = canonicalURL.toString();
 // Determine if this is a blog post (has pubDatetime) or a general page
 const isBlogPost = Boolean(pubDatetime);
 
+// Public profiles that identify the author (feeds and mailto: are not profiles)
+const authorSameAs = SOCIALS.filter(
+  ({ active, href }) => active && href.startsWith("https://")
+).map(({ href }) => href);
+
 // Generate appropriate structured data based on page type
 // Using type assertion since our schema interfaces extend Record<string, unknown>
 let structuredData: Record<string, unknown>;
@@ -116,6 +121,7 @@ if (isBlogPost && pubDatetime) {
     dateModified: modDatetime,
     authorName: author,
     authorUrl: profile,
+    authorSameAs: author === SITE.author ? authorSameAs : undefined,
     pageUrl,
     siteUrl,
     wordCount,
@@ -146,6 +152,7 @@ if (isBlogPost && pubDatetime) {
     structuredData = generateWebSiteSchema({
       siteUrl,
       locale: localeCode,
+      authorSameAs,
     }) as Record<string, unknown>;
   } else {
     // Non-blog pages: Just breadcrumb schema

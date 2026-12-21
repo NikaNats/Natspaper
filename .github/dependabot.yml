@@ -8,3 +8,13 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # One grouped pull request a week for npm minor and patch updates.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]

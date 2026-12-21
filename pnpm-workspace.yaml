@@ -37,6 +37,9 @@ overrides:
   "postcss-selector-parser@<6.1.5": "6.1.5"
   # GHSA-3g3m-2fjr-6pw4: @vercel/nft pulls glob 13.x; patched in >=14.0.2.
   "glob@>=9.0.0 <14.0.2": ">=14.0.2"
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff: selector
+  # injection and stack overflow; patched in >=8.1.0 (build-time only).
+  css-what: ">=8.1.0"
   # Keep the WASI runtime pair on the stable line; @napi-rs/wasm-runtime
   # otherwise resolves an @emnapi/runtime 2.x beta that is ABI-incompatible
   # with @emnapi/core 1.x and crashes `astro check`.

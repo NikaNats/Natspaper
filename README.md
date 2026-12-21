@@ -153,7 +153,7 @@ Inline math like $E = mc^2$ and display math with `$$ … $$` are rendered at bu
 ```
 
 The full schema, with every constraint, is in [`src/content.config.ts`](./src/content.config.ts). Drafts are
-never published, and a post with a future `pubDatetime` stays out of production builds until that time.
+never published (run `SHOW_DRAFTS=true pnpm dev` to preview them), and a post with a future `pubDatetime` stays out of production builds until that time.
 
 ## Scripts
 

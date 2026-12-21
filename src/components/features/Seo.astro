@@ -1,6 +1,6 @@
 ---
 // src/components/features/Seo.astro (excerpt)
-import { SITE } from "@/config";
+import { SITE, SOCIALS } from "@/config";
 import {
   DEFAULT_LANG,
   SUPPORTED_LANGS,
@@ -46,6 +46,11 @@ const canonicalURL =
   pageCanonicalURL ?? new URL(Astro.url.pathname, Astro.site).href;
 const socialImageURL = new URL(pageOgImage ?? SITE.ogImage, Astro.url.origin)
   .href;
+
+// "https://x.com/NNats8" → "@NNats8"
+const twitterHandle = SOCIALS.find(({ href }) =>
+  href.startsWith("https://x.com/")
+)?.href.replace("https://x.com/", "@");
 
 // RFC 5646 Canonical language tag for document
 const bcp47Language =
@@ -131,6 +136,7 @@ if (noindex) {
 <meta property="og:description" content={truncatedDescription} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:image" content={socialImageURL} />
+<meta property="og:image:alt" content={truncatedTitle} />
 <meta property="og:site_name" content={SITE.title} />
 
 <!-- Article Timestamps -->
@@ -142,8 +148,10 @@ if (noindex) {
 )}
 
 <!-- Twitter Card -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={canonicalURL} />
-<meta property="twitter:title" content={truncatedTitle} />
-<meta property="twitter:description" content={truncatedDescription} />
-<meta property="twitter:image" content={socialImageURL} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={truncatedTitle} />
+<meta name="twitter:description" content={truncatedDescription} />
+<meta name="twitter:image" content={socialImageURL} />
+<meta name="twitter:image:alt" content={truncatedTitle} />
+{twitterHandle && <meta name="twitter:creator" content={twitterHandle} />}

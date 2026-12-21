@@ -23,6 +23,8 @@ beforeAll(() => {
   write("en/edited.md", "pubDatetime: 2025-01-15T10:00:00.000Z\nmodDatetime: 2025-03-01T00:00:00.000Z");
   write("en/plain.md", 'title: "x"\npubDatetime: 2025-02-01T00:00:00.000Z\nmodDatetime: null');
   write("ka/plain.md", "pubDatetime: 2025-04-01T00:00:00.000Z");
+  write("en/hidden.md", "pubDatetime: 2025-06-01T00:00:00.000Z\ndraft: true");
+  write("ka/edited.md", "pubDatetime: 2025-06-01T00:00:00.000Z\ndraft: true");
   write("ka/ka-only.mdx", 'pubDatetime: "2025-05-01T00:00:00.000Z"');
 });
 
@@ -89,6 +91,28 @@ describe("native post keys / sitemap inclusion", () => {
     expect(inc("https://example.com/en/about/")).toBe(false);
     expect(inc("https://example.com/ka/about/")).toBe(false);
     expect(inc("https://example.com/en/posts/about-me/")).toBe(true);
+  });
+});
+
+describe("drafts and thin pages", () => {
+  // Fixtures: en/hidden and ka/edited are drafts.
+  it("ignores drafts in both maps", () => {
+    const keys = buildNativePostKeys(dir);
+    expect(keys.has("en/hidden")).toBe(false);
+    // The ka translation is a draft, so /ka/posts/edited is an English fallback.
+    expect(isFallbackPostSlug(keys, "ka", "edited")).toBe(true);
+    expect(buildPostLastmodMap(["en", "ka"], "en", dir).has("en/hidden")).toBe(
+      false
+    );
+  });
+
+  it("excludes search and single-tag pages but keeps the tag index", () => {
+    const inc = (u: string) =>
+      shouldIncludeSitemapPage(u, buildNativePostKeys(dir), true);
+    expect(inc("https://example.com/en/search/")).toBe(false);
+    expect(inc("https://example.com/en/tags/dotnet/")).toBe(false);
+    expect(inc("https://example.com/en/tags/dotnet/2/")).toBe(false);
+    expect(inc("https://example.com/en/tags/")).toBe(true);
   });
 });
 

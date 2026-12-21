@@ -55,6 +55,8 @@ export interface FeaturesConfig {
   scheduledPostMargin: number;
   /** Show archives navigation link */
   showArchives: boolean;
+  /** Build /{locale}/about in production (it is always available in dev) */
+  showAbout: boolean;
   /** Show back navigation button */
   showBackButton: boolean;
   /** Enable smooth scrolling for anchor links */

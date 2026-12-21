@@ -71,7 +71,11 @@ const { page, tagName, locale } = Astro.props;
 const pageContent = pageContentByLocale[locale as Lang];
 ---
 
-<Layout title={pageContent.title(tagName)}>
+<Layout
+  title={pageContent.title(tagName)}
+  description={pageContent.desc(tagName)}
+  noindex
+>
   <Header />
   <Main
     pageTitle={[`${pageContent.tagPrefix}`, `${tagName}`]}
@@ -91,7 +95,6 @@ const pageContent = pageContentByLocale[locale as Lang];
             title={item.data.title}
             description={item.data.description}
             pubDatetime={item.data.pubDatetime}
-            modDatetime={item.data.modDatetime}
             timezone={item.data.timezone}
             slug={getPostSlug(item.slug)}
             isFallback={item.isFallback}

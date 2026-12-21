@@ -9,6 +9,7 @@ import rehypeKatex from "rehype-katex";
 import { remarkGuardCodeFences } from "./src/lib/remark-guard-code-fences.mjs";
 import { remarkCallouts } from "./src/lib/remark-callouts.mjs";
 import { rehypeEagerFirstImage } from "./src/lib/rehype-eager-first-image.mjs";
+import { rehypeImageSizes } from "./src/lib/rehype-image-sizes.mjs";
 import { rehypeFigureCaptions } from "./src/lib/rehype-figure-captions.mjs";
 import { rehypeScrollableTables } from "./src/lib/rehype-scrollable-tables.mjs";
 import vercel from "@astrojs/vercel";
@@ -66,6 +67,8 @@ export default defineConfig({
         // priority. Must run as a rehype plugin (hast <img> nodes) so Markdown
         // authors get correct loading without dropping into raw HTML.
         rehypeEagerFirstImage,
+        // Real rendered width, so browsers stop downloading oversized photos.
+        rehypeImageSizes,
         // Image paragraph + following *italic* paragraph -> <figure> with a
         // real <figcaption>, so caption styles apply without raw HTML.
         rehypeFigureCaptions,

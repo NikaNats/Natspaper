@@ -101,6 +101,9 @@ export default defineConfig({
           // Increase readiness check retries for Firefox
           env: {
             NODE_ENV: "development",
+            // Draft posts are the fixtures for MathML, series, bibliography
+            // and pagination; production builds never include them.
+            SHOW_DRAFTS: "true",
           },
         },
       }),

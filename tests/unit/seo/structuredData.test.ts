@@ -47,6 +47,13 @@ describe("structured data (JSON-LD)", () => {
     });
   });
 
+  it("links the author to other profiles only when given", () => {
+    expect(
+      getAuthor("A", undefined, ["https://github.com/a"])
+    ).toMatchObject({ sameAs: ["https://github.com/a"] });
+    expect(getAuthor("A", undefined, [])).not.toHaveProperty("sameAs");
+  });
+
   describe("generateBlogPostingSchema()", () => {
     const base = {
       title: "Post",

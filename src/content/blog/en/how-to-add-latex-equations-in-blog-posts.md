@@ -1,6 +1,7 @@
 ---
 author: Nika Natsvlishvili
 pubDatetime: 2024-09-08T20:58:52.737Z
+draft: true
 modDatetime: 2025-03-22T09:25:46.734Z
 title: How to add LaTeX Equations in Astro blog posts
 tags:
