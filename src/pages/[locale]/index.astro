@@ -103,9 +103,11 @@ const content = homeContentByLocale[locale];
           <h2 id="selected-heading" class="home__section-title">
             {content.selected}
           </h2>
-          <a href={`/${locale}/posts/`} class="home__more">
-            {content.allPosts} <span aria-hidden="true">→</span>
-          </a>
+          {posts.length > selectedPosts.length && (
+            <a href={`/${locale}/posts/`} class="home__more">
+              {content.allPosts} <span aria-hidden="true">→</span>
+            </a>
+          )}
         </div>
         <ul class="home__posts">
           {selectedPosts.map(({ post, isFallback, originalLocale }) => (

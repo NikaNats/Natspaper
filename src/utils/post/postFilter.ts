@@ -5,13 +5,16 @@ import { FEATURES } from "@/config";
  * Determine if a blog post should be published.
  *
  * Logic:
- * 1. Drafts are never published.
+ * 1. Drafts are never published. The only exception is a dev server started
+ *    with SHOW_DRAFTS=true (previewing drafts, E2E fixtures); a production
+ *    build ignores the variable.
  * 2. Compares the post's UTC timestamp vs Current UTC timestamp.
  * 3. Applies a margin to allow caching slightly before the exact second.
  */
 const postFilter = ({ data }: CollectionEntry<"blog">) => {
   // 1. Drafts are never published
-  if (data.draft) {
+  const showDrafts = import.meta.env.DEV && process.env.SHOW_DRAFTS === "true";
+  if (data.draft && !showDrafts) {
     return false;
   }
 

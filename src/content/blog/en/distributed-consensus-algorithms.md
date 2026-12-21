@@ -1,6 +1,7 @@
 ---
 author: Nika Natsvlishvili
 pubDatetime: 2025-01-15T10:00:00.000Z
+draft: true
 featured: true
 title: "Distributed Consensus Algorithms: From Theory to Production"
 tags:

@@ -30,12 +30,19 @@ function readDateKey(frontmatter: string, key: string): Date | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
+/** Drafts are never built, so they must not count as published versions. */
+function isDraft(file: string): boolean {
+  const fm = FRONTMATTER.exec(fs.readFileSync(file, "utf8"))?.[1] ?? "";
+  return /^draft:\s*true\s*(?:#.*)?$/m.test(fm);
+}
+
+/** Every published post file under `dir`. */
 function walk(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return walk(full);
-    return /\.mdx?$/.test(entry.name) ? [full] : [];
+    return /\.mdx?$/.test(entry.name) && !isDraft(full) ? [full] : [];
   });
 }
 
@@ -126,7 +133,9 @@ export function isFallbackPostSlug(
  * - archives are excluded when the feature is disabled (URLs carry a
  *   trailing slash, so normalize before comparing);
  * - locale-fallback post pages are excluded (they are noindex by design);
- * - the About/CV page is excluded (it is unlisted: noindex, no site links).
+ * - the About/CV page is excluded (it is unlisted: noindex, no site links);
+ * - search and single-tag pages are excluded (noindex: they only repeat links
+ *   that the posts listing already has).
  */
 export function shouldIncludeSitemapPage(
   url: string,
@@ -139,6 +148,7 @@ export function shouldIncludeSitemapPage(
   const normalized = pathname.replace(/\/$/, "");
   if (!showArchives && normalized.endsWith("/archives")) return false;
   if (/^\/[^/]+\/about$/.test(normalized)) return false;
+  if (/^\/[^/]+\/(?:search|tags\/.+)$/.test(normalized)) return false;
   const postMatch = /^\/([^/]+)\/posts\/([^/]+)$/.exec(normalized);
   if (postMatch?.[1] && postMatch[2]) {
     if (isFallbackPostSlug(nativeKeys, postMatch[1], postMatch[2])) {

@@ -24,7 +24,7 @@ export const ui = {
     "search.title": "Search",
     "search.description": "Find an article by title, summary or topic.",
     "search.label": "Search articles",
-    "search.placeholder": "Type a word, e.g. consensus",
+    "search.placeholder": "Type a word, e.g. async",
     "search.results": "{count} of {total} articles",
     "search.noResults": "No matches. Try a shorter phrase or a topic.",
     "search.close": "Close search",
@@ -36,6 +36,7 @@ export const ui = {
 
     // Footer
     "footer.copyright": "All rights reserved.",
+    "footer.accessibility": "Accessibility",
 
     // Post
     "post.goBack": "Go back",
@@ -159,6 +160,7 @@ export const ui = {
 
     // Footer
     "footer.copyright": "ყველა უფლება დაცულია.",
+    "footer.accessibility": "ხელმისაწვდომობა",
 
     // Post
     "post.goBack": "უკან დაბრუნება",

@@ -433,7 +433,8 @@ const seriesParts = await PostRepository.getSeries("system-design", "en");
 **Visibility & ordering contract**
 
 - `PostRepository.getAll()` is the single visibility gate: it passes
-  `postFilter` to `getCollection`, so drafts are always hidden and posts with a
+  `postFilter` to `getCollection`, so drafts are hidden (except in a dev server started
+  with `SHOW_DRAFTS=true`) and posts with a
   future `pubDatetime` stay hidden in production builds until
   `pubDatetime - FEATURES.scheduledPostMargin` (in `astro dev` they are shown).
 - Every listing sorts with `comparePostsByPubDate`

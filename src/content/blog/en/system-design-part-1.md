@@ -1,6 +1,7 @@
 ---
 author: Nika Natsvlishvili
 pubDatetime: 2025-01-11T10:00:00.000Z
+draft: true
 modDatetime: 2026-11-09T00:00:00.000Z
 featured: true
 title: "System Design Series - Part 1: Fundamentals"

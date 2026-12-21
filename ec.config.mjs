@@ -126,6 +126,11 @@ export default defineEcConfig({
       frameBoxShadowCssValue: "none",
       // Flat tabs: no coloured accent line above the file name
       editorActiveTabIndicatorTopColor: "transparent",
+      // The dark theme's own terminal title is below 4.5:1 on our surface
+      terminalTitlebarForeground: ({ theme }) =>
+        theme.type === "dark"
+          ? "rgba(255, 255, 255, 0.7)"
+          : theme.colors["titleBar.activeForeground"],
     },
 
     // Use your site's JetBrains Mono variable
@@ -136,11 +141,12 @@ export default defineEcConfig({
 
     // Line numbers — must meet WCAG 4.5:1 on code background
     // (backgrounds are the site code surface, see customizeTheme)
-    // dark #2a2a2e; rgba(255,255,255,0.55) → about 5.4:1 ✓
-    // light #F2F0EC; #696969 → about 4.8:1 ✓
+    // dark #2a2a2e; rgba(255,255,255,0.6) → about 6:1 ✓
+    // light #F2F0EC; #595959 → about 6:1 ✓, and still above 4.5:1 on
+    // the tinted background of ins/del/mark lines
     lineNumbers: {
       foreground: ({ theme }) =>
-        theme.name.includes("dark") ? "rgba(255, 255, 255, 0.55)" : "#696969",
+        theme.name.includes("dark") ? "rgba(255, 255, 255, 0.6)" : "#595959",
       background: "transparent",
     },
 

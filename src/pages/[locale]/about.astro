@@ -11,6 +11,7 @@ import Footer from "@/components/layout/Footer.astro";
 import Main from "@/layouts/Main.astro";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
 import type { Lang } from "@/i18n";
+import { FEATURES } from "@/config";
 import { aboutData } from "@/data/about";
 import profilePic from "@/assets/images/me.jpeg";
 import IconGitHub from "@/assets/icons/IconGitHub.svg";
@@ -18,6 +19,8 @@ import IconLinkedin from "@/assets/icons/IconLinkedin.svg";
 import IconMail from "@/assets/icons/IconMail.svg";
 
 export const getStaticPaths = (() => {
+  // Unfinished page: keep it out of production builds entirely (no HTML, 404).
+  if (!FEATURES.showAbout && !import.meta.env.DEV) return [];
   return SUPPORTED_LANGS.map(locale => ({
     params: { locale },
   }));

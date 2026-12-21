@@ -33,6 +33,8 @@ export interface AuthorSchema {
   "@type": "Person";
   name: string;
   url?: string;
+  /** Other profiles of the same person (entity disambiguation) */
+  sameAs?: string[];
 }
 
 /**
@@ -139,12 +141,14 @@ export function getPublisher(siteUrl: string): PublisherSchema {
  */
 export function getAuthor(
   name: string = SITE.author,
-  url?: string
+  url?: string,
+  sameAs?: string[]
 ): AuthorSchema {
   return {
     "@type": "Person",
     name,
     ...(url && { url }),
+    ...(sameAs?.length && { sameAs }),
   };
 }
 
@@ -169,6 +173,7 @@ export function generateBlogPostingSchema(options: {
   dateModified?: Date | null;
   authorName?: string;
   authorUrl?: string;
+  authorSameAs?: string[];
   pageUrl: string;
   siteUrl: string;
   wordCount?: number;
@@ -183,6 +188,7 @@ export function generateBlogPostingSchema(options: {
     dateModified,
     authorName = SITE.author,
     authorUrl = SITE.profile,
+    authorSameAs,
     pageUrl,
     siteUrl,
     wordCount,
@@ -201,7 +207,7 @@ export function generateBlogPostingSchema(options: {
     image: imageUrl,
     datePublished: datePublished.toISOString(),
     ...(dateModified && { dateModified: dateModified.toISOString() }),
-    author: getAuthor(authorName, authorUrl),
+    author: getAuthor(authorName, authorUrl, authorSameAs),
     publisher: getPublisher(siteUrl),
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -279,8 +285,9 @@ export function generatePersonSchema(options: {
 export function generateWebSiteSchema(options: {
   siteUrl: string;
   locale?: string;
+  authorSameAs?: string[];
 }): WebSiteSchema {
-  const { siteUrl, locale = "en" } = options;
+  const { siteUrl, locale = "en", authorSameAs } = options;
 
   return {
     "@context": "https://schema.org",
@@ -289,7 +296,7 @@ export function generateWebSiteSchema(options: {
     url: siteUrl,
     description: SITE.desc,
     inLanguage: locale,
-    author: getAuthor(SITE.author, SITE.profile),
+    author: getAuthor(SITE.author, SITE.profile, authorSameAs),
     publisher: getPublisher(siteUrl),
   };
 }

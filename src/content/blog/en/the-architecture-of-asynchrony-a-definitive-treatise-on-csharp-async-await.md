@@ -3,14 +3,14 @@ author: Nika Natsvlishvili
 pubDatetime: 2025-05-15T14:30:00.000Z
 modDatetime: 2025-05-20T09:15:00.000Z
 featured: true
-title: "The Architecture of Asynchrony: A Definitive Treatise on C# Async/Await"
+title: "The Architecture of Asynchrony: How C# Async/Await Works"
 tags:
   - csharp
   - dotnet
   - async-await
   - compiler-design
   - internals
-description: "An exhaustive analysis of the C# async state machine, hardware interrupts, and zero-allocation pooling in modern .NET."
+description: "How C# async/await works: the compiler-generated state machine, hardware interrupts, and zero-allocation pooling in modern .NET."
 references:
   - id: toub2023
     title: "How Async/Await Really Works in C#"
@@ -40,7 +40,7 @@ The introduction of the Task-based Asynchronous Pattern (TAP) <a href="#ref-micr
 
 However, the simplicity of the syntax—sprinkling a few keywords onto a method signature—belies the immense complexity occurring beneath the surface. To truly master asynchronous programming in .NET, one must look beyond the abstraction. One must understand the compiler transformations, the allocation strategies of the runtime, the flow of execution contexts, and the physical interaction with hardware interrupts.
 
-This article serves as a comprehensive treatise on the subject. We will traverse the stack from high-level syntax down to the bare metal of the Network Interface Card (NIC), demystifying the state machine, the nature of `Task`, and the crucial distinction between I/O-bound and CPU-bound execution.
+This article traverses the stack from high-level syntax down to the bare metal of the Network Interface Card (NIC), demystifying the state machine, the nature of `Task`, and the crucial distinction between I/O-bound and CPU-bound execution.
 
 ## Part 1: The Historical Context
 

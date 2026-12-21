@@ -45,6 +45,13 @@ describe("PostRepository (production build)", () => {
   beforeEach(() => {
     vi.stubEnv("DEV", false);
   });
+
+  it("ignores SHOW_DRAFTS", async () => {
+    vi.stubEnv("SHOW_DRAFTS", "true");
+    const repo = await loadRepository();
+    expect((await repo.getAll()).map(p => p.id)).not.toContain("en/draft");
+  });
+
   afterEach(() => {
     vi.unstubAllEnvs();
   });
@@ -101,6 +108,12 @@ describe("PostRepository (dev server)", () => {
 
     expect(ids).toContain("en/scheduled");
     expect(ids).not.toContain("en/draft");
+  });
+
+  it("shows drafts in dev only when SHOW_DRAFTS=true", async () => {
+    vi.stubEnv("SHOW_DRAFTS", "true");
+    const repo = await loadRepository();
+    expect((await repo.getAll()).map(p => p.id)).toContain("en/draft");
   });
 
   it("does not memoize in dev so content edits are picked up", async () => {
