@@ -7,8 +7,8 @@
 
 Ensure your local environment matches production requirements:
 
-**Node.js:** v20+ (LTS recommended)  
-**Package Manager:** pnpm v9+
+**Node.js:** v26 LTS (pinned in `.nvmrc`)  
+**Package Manager:** pnpm v12 (pinned in `package.json`, enable with `corepack enable`)
 
 **Environment:** `.env.production` exists with:
 

@@ -99,7 +99,7 @@ We maintain a secure dependency chain through:
 If you discover a security vulnerability, please report it responsibly:
 
 1. **Do NOT** create a public GitHub issue
-2. **Email**: [security@yourdomain.com] (replace with your actual contact)
+2. **Report privately** through [GitHub Security Advisories](https://github.com/NikaNats/Natspaper/security/advisories/new)
 3. **Include**:
    - Description of the vulnerability
    - Steps to reproduce
