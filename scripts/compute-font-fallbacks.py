@@ -117,20 +117,16 @@ def main() -> None:
     inter700 = f"{FILES}/inter/files/inter-latin-700-normal.woff2"
     nsg400 = f"{FILES}/noto-sans-georgian/files/noto-sans-georgian-georgian-400-normal.woff2"
     nsg700 = f"{FILES}/noto-sans-georgian/files/noto-sans-georgian-georgian-700-normal.woff2"
-    jbm400 = f"{FILES}/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"
-    jbm700 = f"{FILES}/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2"
     arial = f"{SYSFONTS}\\arial.ttf"
     segoe = f"{SYSFONTS}\\segoeui.ttf"
-    consolas = f"{SYSFONTS}\\consola.ttf"
 
     print("== WEB FONTS ==")
     for name, p in [("Inter 400", inter400), ("Inter 700", inter700),
-                    ("NotoSansGeorgian 400", nsg400), ("NotoSansGeorgian 700", nsg700),
-                    ("JetBrainsMono 400", jbm400), ("JetBrainsMono 700", jbm700)]:
+                    ("NotoSansGeorgian 400", nsg400), ("NotoSansGeorgian 700", nsg700)]:
         show(name, read_font(p))
 
     print("\n== SYSTEM FALLBACKS ==")
-    for name, p in [("Arial", arial), ("Segoe UI", segoe), ("Consolas", consolas)] + \
+    for name, p in [("Arial", arial), ("Segoe UI", segoe)] + \
                    [("Sylfaen", p) for p in glob.glob(f"{SYSFONTS}\\*ylfaen*")]:
         show(name, read_font(p))
 
@@ -142,9 +138,6 @@ def main() -> None:
         ("Georgian Fallback", nsg400, segoe, GEORGIAN_CHARS,
          f"{FILES}/noto-sans-georgian/400.css",
          ["georgian"]),
-        ("Mono Fallback", jbm400, consolas, LATIN_SET,
-         f"{FILES}/jetbrains-mono/400.css",
-         ["latin", "latin-ext", "cyrillic", "cyrillic-ext", "greek", "greek-ext", "vietnamese"]),
     ]
     for label, w, f, cs, css_path, subsets in faces:
         wm, fm = read_font(w), read_font(f)

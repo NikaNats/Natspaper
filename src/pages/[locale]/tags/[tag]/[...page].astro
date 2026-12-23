@@ -7,7 +7,13 @@ import Header from "@/components/layout/Header.astro";
 import Footer from "@/components/layout/Footer.astro";
 import PostSummaryCard from "@/components/post/PostSummaryCard.astro";
 import Pagination from "@/components/ui/Pagination.astro";
-import { getUniqueTags, getPostsByTag, getPostSlug } from "@/utils/post";
+import {
+  getUniqueTags,
+  getPostsByTag,
+  getPostSlug,
+  getTagTransitionName,
+  viewTransitionStyle,
+} from "@/utils/post";
 import { FEATURES } from "@/config";
 import { SUPPORTED_LANGS } from "@/i18n/config";
 import type { Lang } from "@/i18n";
@@ -79,13 +85,15 @@ const pageContent = pageContentByLocale[locale as Lang];
   <Header />
   <Main
     pageTitle={[`${pageContent.tagPrefix}`, `${tagName}`]}
-    titleTransition={tag}
+    titleTransition={getTagTransitionName(tag)}
     pageDesc={pageContent.desc(tagName)}
     width="app"
   >
     <h1 slot="title" class="main-heading mb-6" data-testid="tag-archive-title">
       {pageContent.tagPrefix}
-      <span transition:name={tag}>{tagName}</span>
+      <span style={viewTransitionStyle(getTagTransitionName(tag))}>
+        {tagName}
+      </span>
     </h1>
     <ul>
       {page.data

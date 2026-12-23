@@ -13,6 +13,8 @@
  * - Language-aware rendering for accessibility
  */
 import { getI18n, type Lang } from "@/i18n";
+// Article typography ships only with pages that render an article.
+import "@/styles/prose.css";
 
 export interface Props {
   contentLang?: string;

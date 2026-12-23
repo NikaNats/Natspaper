@@ -83,5 +83,5 @@ const toc = headings.filter(h => h.depth >= 2 && h.depth <= 3);
         });
       });
   }
-  document.addEventListener("astro:page-load", setupMobileToc);
+  setupMobileToc();
 </script>

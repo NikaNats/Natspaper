@@ -368,8 +368,8 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
           event.preventDefault();
           this.open();
         },
-        // Capture phase: runs before the ClientRouter's own link handler,
-        // which skips events that are already defaultPrevented.
+        // Capture phase: runs before any other link handler, so the
+        // trigger opens the dialog instead of following its href.
         { signal, capture: true }
       );
 

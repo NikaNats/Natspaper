@@ -187,6 +187,10 @@ test.describe("Native Landmark & ARIA in HTML Semantics Verification", () => {
       await expect(inlineRef).toHaveAttribute("href", /^#ref-/);
       const name = await inlineRef.getAttribute("aria-label");
       expect(name).toBeTruthy();
+      // WCAG 2.5.3 Label in Name: the accessible name starts with the
+      // visible text ("[3]"), so voice-control users can say what they see.
+      const visible = (await inlineRef.innerText()).trim();
+      expect(name?.startsWith(visible)).toBe(true);
     }
 
     // 4. Audit-clean contract: no doc-* roles anywhere on the page

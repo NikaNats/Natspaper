@@ -373,7 +373,7 @@ test.describe('Mobile Menu - View Transitions', () => {
       await page.goto(href);
       await page.waitForLoadState('networkidle');
 
-      // After navigation, astro:after-swap resets menu state to "closed".
+      // The new document renders the menu closed.
       // Menu should not be stuck open.
       const dataState = await menuOverlay.getAttribute('data-state');
       expect(dataState).not.toBe('open');

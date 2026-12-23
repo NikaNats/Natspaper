@@ -20,7 +20,7 @@ function trimTrailingSlashes(value: string): string {
   return value.slice(0, end);
 }
 
-function sanitizeTransitionToken(value: string): string {
+export function sanitizeTransitionToken(value: string): string {
   const collapsed = value
     .trim()
     .toLowerCase()
@@ -43,4 +43,21 @@ export function getPostTitleTransitionName(postSlug: string): string {
   }
 
   return `post-title-h${hashToBase36(slugSegment)}`;
+}
+
+/**
+ * `style` attribute value that names an element for native cross-document
+ * View Transitions. Used instead of Astro's `transition:name`, which emits a
+ * separate inline <style> block per name: one per post and per tag, so the
+ * CSP hash list (style-src-elem) would grow with every post. A style
+ * attribute is covered by style-src-attr and adds nothing to the policy.
+ */
+export function viewTransitionStyle(name: string): string {
+  const ident = sanitizeTransitionToken(name) || `vt-${hashToBase36(name)}`;
+  return `view-transition-name: ${ident}`;
+}
+
+/** Shared name for a tag chip and its archive heading, so they morph. */
+export function getTagTransitionName(tagSlug: string): string {
+  return `tag-${tagSlug}`;
 }

@@ -30,6 +30,55 @@
   ],
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate, s-maxage=86400, stale-while-revalidate=3600"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'sha256-XQnVtXnwb7o59CpJzbnP52J+u89NooTEvsgS6evJ20Y=' 'sha256-k6jdKV/hwkKOdeEgf7fwJdODloMfzx0R59TI/k5raUw=' 'sha256-ipVu24fJB4N9VK6cLL0TmioKXqjvYwd6zJ/Sn+5suLg=' 'sha256-Rqy5p4AiNyCt7++WlBoPzjxYtjIB2j7EinOLwAI0L8E=' 'sha256-I8IhaK5IBl82KiodlTw1gO/U52Yhl7BwFZ+OYiexscM=' 'self' https://giscus.app https://va.vercel-scripts.com; style-src 'unsafe-inline' 'self' https://giscus.app; style-src-elem 'sha256-7qOdHFgcMuOetFvX/cJ+dNcn0BJIvsd2kd6PFBUraok=' 'sha256-UVwKO4oCp9C0DWnyfrGn5oIwPXabpeJ2QKptBBOwFX8=' 'sha256-UY7FrCbK/VeUaDsLXHJ8yr1RJZwDNCo1UmOfEU59hmE=' 'sha256-SIkdbyYvJtthclzlPAoOMD7cA2quGDaMpTJWIkm2FfY=' 'sha256-MqB7HGMVxWvR4O/QNLpnpnENfnUB597/MOSwvobUDBQ=' 'sha256-d/03g5fa9nnlsUaI0IVpNa2H1KecO/mD/EiKQUii8kI=' 'sha256-LaHoMCrTPX+FgSDiiPGSfPDKF4dSERJcn1kyRsRKO/8=' 'sha256-+IDlzcXPo/5yXX0Y8br0fGBsdtKPvp2zylyCTZn3rlg=' 'self' https://giscus.app; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://giscus.app https://va.vercel-scripts.com https://vitals.vercel-insights.com; frame-src https://giscus.app; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "accelerometer=(), autoplay=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), serial=(), usb=(), xr-spatial-tracking=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "same-site"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "require-trusted-types-for 'script'; trusted-types 'none'"
+        },
+        {
+          "key": "X-Permitted-Cross-Domain-Policies",
+          "value": "none"
+        }
+      ]
+    },
+    {
       "source": "/en/(.*)",
       "headers": [
         {
@@ -65,6 +114,10 @@
         {
           "key": "Access-Control-Allow-Origin",
           "value": "*"
+        },
+        {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "cross-origin"
         }
       ]
     },
@@ -132,35 +185,41 @@
       ]
     },
     {
-      "source": "/(.*)",
+      "source": "/(og-default\\.jpg|en/posts/.*\\.png|ka/posts/.*\\.png)",
       "headers": [
         {
+          "key": "Cross-Origin-Resource-Policy",
+          "value": "cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/(en|ka)/posts/(.*)\\.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
           "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate, s-maxage=86400, stale-while-revalidate=3600"
+          "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
         },
         {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'sha256-+dfSGMHoTA7HzU0rGPZcFlQhZSNiXVyGxlkxY2BZDEQ=' 'sha256-ipVu24fJB4N9VK6cLL0TmioKXqjvYwd6zJ/Sn+5suLg=' 'sha256-Rqy5p4AiNyCt7++WlBoPzjxYtjIB2j7EinOLwAI0L8E=' 'sha256-I8IhaK5IBl82KiodlTw1gO/U52Yhl7BwFZ+OYiexscM=' 'self' https://giscus.app https://va.vercel-scripts.com; style-src 'unsafe-inline' 'self' https://fonts.googleapis.com https://giscus.app; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://giscus.app https://va.vercel-scripts.com https://vitals.vercel-insights.com; frame-src https://giscus.app; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=63072000; includeSubDomains; preload"
-        },
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=()"
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400"
         }
       ]
     }

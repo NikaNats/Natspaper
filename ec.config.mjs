@@ -133,9 +133,9 @@ export default defineEcConfig({
           : theme.colors["titleBar.activeForeground"],
     },
 
-    // Use your site's JetBrains Mono variable
+    // Same platform monospace stack as the rest of the site (--font-code)
     codeFontFamily:
-      "var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace",
+      "var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace",
     codeFontSize: "0.9375rem", // 15px on phones (16px root), ~17px on desktop (18px root)
     codeLineHeight: "1.6",
 

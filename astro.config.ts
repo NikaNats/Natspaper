@@ -22,11 +22,9 @@ export default defineConfig({
   output: "static",
   // PERFORMANCE: Enable HTML compression
   compressHTML: true,
-  // PERFORMANCE: Prefetch configuration for faster navigation
-  prefetch: {
-    defaultStrategy: "hover",
-    prefetchAll: false,
-  },
+  // Navigation speed comes from the browser's Speculation Rules API (see
+  // src/components/features/SpeculationRules.astro), not Astro's prefetch
+  // script.
   i18n: {
     defaultLocale: DEFAULT_LANG,
     locales: [...SUPPORTED_LANGS],
@@ -89,7 +87,8 @@ export default defineConfig({
     webAnalytics: {
       enabled: true,
     },
-    // imageService: false უზრუნველყოფს სურათების 100% სტატიკურ გენერაციას dist/_astro/-ში
+    // imageService: false keeps image optimisation at build time, so every image
+    // is emitted statically to dist/_astro/ (no Vercel Image Optimization calls).
     imageService: false,
   }),
   image: {

@@ -45,4 +45,25 @@ describe("Datetime", () => {
     });
     expect(html).not.toContain("Updated");
   });
+
+  it("shows both dates on article pages (showPublished)", async () => {
+    const html = await render({
+      pubDatetime: "2025-05-01T10:00:00Z",
+      modDatetime: "2025-05-20T10:00:00Z",
+      showPublished: true,
+    });
+    expect(html).toContain("Published");
+    expect(html).toContain("2025-05-01T10:00:00.000Z");
+    expect(html).toContain("Updated");
+    expect(html).toContain("2025-05-20T10:00:00.000Z");
+  });
+
+  it("shows only the publish date with showPublished when never modified", async () => {
+    const html = await render({
+      pubDatetime: "2025-05-01T10:00:00Z",
+      showPublished: true,
+    });
+    expect(html).not.toContain("Published");
+    expect(html).not.toContain("Updated");
+  });
 });

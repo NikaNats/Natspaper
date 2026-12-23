@@ -25,7 +25,7 @@ const toc = headings.filter(h => h.depth >= 2 && h.depth <= 3);
     class="toc-nav transition-opacity duration-500"
     aria-label={t("a11y.tableOfContents")}
   >
-    <h2 class="mb-4 text-xs font-bold tracking-widest text-text-secondary uppercase opacity-60">
+    <h2 class="mb-4 text-xs font-bold tracking-widest text-text-secondary uppercase">
       {t("toc.onThisPage")}
     </h2>
     {/* Wrapper provides the relative positioning context for the indicator */}
@@ -71,7 +71,7 @@ const toc = headings.filter(h => h.depth >= 2 && h.depth <= 3);
    * - the end of the page (last heading wins once you hit the bottom).
    *
    * Lifecycle: listeners hang off one AbortController per page, aborted on
-   * astro:before-swap so nothing accumulates across View Transitions.
+   * a re-init so nothing accumulates.
    */
   /** Distance from the viewport top (px) at which a heading becomes active. */
   const READING_LINE = 120;
@@ -175,8 +175,7 @@ const toc = headings.filter(h => h.depth >= 2 && h.depth <= 3);
     }
   }
   // Run on initial page load and after View Transitions
-  document.addEventListener("astro:page-load", initScrollSpy);
-  document.addEventListener("astro:before-swap", teardownScrollSpy);
+  initScrollSpy();
 </script>
 
 <style>

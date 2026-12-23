@@ -36,6 +36,7 @@ import RelatedPosts, {
   type RelatedItem,
 } from "@/components/post/RelatedPosts.astro";
 import postFilter from "@/utils/post/postFilter";
+import { getPostAlternateLocales } from "@/utils/seo/locales";
 
 export interface Props {
   post: CollectionEntry<"blog">;
@@ -184,10 +185,13 @@ const seriesSchema = post.data.series
   : null;
 
 // 7. SEO: Handle Fallback Canonical + decoupled chrome vs body language
+// Canonical URLs always end in "/", like every built page and the sitemap.
 const canonicalURL =
   isFallback && originalLocale
-    ? new URL(getPostUrl(originalLocale, post.slug), SITE.website).href
+    ? new URL(`${getPostUrl(originalLocale, post.slug)}/`, SITE.website).href
     : frontmatterCanonical;
+// hreflang: only locales where this post exists natively.
+const alternateLocales = await getPostAlternateLocales(post.slug);
 
 // Chrome language (UI) vs body language (document semantics), as canonical
 // BCP 47 tags from the i18n config (single source of truth for new locales).
@@ -210,6 +214,7 @@ const uiLangTag = LOCALE_CODES[locale];
   seriesSchema={seriesSchema}
   noindex={isFallback}
   htmlLang={docLang}
+  alternateLocales={alternateLocales}
 >
   <link
     slot="head"
@@ -219,6 +224,15 @@ const uiLangTag = LOCALE_CODES[locale];
     href={contentLang.startsWith("ka") ? serifGeorgianUrl : serifLatinUrl}
     crossorigin
   />
+  {!isFallback && (
+    <link
+      slot="head"
+      rel="alternate"
+      type="text/markdown"
+      title="Markdown"
+      href={`${getPostUrl(sourceLocale, post.slug)}.md`}
+    />
+  )}
   <Header />
 
   <div lang={uiLangTag} class="article-layout">
@@ -385,26 +399,10 @@ const uiLangTag = LOCALE_CODES[locale];
 <script>
   import { featureManager } from "@/utils/features/FeatureManager";
 
-  // Exactly one init/cleanup pair per navigation. astro:page-load fires on
-  // the initial load AND after every ClientRouter swap, so listening to
-  // astro:after-swap as well initialized every feature twice. Scroll position
-  // is owned by the ClientRouter (top on navigation, restored on back).
-  //
-  // This bundled module stays loaded after the visitor navigates away from a
-  // post, so its listeners keep firing on every later page. Post features
-  // (progress bar, heading anchors) are therefore gated on the article
-  // element (#article, rendered by PostContent) and only torn down if they
-  // were actually started.
-  let featuresActive = false;
-
-  document.addEventListener("astro:page-load", () => {
-    if (!document.getElementById("article")) return;
+  // Every navigation is a full document load (native cross-document view
+  // transitions), so post features start once per page and need no teardown.
+  // Gated on the article element (#article, rendered by PostContent).
+  if (document.getElementById("article")) {
     featureManager.initializeFeatures();
-    featuresActive = true;
-  });
-  document.addEventListener("astro:before-swap", () => {
-    if (!featuresActive) return;
-    featureManager.cleanupFeatures();
-    featuresActive = false;
-  });
+  }
 </script>

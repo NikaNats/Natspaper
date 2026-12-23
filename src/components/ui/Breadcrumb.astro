@@ -8,7 +8,7 @@
  * Features:
  * - Accessible ARIA labels
  * - Current page indication
- * - Responsive text truncation
+ * - Collapses to a single parent link on phones
  * - Theme-aware styling
  *
  * Usage:
@@ -97,21 +97,34 @@ const { t } = getI18n(Astro.currentLocale as Lang);
 
 <style>
   .breadcrumb-nav {
-    /* Subtle styling */
     padding-block: 0.5rem;
   }
 
-  /* Responsive: Hide intermediate items on very small screens */
-  @media (max-width: 400px) {
-    .breadcrumb-nav li:not(:first-child):not(:last-child) {
+  /*
+   * Phones: a full trail plus a long post title cannot fit on one line, and
+   * the title is repeated by the <h1> right below. The trail collapses to a
+   * single "back to parent" link (the GOV.UK / Material pattern), so nothing
+   * is truncated. The full list stays in the DOM for the microdata.
+   */
+  @media (width < 40rem) {
+    .breadcrumb-nav li {
       display: none;
     }
 
-    /* Show ellipsis between first and last */
-    .breadcrumb-nav li:last-child::before {
-      content: "...";
-      margin-right: 0.375rem;
-      color: var(--border);
+    .breadcrumb-nav li:nth-last-child(2) {
+      display: flex;
+    }
+
+    .breadcrumb-nav li:nth-last-child(2) > [aria-hidden="true"] {
+      display: none;
+    }
+
+    .breadcrumb-nav li:nth-last-child(2) a {
+      max-width: none;
+    }
+
+    .breadcrumb-nav li:nth-last-child(2) a::before {
+      content: "\2190\00a0" / "";
     }
   }
 </style>

@@ -5,3 +5,4 @@
  */
 
 export * from "./structured-data";
+export * from "./locales";

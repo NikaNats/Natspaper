@@ -114,21 +114,11 @@ const isDev = import.meta.env.DEV;
 <!--
   Speed Insights — official @vercel/speed-insights SDK.
 
-  WHY NOT <SpeedInsights /> from "@vercel/speed-insights/astro": its custom
-  element only injects the script on the first page. Under the ClientRouter
-  every later navigation keeps the first page's `route`, so all soft
-  navigations would be grouped under the landing page in the dashboard.
-
-  HOW:
-  1. Each rendered page carries its own vercel-si-route element with the
-     pathname and Astro params, so `computeRoute` can turn
-     "/en/posts/my-post" into "/[locale]/posts/[...slug]"-style routes.
-  2. A bundled module (evaluated once per session) calls
-     `injectSpeedInsights` once; the SDK de-duplicates the <script> tag and
-     registers `window.speedInsightsBeforeSend` (opt-out + localhost filter).
-  3. The injected script is kept across the ClientRouter's head swap (see
-     the astro:before-swap handler), and on every `astro:page-load` the route is
-     refreshed via `setRoute`.
+  Each page carries a vercel-si-route element with its pathname and Astro
+  params, so `computeRoute` groups "/en/posts/my-post" under
+  "/[locale]/posts/[slug]" in the dashboard. Every navigation is a full page
+  load, so the bundled module below injects the SDK once per page with that
+  route and `window.speedInsightsBeforeSend` (opt-out + localhost filter).
 
   Skipped in dev / on localhost: /_vercel/speed-insights/script.js is only
   served by Vercel's edge.
@@ -143,15 +133,7 @@ const isDev = import.meta.env.DEV;
 <script>
   import { computeRoute, injectSpeedInsights } from "@vercel/speed-insights";
 
-  type SpeedInsightsHandle = ReturnType<typeof injectSpeedInsights>;
-  let handle: SpeedInsightsHandle = null;
-
-  const PERSIST_ATTR = "data-astro-transition-persist";
-  const PERSIST_ID = "vercel-speed-insights";
-
-  function currentRoute(): string | null {
-    const el = document.querySelector<HTMLElement>("vercel-si-route");
-    if (!el) return null;
+  function currentRoute(el: HTMLElement): string | null {
     const pathname = el.dataset.pathname ?? window.location.pathname;
     try {
       const params = JSON.parse(el.dataset.params ?? "{}") as Record<
@@ -169,40 +151,12 @@ const isDev = import.meta.env.DEV;
     return host === "localhost" || host === "127.0.0.1";
   }
 
-  document.addEventListener("astro:page-load", () => {
-    const el = document.querySelector<HTMLElement>("vercel-si-route");
-    if (el?.dataset.dev === "true" || isLocal()) return;
-
-    const route = currentRoute();
-    if (handle) {
-      handle.setRoute(route);
-      return;
-    }
-    handle = injectSpeedInsights({
+  const routeEl = document.querySelector<HTMLElement>("vercel-si-route");
+  if (routeEl && routeEl.dataset.dev !== "true" && !isLocal()) {
+    injectSpeedInsights({
       framework: "astro",
-      route,
+      route: currentRoute(routeEl),
       beforeSend: window.speedInsightsBeforeSend,
     });
-
-    const script = document.head.querySelector<HTMLScriptElement>(
-      'script[src*="/speed-insights/script"]'
-    );
-    if (script) {
-      script.setAttribute(PERSIST_ATTR, PERSIST_ID);
-      // Tell the ClientRouter this script already ran; otherwise it re-creates
-      // it after each swap, executing the SDK twice and orphaning `handle`.
-      script.dataset.astroExec = "";
-    }
-  });
-
-  // The ClientRouter rebuilds <head> on every navigation and only keeps an
-  // element when the incoming page has a match for its persist id. Without a
-  // match the injected tag would be dropped and setRoute() would write to a
-  // detached element, so give every incoming head a placeholder to match.
-  document.addEventListener("astro:before-swap", event => {
-    if (!handle) return;
-    const placeholder = event.newDocument.createElement("meta");
-    placeholder.setAttribute(PERSIST_ATTR, PERSIST_ID);
-    event.newDocument.head.append(placeholder);
-  });
+  }
 </script>

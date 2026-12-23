@@ -1,5 +1,6 @@
 ---
 import { FEATURES } from "@/config";
+import { viewTransitionStyle } from "@/utils/post";
 
 /**
  * Main Content Layout Component
@@ -136,7 +137,7 @@ const layoutClass =
         ("titleTransition" in props ? (
           <h1 class="main-heading mb-6">
             {props.pageTitle[0]}
-            <span transition:name={props.titleTransition}>
+            <span style={viewTransitionStyle(props.titleTransition)}>
               {props.pageTitle[1]}
             </span>
           </h1>
@@ -273,12 +274,10 @@ const layoutClass =
 </style>
 
 <script>
-  document.addEventListener("astro:page-load", () => {
-    const mainContent: HTMLElement | null =
-      document.querySelector("#main-content");
-    const backUrl = mainContent?.dataset?.backurl;
-    if (backUrl) {
-      sessionStorage.setItem("backUrl", backUrl);
-    }
-  });
+  const mainContent: HTMLElement | null =
+    document.querySelector("#main-content");
+  const backUrl = mainContent?.dataset?.backurl;
+  if (backUrl) {
+    sessionStorage.setItem("backUrl", backUrl);
+  }
 </script>

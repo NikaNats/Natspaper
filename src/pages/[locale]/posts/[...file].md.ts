@@ -1,58 +1,43 @@
 /**
- * Markdown File Request Handler
+ * Markdown version of each post: /{locale}/posts/{slug}.md
  *
- * This route catches requests for markdown files (e.g., `/posts/post-name.md`)
- * and redirects them to the proper slug-based URL (e.g., `/posts/post-name`).
- *
- * This prevents 404 warnings from:
- * - External tools or crawlers that reference the original file names
- * - Search engines attempting to index raw markdown
- *
- * The redirect uses HTTP 301 (permanent redirect) to ensure proper SEO handling.
+ * Serves the post as plain Markdown (text/markdown) for language models,
+ * agents and readers who want the source, linked from the HTML page with
+ * <link rel="alternate" type="text/markdown"> and listed in /llms.txt.
+ * Only native posts get one; a locale fallback has no Markdown of its own.
+ * vercel.json marks these responses noindex so search engines index the
+ * HTML page, which is the canonical version.
  */
 
-import type { APIRoute } from "astro";
+import type { APIRoute, GetStaticPaths } from "astro";
+import type { CollectionEntry } from "astro:content";
 import { PostRepository } from "@/utils/post/repository";
-import { getPostSlug } from "@/utils/post/postUrl";
-import { SUPPORTED_LANGS } from "@/i18n/config";
-import type { Lang } from "@/i18n";
+import { getPostLocale, getPostSlug, getPostUrl } from "@/utils/post/postUrl";
+import { LOCALE_CODES, type Lang } from "@/i18n/config";
+import { SITE } from "@/config";
+import { toAgentMarkdown } from "@/utils/markdown/agentMarkdown";
 
-/**
- * Generate static paths for ALL posts to ensure the .md redirect works.
- * In output: 'static', we must explicitly define every path we want to catch.
- */
-export async function getStaticPaths() {
-  // Fallback-aware, matching the post pages themselves: /ka/posts/<en-only>.md
-  // must redirect just like /ka/posts/<en-only> renders (with disclaimer).
-  const postsByLocale = await Promise.all(
-    SUPPORTED_LANGS.map(async locale => ({
-      locale,
-      posts: (await PostRepository.getByLocaleWithFallback(locale as Lang)).map(
-        p => p.post
-      ),
-    }))
-  );
-
-  return postsByLocale.flatMap(({ locale, posts }) =>
-    posts.map(post => ({
-      params: {
-        locale,
-        // Clean slug (e.g., "my-post") -> /{locale}/posts/my-post.md
-        file: getPostSlug(post.slug),
+export const getStaticPaths = (async () => {
+  const posts = await PostRepository.getSorted();
+  return posts.flatMap(post => {
+    const locale = getPostLocale(post.id);
+    if (!locale) return [];
+    return [
+      {
+        params: { locale, file: getPostSlug(post.id) },
+        props: { post, locale },
       },
-    }))
-  );
-}
+    ];
+  });
+}) satisfies GetStaticPaths;
 
-export const GET: APIRoute = ({ params }) => {
-  // Construct the destination URL (remove .md)
-  const locale = params.locale;
-  const cleanSlug = params.file;
-
-  return new Response(null, {
-    status: 301,
-    headers: {
-      Location: `/${locale}/posts/${cleanSlug}`,
-    },
+export const GET: APIRoute = ({ props }) => {
+  const { post, locale } = props as {
+    post: CollectionEntry<"blog">;
+    locale: Lang;
+  };
+  const url = new URL(`${getPostUrl(locale, post.id)}/`, SITE.website).href;
+  return new Response(toAgentMarkdown(post, url, LOCALE_CODES[locale]), {
+    headers: { "Content-Type": "text/markdown; charset=utf-8" },
   });
 };

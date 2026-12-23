@@ -18,6 +18,14 @@ export interface Props {
   pubDatetime?: Date;
   modDatetime?: Date | null;
   noindex?: boolean;
+  /**
+   * Locales in which this page exists as a real version. hreflang is only
+   * emitted when there are at least two; a fallback or interface-only
+   * translation is never advertised.
+   */
+  alternateLocales?: readonly Lang[];
+  /** BCP 47 tag of the page's content, when it differs from the UI locale. */
+  contentLang?: string;
 }
 
 const {
@@ -28,6 +36,8 @@ const {
   pubDatetime,
   modDatetime,
   noindex = false,
+  alternateLocales = SUPPORTED_LANGS,
+  contentLang,
 } = Astro.props;
 
 // Seo is the ONLY place that appends the site name. Pages pass a bare title;
@@ -55,7 +65,8 @@ const twitterHandle = SOCIALS.find(({ href }) =>
 // RFC 5646 Canonical language tag for document
 const bcp47Language =
   LOCALE_CODES[currentLocale] ?? canonicalizeLanguageTag(currentLocale);
-const ogLocale = toOpenGraphLocale(bcp47Language);
+// og:locale describes the content: an English post shown under /ka/ is en_US.
+const ogLocale = toOpenGraphLocale(contentLang ?? bcp47Language);
 const ogType = pubDatetime ? "article" : "website";
 
 // Titles are NOT truncated: search engines truncate by pixel width and
@@ -81,16 +92,23 @@ function getHreflangAlternates(): Array<{ lang: string; href: string }> {
   }));
 }
 
-let hreflangAlternates = getHreflangAlternates();
-// Honest SEO: fallback content must not be advertised as a valid translation.
-// When noindex (locale fallback), prune non-canonical alternates and keep only
-// the English original + x-default to avoid duplicate-content indexing.
-if (noindex) {
-  const defaultTag = LOCALE_CODES[DEFAULT_LANG];
-  hreflangAlternates = hreflangAlternates.filter(
-    ({ lang }) => lang === defaultTag
-  );
-}
+// Honest SEO: hreflang lists only real versions of this page, and only when
+// there are at least two of them. A noindex page (locale fallback,
+// interface-only locale) is never part of an hreflang cluster: Google drops
+// the whole cluster when an alternate is noindex or canonicalized elsewhere.
+const realLocales = SUPPORTED_LANGS.filter(lang =>
+  alternateLocales.includes(lang)
+);
+const hreflangAlternates =
+  !noindex && realLocales.length >= 2
+    ? getHreflangAlternates().filter(({ lang }) =>
+        realLocales.some(l => (LOCALE_CODES[l] ?? l) === lang)
+      )
+    : [];
+const ogAlternateLocales =
+  hreflangAlternates.length > 0
+    ? realLocales.filter(lang => lang !== currentLocale)
+    : [];
 ---
 
 <!-- General Meta Tags -->
@@ -114,19 +132,21 @@ if (noindex) {
 {hreflangAlternates.map(({ lang, href }) => (
   <link rel="alternate" hreflang={lang} href={href} />
 ))}
-<link
-  rel="alternate"
-  hreflang="x-default"
-  href={
-    new URL(getRelativeLocaleUrl(DEFAULT_LANG, pathWithoutLocale), Astro.site)
-      .href
-  }
-/>
+{hreflangAlternates.length > 0 && (
+  <link
+    rel="alternate"
+    hreflang="x-default"
+    href={
+      new URL(getRelativeLocaleUrl(DEFAULT_LANG, pathWithoutLocale), Astro.site)
+        .href
+    }
+  />
+)}
 
 <!-- Open Graph Protocol with normalized locales -->
 <meta property="og:type" content={ogType} />
 <meta property="og:locale" content={ogLocale} />
-{SUPPORTED_LANGS.filter(lang => lang !== currentLocale).map(lang => (
+{ogAlternateLocales.map(lang => (
   <meta
     property="og:locale:alternate"
     content={toOpenGraphLocale(LOCALE_CODES[lang] ?? lang)}

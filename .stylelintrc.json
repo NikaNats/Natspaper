@@ -12,7 +12,8 @@
           "utility",
           "theme",
           "plugin",
-          "custom-media"
+          "custom-media",
+          "reference"
         ]
       }
     ],

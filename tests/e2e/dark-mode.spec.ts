@@ -399,44 +399,26 @@ test.describe("Dark Mode - Follow System", () => {
 });
 
 /**
- * ClientRouter (client-side navigation)
+ * Navigation
  *
- * Layout.astro mounts <ClientRouter />, so navigation swaps the document's
- * root attributes and head instead of reloading. toggle-theme.js re-applies
- * the theme on astro:after-swap.
+ * Every navigation is a full document load (native cross-document view
+ * transitions). The first-paint script in ThemeManager must restore every
+ * theme signal on the new page, and the bundled toggle must bind again.
  */
-test.describe("Dark Mode - ClientRouter navigation", () => {
-  async function navigateClientSide(page: Page) {
-    await page.evaluate(() => {
-      const w = window as unknown as Record<string, unknown>;
-      w.__noReload = true;
-      w.__swaps = 0;
-      document.addEventListener("astro:after-swap", () => {
-        w.__swaps = (w.__swaps as number) + 1;
-      });
-    });
+test.describe("Dark Mode - navigation", () => {
+  async function navigate(page: Page) {
     await ensureMenuOpen(page);
     await page.locator('a[href="/en/archives"]:visible').first().click();
     await page.waitForURL("**/en/archives**");
     await page.waitForLoadState("networkidle");
-
-    const state = await page.evaluate(() => {
-      const w = window as unknown as Record<string, unknown>;
-      return { noReload: w.__noReload === true, swaps: w.__swaps as number };
-    });
-    // Guard: this must have been a client-side swap, not a full page load.
-    expect(state.noReload).toBe(true);
-    expect(state.swaps).toBeGreaterThanOrEqual(1);
   }
 
-  test("a pinned theme survives an astro:after-swap navigation", async ({
-    page,
-  }) => {
+  test("a pinned theme survives navigation", async ({ page }) => {
     await openClean(page, "light");
     await clickToggle(page); // pin dark
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-    await navigateClientSide(page);
+    await navigate(page);
 
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await schemeMeta(page)).toBe("dark");
@@ -452,17 +434,16 @@ test.describe("Dark Mode - ClientRouter navigation", () => {
     ).toBe("#141517");
   });
 
-  test("follow-system survives an astro:after-swap navigation and still toggles", async ({
+  test("follow-system survives navigation and still toggles", async ({
     page,
   }) => {
     await openClean(page, "light");
-    await navigateClientSide(page);
+    await navigate(page);
 
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     expect(await schemeMeta(page)).toBe("light dark");
     expect(await savedTheme(page)).toBeNull();
 
-    // The toggle button on the swapped-in page must be re-bound.
     await clickToggle(page);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await savedTheme(page)).toBe("dark");

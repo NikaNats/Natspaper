@@ -5,6 +5,7 @@ import path from "node:path";
 import {
   buildPostLastmodMap,
   buildNativePostKeys,
+  indexableLocalesFromKeys,
   isFallbackPostSlug,
   lastmodForUrl,
   shouldIncludeSitemapPage,
@@ -73,21 +74,22 @@ describe("native post keys / sitemap inclusion", () => {
   // Regression: built sitemap URLs end with "/", so the archives check
   // (`endsWith("/archives")`) never matched; and noindex fallback post pages
   // were submitted as indexable sitemap URLs.
-  it("excludes fallback posts, disabled archives, 404s, and the bare origin", () => {
-    const inc = (u: string, showArchives = true) =>
-      shouldIncludeSitemapPage(u, nativeKeys(), showArchives);
+  const both = new Set(["en", "ka"]);
+
+  it("excludes fallback posts, archives, 404s, and the bare origin", () => {
+    const inc = (u: string) =>
+      shouldIncludeSitemapPage(u, nativeKeys(), both);
     expect(inc("https://example.com/ka/posts/edited/")).toBe(false);
     expect(inc("https://example.com/ka/posts/plain/")).toBe(true);
     expect(inc("https://example.com/ka/posts/2/")).toBe(true);
-    expect(inc("https://example.com/en/archives/", false)).toBe(false);
-    expect(inc("https://example.com/en/archives/", true)).toBe(true);
+    expect(inc("https://example.com/en/archives/")).toBe(false);
     expect(inc("https://example.com/en/404/")).toBe(false);
     expect(inc("https://example.com/")).toBe(false);
     expect(inc("https://example.com/en/")).toBe(true);
   });
 
   it("keeps the unlisted About/CV page out of the sitemap", () => {
-    const inc = (u: string) => shouldIncludeSitemapPage(u, nativeKeys(), true);
+    const inc = (u: string) => shouldIncludeSitemapPage(u, nativeKeys(), both);
     expect(inc("https://example.com/en/about/")).toBe(false);
     expect(inc("https://example.com/ka/about/")).toBe(false);
     expect(inc("https://example.com/en/posts/about-me/")).toBe(true);
@@ -106,13 +108,31 @@ describe("drafts and thin pages", () => {
     );
   });
 
-  it("excludes search and single-tag pages but keeps the tag index", () => {
+  it("excludes search, the tag index and single-tag pages", () => {
     const inc = (u: string) =>
-      shouldIncludeSitemapPage(u, buildNativePostKeys(dir), true);
+      shouldIncludeSitemapPage(u, buildNativePostKeys(dir), new Set(["en"]));
     expect(inc("https://example.com/en/search/")).toBe(false);
     expect(inc("https://example.com/en/tags/dotnet/")).toBe(false);
     expect(inc("https://example.com/en/tags/dotnet/2/")).toBe(false);
-    expect(inc("https://example.com/en/tags/")).toBe(true);
+    expect(inc("https://example.com/en/tags/")).toBe(false);
+  });
+
+  it("drops every page of a locale that has no native post yet", () => {
+    const enOnly = new Set(["en"]);
+    const inc = (u: string) =>
+      shouldIncludeSitemapPage(u, buildNativePostKeys(dir), enOnly);
+    expect(inc("https://example.com/ka/")).toBe(false);
+    expect(inc("https://example.com/ka/posts/plain/")).toBe(false);
+    expect(inc("https://example.com/en/")).toBe(true);
+  });
+
+  it("derives indexable locales from native post keys", () => {
+    expect(indexableLocalesFromKeys(new Set(["en/a"]), "en")).toEqual(
+      new Set(["en"])
+    );
+    expect(indexableLocalesFromKeys(new Set(["ka/b"]), "en")).toEqual(
+      new Set(["en", "ka"])
+    );
   });
 });
 

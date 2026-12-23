@@ -1,0 +1,42 @@
+{
+  "ci": {
+    "collect": {
+      "staticDistDir": "./dist",
+      "url": [
+        "http://localhost/en/",
+        "http://localhost/en/posts/cooling-lenovo-legion-5-pro/",
+        "http://localhost/en/posts/the-architecture-of-asynchrony-a-definitive-treatise-on-csharp-async-await/"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "perf",
+        "onlyCategories": [
+          "performance",
+          "accessibility",
+          "best-practices",
+          "seo"
+        ]
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "categories:accessibility": ["error", { "minScore": 0.95 }],
+        "categories:best-practices": ["warn", { "minScore": 0.95 }],
+        "categories:seo": ["warn", { "minScore": 0.95 }],
+        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
+        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
+        "total-blocking-time": ["error", { "maxNumericValue": 200 }],
+        "resource-summary:stylesheet:size": [
+          "error",
+          { "maxNumericValue": 40000 }
+        ],
+        "resource-summary:font:size": ["warn", { "maxNumericValue": 160000 }]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "./lhci-report"
+    }
+  }
+}

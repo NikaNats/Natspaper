@@ -21,6 +21,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { extractInlineContents } from "./generate-csp-hashes.js";
 
@@ -51,6 +52,13 @@ const CONFIG = {
     warningMinBytes: 500 * 1024,    // 500 KB — below = suspicious
   },
   minHtmlPages: 5,                  // en + ka + 404s + posts
+  // Performance budget (gzip bytes, per page). Lab tools only sample a few
+  // URLs; these checks run on every page of every build.
+  budget: {
+    renderBlockingCssGzip: 25 * 1024, // <link rel=stylesheet> in <head>
+    scriptGzip: 60 * 1024,            // module + inline scripts
+    fontFiles: 20,                    // woff2 files emitted in total
+  },
 };
 
 // ── Structural HTML Content Checks ───────────────────────────────────
@@ -109,6 +117,7 @@ const REQUIRED_ARTIFACTS = [
   "dist/404.html",
   "dist/api/health.json",
   "dist/favicon.svg",
+  "dist/llms.txt",
 ];
 
 const REQUIRED_ASSET_DIRS = [
@@ -445,6 +454,70 @@ try {
   }
 } catch (err) {
   addError(`RFC 6797: HSTS verification failed — ${err.message}`);
+}
+
+// ── Performance Budget ───────────────────────────────────────────────
+log("\n🏎️  Performance Budget:");
+try {
+  const gzipSize = filePath => zlib.gzipSync(fs.readFileSync(filePath)).length;
+  const resolveAsset = href => {
+    const clean = href.split(/[?#]/)[0];
+    return clean.startsWith("/") ? path.join(distDir, clean) : null;
+  };
+  const gzipCache = new Map();
+  const assetGzip = href => {
+    const file = resolveAsset(href);
+    if (!file || !fs.existsSync(file)) return 0;
+    if (!gzipCache.has(file)) gzipCache.set(file, gzipSize(file));
+    return gzipCache.get(file);
+  };
+
+  let worstCss = { bytes: 0, page: "" };
+  let worstJs = { bytes: 0, page: "" };
+  for (const htmlFile of findHtmlFiles(distDir)) {
+    const html = fs.readFileSync(htmlFile, "utf8");
+    const page = path.relative(distDir, htmlFile);
+    const head = html.split("</head>")[0] ?? "";
+
+    const cssBytes = [...head.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)]
+      .map(m => m[0].match(/href="([^"]+)"/)?.[1])
+      .filter(Boolean)
+      .reduce((sum, href) => sum + assetGzip(href), 0);
+    const moduleBytes = [...html.matchAll(/<script\b[^>]*src="([^"]+)"[^>]*>/g)]
+      .reduce((sum, m) => sum + assetGzip(m[1]), 0);
+    const inlineBytes = extractInlineScripts(html).reduce(
+      (sum, code) => sum + zlib.gzipSync(code).length,
+      0
+    );
+    const jsBytes = moduleBytes + inlineBytes;
+
+    if (cssBytes > worstCss.bytes) worstCss = { bytes: cssBytes, page };
+    if (jsBytes > worstJs.bytes) worstJs = { bytes: jsBytes, page };
+  }
+
+  const kb = n => `${(n / 1024).toFixed(1)} KB`;
+  if (worstCss.bytes <= CONFIG.budget.renderBlockingCssGzip) {
+    addPass(`Budget: render-blocking CSS ≤ ${kb(CONFIG.budget.renderBlockingCssGzip)} (largest ${kb(worstCss.bytes)} on ${worstCss.page})`);
+  } else {
+    addError(`Budget: render-blocking CSS ${kb(worstCss.bytes)} on ${worstCss.page} exceeds ${kb(CONFIG.budget.renderBlockingCssGzip)} gzip`);
+  }
+  if (worstJs.bytes <= CONFIG.budget.scriptGzip) {
+    addPass(`Budget: JavaScript ≤ ${kb(CONFIG.budget.scriptGzip)} (largest ${kb(worstJs.bytes)} on ${worstJs.page})`);
+  } else {
+    addError(`Budget: JavaScript ${kb(worstJs.bytes)} on ${worstJs.page} exceeds ${kb(CONFIG.budget.scriptGzip)} gzip`);
+  }
+
+  const fontFiles = countFilesByExtension(distDir, ".woff2");
+  if (fontFiles <= CONFIG.budget.fontFiles) {
+    addPass(`Budget: ${fontFiles} webfont files (≤ ${CONFIG.budget.fontFiles})`);
+  } else {
+    addError(`Budget: ${fontFiles} webfont files exceed ${CONFIG.budget.fontFiles}; declare only the subsets the site renders in src/styles/fonts.css`);
+  }
+  log(`   Largest render-blocking CSS: ${kb(worstCss.bytes)} (${worstCss.page})`);
+  log(`   Largest JavaScript payload: ${kb(worstJs.bytes)} (${worstJs.page})`);
+  log(`   Webfont files: ${fontFiles}`);
+} catch (err) {
+  addError(`Budget: check failed — ${err.message}`);
 }
 
 // ── 6. Build Size Analysis ───────────────────────────────────────────

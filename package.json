@@ -46,7 +46,6 @@
     "@expressive-code/plugin-collapsible-sections": "^0.44.4",
     "@expressive-code/plugin-line-numbers": "^0.44.4",
     "@fontsource/inter": "^5.3.2",
-    "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/noto-sans-georgian": "^5.3.2",
     "@fontsource/noto-serif-georgian": "^5.3.2",
     "@fontsource/source-serif-4": "^5.3.2",

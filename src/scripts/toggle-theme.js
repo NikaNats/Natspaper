@@ -1,6 +1,7 @@
 /**
- * Natspaper Theme Toggle System
- * Remediated to resolve js/function-declaration-conflict
+ * Natspaper theme toggle.
+ * Bundled by Astro from ThemeManager.astro (module script, runs after the
+ * document is parsed), so it ships minified with a content hash.
  */
 
 (function () {
@@ -58,7 +59,7 @@
     root.style.colorScheme = theme;
 
     // WRITE: keep <meta name="color-scheme"> in sync (same as ThemeManager's
-    // inline script). Re-run after astro:after-swap, which resets the head meta.
+    // inline script).
     const schemeMeta = document.querySelector('meta[name="color-scheme"]');
     if (schemeMeta) {
       schemeMeta.setAttribute("content", pinned ? theme : "light dark");
@@ -120,17 +121,12 @@
 
     const themeBtn = document.querySelector("#theme-btn");
     if (themeBtn) {
-      // Remove old listeners to prevent memory leaks in SPAs/View Transitions
-      themeBtn.removeEventListener("click", handleToggle);
       themeBtn.addEventListener("click", handleToggle);
     }
   };
 
   // Execution
   init();
-
-  // Registered once, outside init(): init() re-runs on every astro:after-swap
-  // and would stack duplicate listeners.
 
   // Follow OS scheme changes (e.g. automatic day/night switching), but only
   // while the user has no saved override. A saved value is never cleared here,
@@ -146,7 +142,4 @@
     if (event.key !== null && event.key !== themeStorageKey) return;
     applyTheme(getThemePreference());
   });
-
-  // Support for Astro View Transitions
-  document.addEventListener("astro:after-swap", init);
 })();

@@ -1,8 +1,8 @@
 /**
- * Unit Tests for public/toggle-theme.js
+ * Unit Tests for src/scripts/toggle-theme.js
  *
- * The script is a classic (non-module) IIFE served from /public, so it is
- * evaluated against the happy-dom globals with a controllable matchMedia and
+ * The script is an IIFE that Astro bundles into ThemeManager's module
+ * script; here it is evaluated against the happy-dom globals with a controllable matchMedia and
  * an in-memory localStorage. Each test loads a fresh copy and removes the
  * document/window listeners it registered.
  *
@@ -11,7 +11,7 @@
  * - <meta name="color-scheme"> / theme-color kept in sync with the theme
  * - matchMedia "change": follows the OS only while nothing is saved, and
  *   never removes or rewrites a saved value
- * - cross-tab "storage" events and astro:after-swap re-application
+ * - cross-tab "storage" events
  * - localStorage that throws (sandboxed iframes, blocked site data)
  *
  * @module tests/unit/ui/toggle-theme.test
@@ -19,11 +19,10 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const SOURCE = readFileSync(
-  path.resolve(import.meta.dirname, "../../../public/toggle-theme.js"),
+  path.resolve(import.meta.dirname, "../../../src/scripts/toggle-theme.js"),
   "utf8"
 );
 
@@ -127,7 +126,10 @@ function load({
     '<meta name="theme-color" content="#141517">';
   document.body.innerHTML = '<button id="theme-btn"></button>';
 
-  vm.runInThisContext(SOURCE);
+  // new Function evaluates in the test file's own realm, which is the
+  // happy-dom VM context under pool "vmThreads" (vm.runInThisContext would
+  // escape to the worker's outer context and miss the DOM globals).
+  new Function(SOURCE)();
   return { storage, media };
 }
 
@@ -331,50 +333,5 @@ describe("cross-tab storage event", () => {
 
     expect(root().dataset.theme).toBe("dark");
     expect(schemeMeta()).toBe("light dark");
-  });
-});
-
-describe("astro:after-swap (ClientRouter)", () => {
-  it("re-applies the pinned theme after the swap resets html attributes and the head meta", () => {
-    load({ os: "light", stored: "dark" });
-    expect(schemeMeta()).toBe("dark");
-
-    // What a ClientRouter swap does: new document's root attributes and head.
-    root().removeAttribute("data-theme");
-    root().removeAttribute("style");
-    root().className = "";
-    document.head.innerHTML =
-      '<meta name="color-scheme" content="light dark">' +
-      '<meta name="theme-color" content="#141517">';
-    document.body.innerHTML = '<button id="theme-btn"></button>';
-
-    document.dispatchEvent(new Event("astro:after-swap"));
-
-    expect(root().dataset.theme).toBe("dark");
-    expect(root().style.colorScheme).toBe("dark");
-    expect(schemeMeta()).toBe("dark");
-    expect(themeColor()).toBe("#141517");
-  });
-
-  it('keeps "light dark" after a swap when nothing is saved', () => {
-    load({ os: "dark", stored: null });
-
-    document.head.innerHTML =
-      '<meta name="color-scheme" content="light dark">' +
-      '<meta name="theme-color" content="#141517">';
-    document.dispatchEvent(new Event("astro:after-swap"));
-
-    expect(root().dataset.theme).toBe("dark");
-    expect(schemeMeta()).toBe("light dark");
-  });
-
-  it("re-binds the toggle button to the swapped-in DOM", () => {
-    const { storage } = load({ os: "light", stored: null });
-
-    document.body.innerHTML = '<button id="theme-btn"></button>';
-    document.dispatchEvent(new Event("astro:after-swap"));
-    clickToggle();
-
-    expect(storage.data.get("theme")).toBe("dark");
   });
 });

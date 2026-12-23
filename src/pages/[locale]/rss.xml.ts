@@ -5,6 +5,7 @@ import { SUPPORTED_LANGS, LOCALE_CODES, type Lang } from "@/i18n/config";
 import { PostRepository } from "@/utils/post/repository";
 import { getPostUrl } from "@/utils/post";
 import { escapeHtml, toPlainText } from "@/utils/rss";
+import { renderFeedHtml } from "@/utils/rss/fullContent";
 
 export function getStaticPaths() {
   return SUPPORTED_LANGS.map(locale => ({ params: { locale } }));
@@ -37,6 +38,19 @@ export const GET: APIRoute = async ({ params, site }) => {
       ""
     ) || "";
 
+  // Full text for feed readers and agents (RSS Best Practices Profile:
+  // <description> stays a plain-text summary, <content:encoded> carries the
+  // article).
+  const contents = await Promise.all(
+    recentPosts.map(post =>
+      renderFeedHtml(
+        post,
+        `${siteUrl}${getPostUrl(locale, post.slug)}/`,
+        siteUrl
+      )
+    )
+  );
+
   return rss({
     title: `${SITE.title} - ${locale.toUpperCase()}`,
     description: SITE.desc,
@@ -51,7 +65,7 @@ export const GET: APIRoute = async ({ params, site }) => {
       atom: "http://www.w3.org/2005/Atom",
       dc: "http://purl.org/dc/elements/1.1/",
     },
-    items: recentPosts.map(post => {
+    items: recentPosts.map((post, index) => {
       const authorName = post.data.author || SITE.author;
       let displayTitle = post.data.title;
       if (post.data.series) {
@@ -62,6 +76,7 @@ export const GET: APIRoute = async ({ params, site }) => {
         link: getPostUrl(locale, post.slug),
         title: displayTitle,
         description: toPlainText(post.data.description),
+        content: contents[index],
         pubDate: new Date(post.data.pubDatetime),
         categories: post.data.tags || [],
         ...(authorEmail && { author: `${authorEmail} (${authorName})` }),

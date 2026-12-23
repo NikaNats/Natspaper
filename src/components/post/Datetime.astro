@@ -6,6 +6,8 @@
  * - Locale-aware formatting using Intl.DateTimeFormat
  * - Time zone handled by Intl (site zone, or the post's own override)
  * - i18n support for "Updated" label
+ * - `showPublished` (article pages): keeps the original publication date
+ *   next to "Updated", so readers see both (Google's date guidance).
  */
 import IconCalendar from "@/assets/icons/IconCalendar.svg";
 import { SITE } from "@/config";
@@ -18,6 +20,8 @@ export interface Props {
   timezone?: string;
   pubDatetime: string | Date;
   modDatetime?: string | Date | null;
+  /** Show "Published <date> · Updated <date>" instead of only the newest date */
+  showPublished?: boolean;
 }
 
 const {
@@ -26,6 +30,7 @@ const {
   size = "sm",
   class: className = "",
   timezone: postTimezone,
+  showPublished = false,
 } = Astro.props;
 
 // Get current locale and translations
@@ -46,6 +51,7 @@ const isModified = !!modDate && modDate > pubDate;
 
 const dateToShow = isModified && modDate ? modDate : pubDate;
 const formattedDate = format(dateToShow);
+const showBoth = showPublished && isModified;
 ---
 
 <div
@@ -58,7 +64,25 @@ const formattedDate = format(dateToShow);
 
   {/* Sizing classes live on one parent span to avoid repetition. */}
   <span class:list={["text-sm", { "sm:text-base": size === "lg" }]}>
-    {isModified && `${t("post.updated")} `}
-    <time datetime={dateToShow.toISOString()}>{formattedDate}</time>
+    {showBoth ? (
+      <>
+        {/* Each label stays with its date, so a narrow screen wraps
+            between the two pairs, never inside one. */}
+        <span class="whitespace-nowrap">
+          {`${t("post.published")} `}
+          <time datetime={pubDate.toISOString()}>{format(pubDate)}</time>
+        </span>
+        <span aria-hidden="true"> · </span>
+        <span class="whitespace-nowrap">
+          {`${t("post.updated")} `}
+          <time datetime={dateToShow.toISOString()}>{formattedDate}</time>
+        </span>
+      </>
+    ) : (
+      <>
+        {isModified && `${t("post.updated")} `}
+        <time datetime={dateToShow.toISOString()}>{formattedDate}</time>
+      </>
+    )}
   </span>
 </div>

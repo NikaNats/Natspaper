@@ -71,11 +71,9 @@ const giscusLang = SUPPORTED_GISCUS_LANGS.has(locale) ? locale : "en";
   /**
    * Giscus lazy-loader with theme synchronization.
    *
-   * Bundled module (evaluated once per session). Astro's ClientRouter swaps
-   * pages without reloading, so all per-page work runs from astro:page-load:
-   * starting a session on the home page and then navigating to a post still
-   * initializes comments. Everything a page sets up is bound to one
-   * AbortController / observer set that astro:before-swap tears down.
+   * Bundled module, evaluated once per page load. Everything it sets up is
+   * bound to one AbortController / observer set, so a repeated init tears
+   * the previous one down first.
    *
    * - Defers ~150KB of JS until the comments section nears the viewport.
    * - No Subresource Integrity on client.js: giscus.app serves it unversioned
@@ -244,11 +242,7 @@ const giscusLang = SUPPORTED_GISCUS_LANGS.has(locale) ? locale : "en";
     };
   }
 
-  document.addEventListener("astro:page-load", initComments);
-  document.addEventListener("astro:before-swap", () => {
-    teardown?.();
-    teardown = null;
-  });
+  initComments();
 </script>
 
 <style>

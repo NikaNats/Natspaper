@@ -11,7 +11,8 @@ const { t } = getI18n(Astro.currentLocale as Lang);
   id="btt-btn-container"
   data-threshold={FEATURES.backToTopThreshold}
   class:list={[
-    "fixed end-4 bottom-8 z-50 transition-all duration-300 motion-reduce:transition-none",
+    "fixed end-3 bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.5rem))] z-50",
+    "transition-[opacity,translate] duration-300 motion-reduce:transition-none",
     "md:sticky md:end-auto md:float-end md:me-1",
   ]}
 >
@@ -20,14 +21,14 @@ const { t } = getI18n(Astro.currentLocale as Lang);
     aria-label={t("a11y.backToTop")}
     class:list={[
       "group relative bg-background px-2 py-1",
-      "size-14 rounded-full shadow-xl",
+      "size-11 rounded-full shadow-lg",
       "md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none",
       "md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg",
     ]}
   >
     <span
       id="progress-indicator"
-      class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"
+      class="absolute inset-0 -z-10 block size-11 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"
     ></span>
     <IconChevronLeft
       class="inline-block rotate-90 md:hidden"
@@ -92,6 +93,19 @@ const { t } = getI18n(Astro.currentLocale as Lang);
     }
   }
 
+  /*
+   * Phones: the floating button sits over the text column, so it steps aside
+   * while the reader scrolls down and comes back on the first scroll up (the
+   * same pattern as mobile browser toolbars). `translate` composes with the
+   * reveal animation's `transform`, so the two never fight.
+   */
+  @media (width < 48rem) {
+    #btt-btn-container[data-reading="true"] {
+      translate: 0 calc(100% + 2rem);
+      pointer-events: none;
+    }
+  }
+
   /* Fallback for engines without CSS scroll timelines: JS sets data-visible */
   @supports not (animation-timeline: scroll()) {
     #btt-btn-container {
@@ -109,10 +123,8 @@ const { t } = getI18n(Astro.currentLocale as Lang);
 
 <script>
   /**
-   * Bundled module: evaluated once per session, so the astro:page-load
-   * listener below is registered exactly once. Per-page listeners hang off an
-   * AbortController that is aborted before every ClientRouter swap; the old
-   * container (and its closures) can then be garbage-collected.
+   * Bundled module, evaluated once per page load. Listeners hang off one
+   * AbortController so a repeated init never stacks handlers.
    */
   let pageController: AbortController | null = null;
 
@@ -145,8 +157,30 @@ const { t } = getI18n(Astro.currentLocale as Lang);
       { signal }
     );
 
+    // Scroll direction (phones only, see the CSS): hide while reading
+    // downwards, show again as soon as the reader scrolls up.
+    let lastY = window.scrollY;
+    let directionTicking = false;
+    document.addEventListener(
+      "scroll",
+      () => {
+        if (directionTicking) return;
+        directionTicking = true;
+        requestAnimationFrame(() => {
+          const y = window.scrollY;
+          const delta = y - lastY;
+          if (Math.abs(delta) > 8) {
+            container.dataset.reading = String(delta > 0);
+            lastY = y;
+          }
+          directionTicking = false;
+        });
+      },
+      { passive: true, signal }
+    );
+
     // On modern engines the CSS scroll timeline owns both the reveal and the
-    // radial fill; the JS handler is only a fallback for legacy engines.
+    // radial fill; the JS handler below is only a fallback for legacy engines.
     const hasNativeScrollTimeline =
       typeof CSS !== "undefined" &&
       typeof CSS.supports === "function" &&
@@ -197,9 +231,5 @@ const { t } = getI18n(Astro.currentLocale as Lang);
     handleScroll();
   }
 
-  document.addEventListener("astro:page-load", initBackToTop);
-  document.addEventListener("astro:before-swap", () => {
-    pageController?.abort();
-    pageController = null;
-  });
+  initBackToTop();
 </script>
