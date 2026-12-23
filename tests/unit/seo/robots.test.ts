@@ -103,3 +103,29 @@ Allow: /
     expect(errors[0]).toContain("must follow a User-agent line");
   });
 });
+
+describe("Generated robots.txt", () => {
+  it("is valid RFC 9309 and states a real policy per group", async () => {
+    const { buildRobotsTxt, AI_SEARCH_AGENTS, AI_TRAINING_AGENTS } =
+      await import("../../../src/pages/robots.txt");
+    const allow = buildRobotsTxt("https://example.com", "allow");
+    const { errors, hasSitemap } = parseAndValidateRobotsTxt(allow);
+    expect(errors).toEqual([]);
+    expect(hasSitemap).toBe(true);
+    for (const agent of [...AI_SEARCH_AGENTS, ...AI_TRAINING_AGENTS]) {
+      expect(allow).toContain(`User-agent: ${agent}`);
+    }
+    expect(allow).toContain("Disallow: /api/");
+
+    // Opting out of training blocks the training group only.
+    const deny = buildRobotsTxt("https://example.com", "disallow");
+    const trainingGroup = deny.slice(deny.indexOf("# AI model training"));
+    expect(trainingGroup).toMatch(/User-agent: GPTBot[\s\S]*?Disallow: \/\n/);
+    const searchGroup = deny.slice(
+      deny.indexOf("# AI search"),
+      deny.indexOf("# Fetches")
+    );
+    expect(searchGroup).toContain("Allow: /");
+    expect(searchGroup).not.toMatch(/Disallow: \/\n/);
+  });
+});

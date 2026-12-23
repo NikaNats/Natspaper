@@ -93,7 +93,7 @@ A memory reference is thousands of times faster than a network hop, and a networ
 
 ## Latency, Throughput and Little's Law
 
-**Latency** is how long one request takes. **Throughput** is how many requests complete per unit of time. They are linked through concurrency by Little's Law <a href="#ref-little1961" class="citation-ref" aria-label="Reference [2]"><sup>[2]</sup></a>:
+**Latency** is how long one request takes. **Throughput** is how many requests complete per unit of time. They are linked through concurrency by Little's Law <a href="#ref-little1961" class="citation-ref" aria-label="[2] Reference 2"><sup>[2]</sup></a>:
 
 $$
 L = \lambda W
@@ -105,11 +105,11 @@ Here $L$ is the average number of requests in the system, $\lambda$ the arrival 
 
 Averages hide the experience of the users who suffer most. Report latency as percentiles: p50 (the median), p95, p99, and p99.9 for critical paths.
 
-The tail matters more than intuition suggests. Suppose a page fans out to 100 backend calls in parallel and each call has a 1% chance of being slow. The probability that the page avoids every slow call is $0.99^{100} \approx 0.37$, so 63% of page loads hit at least one slow call. Dean and Barroso call this _the tail at scale_ <a href="#ref-dean2013" class="citation-ref" aria-label="Reference [3]"><sup>[3]</sup></a>, and techniques such as hedged requests, where you send a duplicate after a short delay and keep whichever answers first, exist specifically to tame it.
+The tail matters more than intuition suggests. Suppose a page fans out to 100 backend calls in parallel and each call has a 1% chance of being slow. The probability that the page avoids every slow call is $0.99^{100} \approx 0.37$, so 63% of page loads hit at least one slow call. Dean and Barroso call this _the tail at scale_ <a href="#ref-dean2013" class="citation-ref" aria-label="[3] Reference 3"><sup>[3]</sup></a>, and techniques such as hedged requests, where you send a duplicate after a short delay and keep whichever answers first, exist specifically to tame it.
 
 ## Scalability
 
-Scalability is the ability to handle more load by adding resources, ideally without redesigning the system. Kleppmann's advice is to describe load with concrete _load parameters_, such as requests per second, the read-to-write ratio, or the fan-out per write, and then ask what happens to performance when one of them grows <a href="#ref-kleppmann2017" class="citation-ref" aria-label="Reference [1]"><sup>[1]</sup></a>.
+Scalability is the ability to handle more load by adding resources, ideally without redesigning the system. Kleppmann's advice is to describe load with concrete _load parameters_, such as requests per second, the read-to-write ratio, or the fan-out per write, and then ask what happens to performance when one of them grows <a href="#ref-kleppmann2017" class="citation-ref" aria-label="[1] Reference 1"><sup>[1]</sup></a>.
 
 **Vertical scaling** (scale up) means a bigger machine. It is simple, keeps strong consistency trivially, and modern servers are enormous. Its limits are a hard ceiling, a steep price curve near the top, and a single point of failure.
 
@@ -145,7 +145,7 @@ Define availability with **SLIs** (what you measure, such as the fraction of suc
 
 ## Maintainability
 
-Most of a system's cost comes after launch, in operating it, debugging it and changing it. Three properties keep that cost down <a href="#ref-kleppmann2017" class="citation-ref" aria-label="Reference [1]"><sup>[1]</sup></a>:
+Most of a system's cost comes after launch, in operating it, debugging it and changing it. Three properties keep that cost down <a href="#ref-kleppmann2017" class="citation-ref" aria-label="[1] Reference 1"><sup>[1]</sup></a>:
 
 - **Operability**: good metrics, logs and traces, safe deployments with fast rollback, and runbooks that do not rely on one person's memory.
 - **Simplicity**: fewer moving parts and clear boundaries between components. Accidental complexity is the kind that comes from the implementation rather than from the problem itself.
@@ -157,7 +157,7 @@ A system that is slightly slower but that a new engineer can understand in a wee
 
 Once data is replicated, replicas can disagree. The CAP theorem says that during a network **partition**, a distributed store must choose between **consistency** (every read sees the latest write, or returns an error) and **availability** (every request gets a non-error response, possibly stale).
 
-Brewer himself has pointed out that the popular "pick two of three" summary is misleading <a href="#ref-brewer2012" class="citation-ref" aria-label="Reference [4]"><sup>[4]</sup></a>. Partitions are not optional, so the real choice only arises while one is happening, and it can be made per operation rather than for the entire system. A bank balance may refuse writes during a partition, while the same bank's "recently viewed" list happily shows stale data.
+Brewer himself has pointed out that the popular "pick two of three" summary is misleading <a href="#ref-brewer2012" class="citation-ref" aria-label="[4] Reference 4"><sup>[4]</sup></a>. Partitions are not optional, so the real choice only arises while one is happening, and it can be made per operation rather than for the entire system. A bank balance may refuse writes during a partition, while the same bank's "recently viewed" list happily shows stale data.
 
 The PACELC extension captures what happens the rest of the time: **e**lse, when there is no partition, you trade **l**atency against **c**onsistency. Synchronous replication across regions is consistent but slow, while asynchronous replication is fast but can lose recent writes when a node fails. Most real systems offer a spectrum, from linearizable reads through read-your-writes and monotonic reads to plain eventual consistency, and good designs pick the weakest model each feature can tolerate.
 

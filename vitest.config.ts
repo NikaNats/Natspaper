@@ -18,6 +18,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "happy-dom",
+    // vmThreads creates the happy-dom environment once per worker and runs
+    // each test file in its own VM context, so files stay isolated without
+    // paying the environment setup cost for every file.
+    pool: "vmThreads",
     include: ["tests/**/*.test.ts", "tests/**/*.spec.ts"],
     exclude: ["tests/e2e-browser/**", "tests/e2e/**", "tests/component/**"],
     coverage: {

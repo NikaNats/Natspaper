@@ -18,5 +18,9 @@ export {
   getReadingTimeDisplay,
 } from "./readingTime";
 export type { CalibratedReadingTime } from "./readingTime";
-export { getPostTitleTransitionName } from "./getPostTitleTransitionName";
+export {
+  getPostTitleTransitionName,
+  getTagTransitionName,
+  viewTransitionStyle,
+} from "./getPostTitleTransitionName";
 export { getPostSlug, getPostUrl, getPostLocale } from "./postUrl";

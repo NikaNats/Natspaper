@@ -1,0 +1,44 @@
+---
+/**
+ * Speculation Rules API (https://html.spec.whatwg.org/#speculative-loading)
+ *
+ * Replaces Astro's hover-prefetch script and the ClientRouter with a
+ * browser-native, zero-JS mechanism:
+ * - prefetch  "moderate":     fetch a same-site page's HTML after ~200 ms of
+ *   hover (or on pointerdown on touch screens).
+ * - prerender "conservative": fully render the page on pointerdown /
+ *   touchstart, so the click lands on an already painted document. Kept
+ *   conservative so analytics never counts a page the visitor did not open.
+ *
+ * Browsers without support ignore the script; links work as normal links.
+ * The inline script is covered by a CSP hash (scripts/generate-csp-hashes.js
+ * hashes every inline <script> in the build output).
+ */
+const exclude = [
+  "/api/*",
+  "/*.xml",
+  "/*.json",
+  "/*.png",
+  "/*.md",
+  "/*/search/*",
+];
+
+const where = {
+  and: [
+    { href_matches: "/*" },
+    { not: { href_matches: exclude } },
+    {
+      not: {
+        selector_matches: "[rel~=nofollow], [download], [data-no-speculate]",
+      },
+    },
+  ],
+};
+
+const rules = JSON.stringify({
+  prefetch: [{ where, eagerness: "moderate" }],
+  prerender: [{ where, eagerness: "conservative" }],
+});
+---
+
+<script is:inline type="speculationrules" set:html={rules} />

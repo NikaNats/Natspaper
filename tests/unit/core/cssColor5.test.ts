@@ -73,7 +73,7 @@ describe("W3C CSS Color Module Level 5 & OKLCH Implementation", () => {
 
   it("uses perceptual Oklab interpolation for color-mix in stylesheets", () => {
     for (const file of [
-      "src/styles/typography.css",
+      "src/styles/prose.css",
       "src/components/post/Bibliography.astro",
       "src/components/features/Hero.astro",
     ]) {
@@ -86,6 +86,7 @@ describe("W3C CSS Color Module Level 5 & OKLCH Implementation", () => {
     // the interpolation space sits on its own line — cannot slip through.
     for (const file of [
       "src/styles/typography.css",
+      "src/styles/prose.css",
       "src/components/post/Bibliography.astro",
       "src/components/features/Hero.astro",
       "src/components/post/PostSummaryCard.astro",

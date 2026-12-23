@@ -3,7 +3,7 @@ import { ensureMenuOpen } from "../helpers/menu";
 
 /**
  * Regressions for client-side state that must survive (or must NOT survive)
- * Astro ClientRouter navigations.
+ * navigation between pages.
  */
 
 const POST_URL = "/en/posts/system-design-part-1";
@@ -33,15 +33,12 @@ test.describe("Theme toggle keeps every theme signal in sync", () => {
 test.describe("Post-only features stay on post pages", () => {
   test("no progress bar or heading anchors after navigating away from a post", async ({
     page,
-    browserName,
   }) => {
-    test.skip(browserName === "webkit", "ClientRouter timing is unreliable on WebKit in dev");
-
     await page.goto(POST_URL);
     await expect(page.locator("#progress-container")).toHaveCount(1);
     await expect(page.locator("#article .has-heading-link").first()).toBeAttached();
 
-    // Client-side navigation (not a full load) to a non-post page
+    // Navigate to a non-post page
     await page.locator('header a[href="/en/"]').first().click();
     await page.waitForURL(/\/en\/?$/);
     await expect(page.locator("#main-content")).toBeVisible();

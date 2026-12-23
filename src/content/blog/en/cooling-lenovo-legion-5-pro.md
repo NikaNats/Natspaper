@@ -2,7 +2,7 @@
 author: Nika Natsvlishvili
 pubDatetime: 2026-11-16T20:00:00.000Z
 featured: true
-title: "Cooling the Lenovo Legion 5 Pro from June 9 to November 16: What Worked and Where I Went Wrong"
+title: "Cooling My Legion 5 Pro: What Worked and Where I Went Wrong"
 tags:
   - hardware
   - thermal-management

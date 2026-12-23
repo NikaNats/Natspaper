@@ -27,7 +27,7 @@
  *    - **Pinned** (`"light"` or `"dark"` saved): the literal saved theme.
  *    Both scripts below write it, and they MUST stay in step. The same goes
  *    for the `theme-color` pair (#141517 dark / #fbfaf7 light), duplicated
- *    because this inline script cannot import `/toggle-theme.js`.
+ *    because this inline script cannot import `src/scripts/toggle-theme.js`.
  *
  * 3. **Instant theme detection** (inline script):
  *    - Checks localStorage for saved preference (user has toggled before)
@@ -35,7 +35,8 @@
  *    - Sets `data-theme` attribute on `<html>` BEFORE first paint
  *
  * 4. **Theme toggle button** (deferred external script):
- *    - Loaded from `/public/toggle-theme.js`
+ *    - Bundled from `src/scripts/toggle-theme.js` (minified, hashed and
+ *      cached as an immutable asset)
  *    - Two-state toggle: the target is the opposite of the RENDERED theme.
  *      If the target differs from the OS preference it is saved (pinned);
  *      if it equals the OS preference the saved value is removed, so the user
@@ -44,8 +45,6 @@
  *      A saved value is never removed or rewritten by an OS change, even when
  *      the OS later matches it, so a pinned theme stays pinned.
  *    - Other tabs sync through the `storage` event.
- *    - Re-applies everything on `astro:after-swap`: the ClientRouter resets
- *      the root attributes and head meta tags on every navigation.
  *
  * ## CSS Integration:
  *
@@ -54,7 +53,7 @@
  * `@media (prefers-color-scheme: dark) { html:not([data-theme]) }` block, so
  * the OS preference still applies when JavaScript is disabled.
  *
- * @see /public/toggle-theme.js - Theme toggle button logic
+ * @see src/scripts/toggle-theme.js - Theme toggle button logic
  * @see tokens/design-tokens.tokens.json - Theme color source of truth
  */
 ---
@@ -62,7 +61,7 @@
 <!--
   Declares supported schemes before the stylesheet loads (canvas colour, no
   white flash). "light dark" = follow the OS; the inline script below and
-  /toggle-theme.js pin it to "light" / "dark" to mirror the active theme.
+  toggle-theme.js pin it to "light" / "dark" to mirror the active theme.
   Without JS it stays "light dark", so the OS preference still applies.
 -->
 <meta name="color-scheme" content="light dark" />
@@ -124,7 +123,7 @@
     root.classList.toggle("dark", activeTheme === "dark");
     root.style.colorScheme = activeTheme;
     // A saved override pins the meta; otherwise it stays "light dark"
-    // (follow system). Mirrors applyTheme() in /toggle-theme.js.
+    // (follow system). Mirrors applyTheme() in src/scripts/toggle-theme.js.
     const pinned = saved === "dark" || saved === "light";
     const schemeMeta = document.querySelector('meta[name="color-scheme"]');
     if (schemeMeta) {
@@ -133,7 +132,7 @@
     window.initialTheme = activeTheme;
 
     // Update dynamic browser address bar theme-color. Keep these two values
-    // identical to `themeColors` in /toggle-theme.js (this script runs before
+    // identical to `themeColors` in src/scripts/toggle-theme.js (this script runs before
     // <body> and CSS exist, so it cannot read computed styles).
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
@@ -146,4 +145,6 @@
 </script>
 
 <!-- Deferred script for the theme toggle button -->
-<script is:inline defer src="/toggle-theme.js"></script>
+<script>
+  import "@/scripts/toggle-theme.js";
+</script>

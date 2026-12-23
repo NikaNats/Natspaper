@@ -1,0 +1,637 @@
+/* src/styles/prose.css
+
+   Long-form article typography (.app-prose). Imported only by the
+   components that render article text (PostContent, the accessibility
+   statement), so Astro ships it in those pages' stylesheet and keeps it out
+   of the CSS that every page blocks on.
+
+   @reference makes Tailwind utilities, theme tokens, custom variants and the
+   typography plugin available to @apply without emitting global.css again. */
+@reference "./global.css";
+
+@layer base {
+  /* Main Prose Wrapper — geometry binds to Tier 2 prose measure */
+  .app-prose {
+    @apply prose prose-neutral dark:prose-invert;
+    @apply text-foreground marker:text-accent;
+    font-family: var(--font-inter), var(--font-georgian), sans-serif;
+    line-height: 1.65;
+    letter-spacing: -0.011em;
+    max-width: var(--prose-measure, 42rem);
+    margin-inline: auto;
+    width: 100%;
+    text-wrap: pretty;
+
+    /* Base Latin Prose: a text serif for long-form reading.
+       Body copy uses Source Serif 4 (an optical-size text face designed for
+       screens) while headings, UI and code stay sans/mono. Studies find no
+       universal serif-vs-sans winner on screen (Beier & Thiessen 2026), so
+       the choice is about voice and contrast with the UI: the serif marks
+       "this is the essay", the sans marks "this is the interface".
+       Sizing follows the 2026 typography review: 18px on phones, 20px from
+       tablet width up, line height 1.7, and the full article column as the
+       measure (about 70 characters per line), so the text shares its left
+       edge with the title, tables and code. */
+    &:lang(en) {
+      font-family: var(--font-serif-latin), serif;
+      font-size-adjust: none;
+      /* The root is 16px below 768px and 18px above (base.css). */
+      font-size: 1.125rem; /* 18px on phones */
+      line-height: 1.7;
+      letter-spacing: 0;
+      font-optical-sizing: auto;
+
+      @media (min-width: 48rem) {
+        font-size: 1.1111rem; /* 20px at the 18px root */
+      }
+    }
+
+    /* Base Georgian Prose: disable Latin aspect normalization.
+       Georgian glyphs are taller and wider than Latin ones, so the size
+       steps up more gently and the line height is slightly looser (1.75). */
+    &:lang(ka) {
+      font-family: var(--font-serif-georgian), serif;
+      font-size-adjust: none;
+      font-size: 1.125rem; /* 18px on phones */
+      line-height: 1.75;
+      letter-spacing: 0.005em;
+
+      @media (min-width: 48rem) {
+        font-size: 1.0556rem; /* 19px at the 18px root */
+      }
+    }
+
+    /* Inline English inside Georgian prose follows the serif voice too. */
+    &:lang(ka) :is(cite, em, span):lang(en) {
+      font-family: var(--font-serif-latin), serif;
+      font-size: 1em;
+    }
+
+    /**
+     * Fluid Heading Typography
+     * ========================
+     * Using clamp() for smooth scaling from 320px to 4K (2560px).
+     * Formula: clamp(min, preferred, max)
+     * - min: Smallest readable size on mobile
+     * - preferred: Fluid scaling based on viewport
+     * - max: Largest size to prevent oversized headings on 4K
+     */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    th {
+      @apply relative scroll-mt-20 font-bold text-foreground;
+      /* Headings stay in the UI sans: a clear serif-body / sans-heading
+         contrast makes the outline easy to scan. */
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      /* Normalize heading fallbacks by cap-height (two-value form; engines
+         without it drop the declaration and inherit the ex-height value) */
+      font-size-adjust: cap-height from-font;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      text-wrap: balance; /* Modern CSS for better heading line breaks */
+    }
+    h1 {
+      @apply mb-6;
+      /* Scales: 1.75rem (28px) → 3rem (48px) based on viewport */
+      font-size: clamp(1.75rem, 1.25rem + 2.5vw, 3rem);
+      /* -0.025em is optimal for large headings: tight but not cramped */
+      letter-spacing: -0.025em;
+    }
+    h2 {
+      @apply mb-5;
+      margin-block-start: 3rem;
+      /* 26px on phones (16px root) → 31.5px on desktop (18px root), the
+         brief's H2 range; still clearly below the post title so section
+         headings read as structure, not as a second title. */
+      font-size: clamp(1.625rem, 1.4rem + 0.6vw, 1.75rem);
+      line-height: 1.25;
+    }
+    h3 {
+      @apply mt-8 mb-4;
+      /* 21px on phones → ~24.75px on desktop (brief: H3 21–27px) */
+      font-size: clamp(1.3125rem, 1.2rem + 0.3vw, 1.375rem);
+      font-weight: 650;
+    }
+    h4 {
+      @apply mt-6 mb-3;
+      /* ~19px → 20px */
+      font-size: clamp(1.0625rem, 1rem + 0.15vw, 1.125rem);
+      font-weight: 600;
+    }
+    h5 {
+      @apply mt-5 mb-2;
+      /* Scales: 1rem (16px) → 1.25rem (20px) */
+      font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+    }
+    h6 {
+      @apply mt-4 mb-2;
+      /* Scales: 0.875rem (14px) → 1.125rem (18px) */
+      font-size: clamp(0.875rem, 0.8rem + 0.375vw, 1.125rem);
+    }
+
+    /* Data and captions read as interface, not essay: back to the sans. */
+    table,
+    figcaption {
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      letter-spacing: -0.005em;
+    }
+
+    /* Content */
+    p {
+      @apply mb-5 font-normal;
+    }
+    strong {
+      @apply font-semibold text-foreground;
+    }
+
+    a {
+      @apply wrap-break-word text-accent decoration-dashed underline-offset-4 transition-colors hover:text-accent/80 focus-visible:rounded-sm focus-visible:outline-accent;
+    }
+
+    ul,
+    ol {
+      @apply my-6 list-outside;
+    }
+    li {
+      @apply pl-1.5;
+    }
+
+    /* Tables */
+    /*
+     * Scroll region emitted by rehype-scrollable-tables around each top-level
+     * table. The WRAPPER scrolls (not the table) so it can be keyboard
+     * focusable (role=region + tabindex=0, WCAG 2.1.1) while the <table> keeps
+     * its native table semantics and layout.
+     */
+    .table-scroll {
+      /* Wrap first, scroll last: only genuinely wide tables overflow. */
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-text-secondary) transparent;
+      /* iOS momentum scrolling */
+      -webkit-overflow-scrolling: touch;
+
+      width: 100%;
+      margin-block: 1.5rem;
+
+      &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+      }
+
+      /* Mobile bleed: let the scroll region run edge to edge. */
+      @media (max-width: 640px) {
+        --bleed-margin: calc(var(--layout-padding-fluid, 1rem) * -1);
+
+        margin-inline: var(--bleed-margin);
+        width: calc(100% + var(--layout-padding-fluid, 1rem) * 2);
+      }
+
+      > table {
+        margin: 0;
+      }
+    }
+
+    table {
+      width: 100%;
+      margin-block: 1.5rem;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    /* Editorial tables: horizontal rules only, distinct header row */
+    table th,
+    table td {
+      @apply align-top;
+      padding: 0.625rem 0.875rem;
+      border-block-end: 1px solid
+        color-mix(in oklab, var(--color-border) 70%, transparent);
+    }
+    table th {
+      @apply font-semibold;
+      background: var(--color-muted);
+      border-block-end: 1px solid var(--color-border);
+      text-wrap: balance;
+    }
+    table td {
+      font-variant-numeric: tabular-nums;
+    }
+
+    blockquote {
+      @apply my-6 border-l-4 border-accent/40 pl-4 italic opacity-90;
+    }
+
+    /* ==========================================================================
+       FLUID CONTENT ASSETS
+       ==========================================================================
+       Responsive media elements with:
+       - Fluid sizing that respects container width
+       - Aspect ratio preservation
+       - Lazy loading optimization
+       - GPU-accelerated transitions
+       - Accessible loading states
+       ========================================================================== */
+
+    /* Figure Container - Semantic wrapper for media */
+    figure {
+      @apply mx-0 my-8;
+
+      /* Fluid vertical spacing */
+      margin-block: clamp(1.5rem, 1rem + 2vw, 3rem);
+    }
+
+    /* Images - Fluid responsive sizing */
+    img {
+      /* Fluid sizing - fills container but respects aspect ratio */
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+
+      /* Visual polish */
+      border-radius: clamp(0.5rem, 0.25rem + 0.5vw, 1rem);
+      background-color: var(--muted);
+
+      /* Smooth loading transition */
+      opacity: 1;
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+
+      /* Subtle depth */
+      box-shadow:
+        0 4px 6px -1px rgb(0 0 0 / 0.1),
+        0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    /* Loading state for lazy-loaded images */
+    img[loading="lazy"] {
+      /* Placeholder background while loading */
+      background: linear-gradient(
+        90deg,
+        var(--muted) 0%,
+        var(--border) 50%,
+        var(--muted) 100%
+      );
+      background-size: 200% 100%;
+    }
+
+    /* Hover effect for clickable images (in links) */
+    a img {
+      &:hover {
+        transform: scale(1.01);
+        box-shadow:
+          0 10px 15px -3px rgb(0 0 0 / 0.1),
+          0 4px 6px -4px rgb(0 0 0 / 0.1);
+      }
+    }
+
+    /* Figure Caption - Fluid typography */
+    figcaption {
+      /* Centered under its image */
+      @apply text-center italic;
+
+      /* Fluid sizing: 0.8125rem (13px) → 0.9375rem (15px) */
+      font-size: clamp(0.8125rem, 0.75rem + 0.125vw, 0.9375rem);
+      line-height: 1.5;
+      color: var(--text-secondary);
+      text-wrap: pretty;
+
+      /* Tight to its image, clearly apart from the next paragraph */
+      margin-block-start: 0.625rem;
+      padding-inline: 0;
+    }
+
+    /* Video Elements - Fluid responsive */
+    video {
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+      border-radius: clamp(0.5rem, 0.25rem + 0.5vw, 1rem);
+      background-color: var(--muted);
+
+      /* Fluid vertical spacing */
+      margin-block: clamp(1.5rem, 1rem + 2vw, 3rem);
+    }
+
+    /* Iframe Embeds (YouTube, CodePen, etc.) - Responsive container */
+    iframe {
+      width: 100%;
+      max-width: 100%;
+      border: none;
+      border-radius: clamp(0.5rem, 0.25rem + 0.5vw, 1rem);
+      background-color: var(--muted);
+
+      /* Default 16:9 aspect ratio for video embeds */
+      aspect-ratio: 16 / 9;
+
+      /* Fluid vertical spacing */
+      margin-block: clamp(1.5rem, 1rem + 2vw, 3rem);
+    }
+
+    /* Audio Elements */
+    audio {
+      width: 100%;
+      max-width: 100%;
+
+      /* Fluid vertical spacing */
+      margin-block: clamp(1rem, 0.75rem + 0.5vw, 1.5rem);
+    }
+
+    /* SVG Images - Fluid sizing */
+    svg:not(.icon) {
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+
+    /* Picture Element - For art direction */
+    picture {
+      display: block;
+      width: 100%;
+
+      img {
+        display: block;
+      }
+    }
+
+    /* Object/Embed Elements */
+    object,
+    embed {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    /* Callouts (GitHub alert syntax, see src/lib/remark-callouts.mjs).
+       The type is carried by a visible label; the coloured rule only
+       reinforces it (WCAG 1.4.1). Flat, no shadow, small radius. */
+    .callout {
+      --callout-color: var(--color-accent);
+      margin-block: 1.75rem;
+      padding: 0.875rem 1.25rem;
+      border-inline-start: 3px solid var(--callout-color);
+      border-radius: 0 0.5rem 0.5rem 0;
+      background: var(--color-muted);
+
+      > :last-child {
+        margin-bottom: 0;
+      }
+      > .callout__title + * {
+        margin-top: 0;
+      }
+    }
+    .callout--tip {
+      --callout-color: oklch(0.55 0.12 155);
+    }
+    .callout--warning {
+      --callout-color: oklch(0.65 0.14 70);
+    }
+    .callout--caution {
+      --callout-color: oklch(0.56 0.18 28);
+    }
+    .callout__title {
+      margin: 0 0 0.25rem;
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-foreground);
+    }
+
+    /* GFM footnotes: quieter, sans, separated by one hairline */
+    section[data-footnotes] {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid
+        color-mix(in oklab, var(--color-border) 55%, transparent);
+      font-family: var(--font-inter), var(--font-georgian), sans-serif;
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+
+      ol {
+        padding-inline-start: 1.25rem;
+      }
+    }
+    sup > a[data-footnote-ref] {
+      padding-inline: 0.1em;
+      font-family: var(--font-inter), sans-serif;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* Code */
+    :not(pre) > code {
+      @apply rounded bg-muted px-1.5 py-0.5 text-[0.92em] text-foreground before:hidden after:hidden;
+      /* prose defaults to 600; regular weight keeps paragraph color even */
+      font-weight: 400;
+      font-family: var(--font-code), monospace;
+      /* Match inline code x-height to surrounding Inter prose */
+      font-size-adjust: 0.5459;
+      font-variant-numeric: tabular-nums;
+      font-variant-ligatures: none;
+    }
+    /* Code blocks: 15px on phones, ~17px on desktop, line height 1.6, so
+       code stays compact and scannable (Expressive Code blocks get the same
+       values from ec.config.mjs). */
+    pre {
+      @apply my-6 overflow-x-auto rounded-lg border border-border p-4;
+      font-family: var(--font-code), monospace;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* Disable programming ligatures so every character reads literally */
+    pre code,
+    .astro-code code {
+      font-variant-ligatures: none;
+    }
+
+    /* ==========================================================================
+       W3C MathML Core Typography & Layout (STIX Two Math contract)
+       ========================================================================== */
+    /* Root Math Element.
+       NOTE: no @font-face is declared here on purpose. A previous
+       declaration pointed at /fonts/STIXTwoMath-Regular.woff2, which was
+       never bundled, so every math page issued a 404. The stack below
+       resolves to locally installed OpenType MATH fonts (or the generic
+       `math` family); only re-add an @font-face together with the file. */
+    math {
+      font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math;
+      color: var(--color-foreground);
+      font-size: 1.05em;
+      /* Completely insulate math nodes from prose font-size-adjust overrides */
+      font-size-adjust: none !important;
+      letter-spacing: normal;
+      direction: ltr;
+    }
+
+    /* Block Display Mode ($$...$$) */
+    math[display="block"] {
+      display: block math;
+      margin-block: clamp(1.25rem, 2vw + 0.5rem, 2rem);
+      padding-block: 0.75rem;
+      padding-inline: 1rem;
+      border-radius: 0.5rem;
+      background-color: color-mix(
+        in oklab,
+        var(--color-muted) 35%,
+        transparent
+      );
+
+      /* Mobile viewport safety: horizontal scroll containment */
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+      text-align: center;
+    }
+
+    /* Inline Math Mode ($...$) with natural line-height clearance */
+    math[display="inline"] {
+      display: inline math;
+      padding-inline: 0.15em;
+      vertical-align: -0.1em;
+    }
+
+    /* Display math: safe containment with equation number alignment */
+    .equation-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-block: clamp(1.5rem, 3vw, 2.5rem);
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-block: 0.5rem;
+    }
+
+    .equation-wrapper > math[display="block"] {
+      margin: 0;
+    }
+
+    .equation-number {
+      position: absolute;
+      right: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* Syntax Error Diagnostics (merror element) */
+    /* Solid colours per scheme (light-dark() follows the color-scheme set on
+       :root by the theme): 6.9:1 in light, 9:1 in dark. The old translucent
+       background over the dark page left dark red text on near-black. */
+    merror {
+      font-family: var(--font-code), monospace;
+      font-size: 0.85em;
+      color: light-dark(#9a2d20, #ffb4a8);
+      background-color: light-dark(#fbeeec, #3b1d19);
+      border: 1px dashed currentcolor;
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+
+    /* ==========================================================================
+       SUPERSCRIPT ISOLATION: zero-height only for bibliographic citations
+       (.citation-ref anchors in post markdown). Native MathML exponents
+       (<msup>) retain browser math layout geometry.
+       ========================================================================== */
+    a.citation-ref {
+      font-size: 0.75em;
+      line-height: 0;
+      vertical-align: baseline;
+      position: relative;
+      top: -0.45em;
+      padding-inline: 0.1em;
+    }
+
+    math msup {
+      line-height: normal;
+    }
+
+    /* 
+      MOBILE OPTIMIZATIONS 
+      These rules allow "bleeding" content to the edge on mobile screens (<640px)
+      to maximize usage of the limited horizontal space for complex elements.
+      Note: Heading sizes now use clamp() for fluid scaling, so no font-size overrides needed.
+    */
+    @media (max-width: 640px) {
+      /* Tighter spacing on mobile */
+      h1 {
+        @apply mb-4;
+      }
+      h2 {
+        @apply mt-8 mb-4;
+      }
+      h3 {
+        @apply mt-6 mb-3;
+      }
+      h4 {
+        @apply mt-4 mb-2;
+      }
+
+      /* 
+        Bleed Effect:
+        Uses fluid padding variable to calculate proper negative margin.
+        This ensures bleed works correctly across all viewport sizes.
+      */
+      /* Expressive Code nests <figure> and <pre> inside its own wrapper, so
+         only the wrapper may bleed: bleeding the nested elements too widened
+         the block twice and clipped line numbers and the copy button. */
+      :where(figure, .astro-code, pre):not(.expressive-code *),
+      .expressive-code {
+        --bleed-margin: calc(var(--layout-padding-fluid, 1rem) * -1);
+        margin-inline: var(--bleed-margin);
+        width: calc(100% + var(--layout-padding-fluid, 1rem) * 2);
+        @apply rounded-none border-x-0;
+      }
+      .expressive-code {
+        /* Edge-to-edge block: square corners, no side borders */
+        --ec-brdRad: 0;
+        & .frame pre,
+        & .frame .header {
+          border-inline-width: 0;
+        }
+      }
+
+      /* Full-bleed images on mobile */
+      img {
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      /* Full-bleed videos and iframes on mobile */
+      video,
+      iframe {
+        --bleed-margin: calc(var(--layout-padding-fluid, 1rem) * -1);
+        margin-inline: var(--bleed-margin);
+        width: calc(100% + var(--layout-padding-fluid, 1rem) * 2);
+        border-radius: 0;
+      }
+
+      /* Compact figure captions on mobile */
+      figcaption {
+        padding-inline: 0;
+        font-size: 0.8125rem;
+      }
+    }
+
+    /* ==========================================================================
+       REDUCED MOTION
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      img,
+      video {
+        transition: none;
+      }
+
+      a img:hover {
+        transform: none;
+      }
+    }
+  }
+}

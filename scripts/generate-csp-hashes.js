@@ -279,31 +279,45 @@ const scriptSrc = [
   "https://va.vercel-scripts.com",
 ].join(" ");
 
-// style-src: 'unsafe-inline' ONLY, with NO hash sources.
-// W3C CSP3: the presence of any hash/nonce source in a directive makes
-// browsers IGNORE 'unsafe-inline'. Astro's View Transitions router injects
-// <style> elements at runtime during DOM swaps (router.js /
-// swap-functions.js); their content cannot be precomputed, so keeping
-// hashes here would re-disable 'unsafe-inline' and block every transition.
-const styleSrc = [
-  "'unsafe-inline'",
+// Styles, split per CSP Level 3 (style-src-elem / style-src-attr):
+// - style-src-elem: <style> elements and stylesheets. Every inline <style>
+//   in the build is hashed (Astro's transition:name scopes, component
+//   styles), so there is no 'unsafe-inline' for elements. Pages are full
+//   document loads (native View Transitions, no client router), so no
+//   <style> is created at runtime.
+// - style-src-attr: style="" attributes. Expressive Code writes its token
+//   colours as inline custom properties (style="--0:#ADBAC7;..."), which
+//   cannot be hashed without 'unsafe-hashes' on hundreds of values, so
+//   attributes keep 'unsafe-inline'. CSS in an attribute cannot run script.
+// - style-src: fallback for browsers without the split directives. It must
+//   NOT carry hashes: any hash source makes CSP3 browsers ignore
+//   'unsafe-inline' in the same directive.
+const styleSrc = ["'unsafe-inline'", "'self'", "https://giscus.app"].join(" ");
+const styleSrcElem = [
+  ...styleHashes,
   "'self'",
-  "https://fonts.googleapis.com",
   "https://giscus.app",
 ].join(" ");
+const styleSrcAttr = "'unsafe-inline'";
 
 const newCsp = [
   "default-src 'self'",
   `script-src ${scriptSrc}`,
   `style-src ${styleSrc}`,
-  "img-src 'self' data: https:",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  `style-src-elem ${styleSrcElem}`,
+  `style-src-attr ${styleSrcAttr}`,
+  // Every image is self-hosted (content, avatar, OG cards); data: covers
+  // inline SVG backgrounds. Giscus avatars render inside its own iframe.
+  "img-src 'self' data:",
+  // Fonts are self-hosted @fontsource files (src/styles/fonts.css).
+  "font-src 'self'",
   "connect-src 'self' https://giscus.app https://va.vercel-scripts.com https://vitals.vercel-insights.com",
   "frame-src https://giscus.app",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  "upgrade-insecure-requests",
 ].join("; ");
 
 // Budget guard: response headers share an ~8 KB limit at many CDNs/proxies

@@ -40,6 +40,11 @@ overrides:
   # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff: selector
   # injection and stack overflow; patched in >=8.1.0 (build-time only).
   css-what: ">=8.1.0"
+  # GHSA-42h4-gpjh-8xhf and the getFeed() advisory: domutils CPU exhaustion in removeSubsets()
+  # and getFeed(); patched in >=4.1.0. css-select 7 is the line built on
+  # domutils/domhandler 4/6 (svgo passes its own adapter, build-time only).
+  css-select: ">=7.0.0"
+  domutils: ">=4.1.0"
   # Keep the WASI runtime pair on the stable line; @napi-rs/wasm-runtime
   # otherwise resolves an @emnapi/runtime 2.x beta that is ABI-incompatible
   # with @emnapi/core 1.x and crashes `astro check`.

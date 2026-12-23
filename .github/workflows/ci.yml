@@ -337,11 +337,53 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # Lab performance gate: Lighthouse CI on the built site. Field data (CrUX,
+  # Vercel Speed Insights) shows real visitors; this catches regressions
+  # before they ship. Budgets live in lighthouserc.json.
+  lighthouse:
+    name: Lighthouse CI
+    needs: build-verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download Build Output
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: build-output-${{ github.run_id }}
+          path: dist/
+
+      - name: Run Lighthouse CI
+        run: npx --yes @lhci/cli@0.18.0 autorun --config=lighthouserc.json
+
+      - name: Upload Lighthouse Reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lighthouse-report-${{ github.run_id }}
+          path: lhci-report/
+          retention-days: 7
+          if-no-files-found: ignore
+
   # Summary job - provides quick overview
   ci-summary:
     name: CI Summary
     needs:
-      [code-quality, security-audit, unit-tests, build-verification, e2e-tests]
+      [
+        code-quality,
+        security-audit,
+        unit-tests,
+        build-verification,
+        e2e-tests,
+        lighthouse,
+      ]
     # Run even if E2E was skipped, but not if any required job failed
     if: always() && !cancelled()
     runs-on: ubuntu-latest
@@ -354,6 +396,7 @@ jobs:
           UNIT_TESTS_RESULT: ${{ needs.unit-tests.result }}
           BUILD_RESULT: ${{ needs.build-verification.result }}
           E2E_RESULT: ${{ needs.e2e-tests.result }}
+          LIGHTHOUSE_RESULT: ${{ needs.lighthouse.result }}
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
           REPO: ${{ github.repository }}
@@ -366,6 +409,7 @@ jobs:
           UNIT_TESTS="$UNIT_TESTS_RESULT"
           BUILD="$BUILD_RESULT"
           E2E="$E2E_RESULT"
+          LIGHTHOUSE="$LIGHTHOUSE_RESULT"
 
           {
             echo "### 🔍 CI Validation Summary"
@@ -375,6 +419,7 @@ jobs:
             echo "- Security Audit: $([ "$SECURITY" = "$OK" ] && echo "✅ Passed" || echo "❌ Failed")"
             echo "- Unit Tests: $([ "$UNIT_TESTS" = "$OK" ] && echo "✅ Passed" || echo "❌ Failed")"
             echo "- Build Verification: $([ "$BUILD" = "$OK" ] && echo "✅ Passed" || echo "❌ Failed")"
+            echo "- Lighthouse CI: $([ "$LIGHTHOUSE" = "$OK" ] && echo "✅ Passed" || echo "❌ Failed")"
             
             if [ "$E2E" = "skipped" ]; then
               echo "- E2E Tests: ⏭️ Skipped (documentation/config changes only)"
@@ -393,7 +438,7 @@ jobs:
           } >> $GITHUB_STEP_SUMMARY
 
           # Fail if any required job failed
-          if [ "$CODE_QUALITY" != "$OK" ] || [ "$SECURITY" != "$OK" ] || [ "$UNIT_TESTS" != "$OK" ] || [ "$BUILD" != "$OK" ] || ([ "$E2E" != "$OK" ] && [ "$E2E" != "skipped" ]); then
+          if [ "$CODE_QUALITY" != "$OK" ] || [ "$SECURITY" != "$OK" ] || [ "$UNIT_TESTS" != "$OK" ] || [ "$BUILD" != "$OK" ] || [ "$LIGHTHOUSE" != "$OK" ] || ([ "$E2E" != "$OK" ] && [ "$E2E" != "skipped" ]); then
             echo ""
             echo "::error::One or more CI checks failed"
             exit 1

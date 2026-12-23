@@ -24,7 +24,14 @@ describe("W3C Scroll-driven Animations Implementation", () => {
     expect(componentsCss).toContain("@keyframes grow-reading-progress");
     expect(componentsCss).toContain("transform: scaleX(0);");
     expect(componentsCss).toContain("transform: scaleX(1);");
-    expect(componentsCss).toContain("animation-timeline: scroll(root block);");
+    // Timelines go through custom properties so the minifier cannot fold
+    // them into the animation shorthand (Chromium rejects that form).
+    expect(componentsCss).toContain(
+      "--progress-scroll-timeline: scroll(root block);"
+    );
+    expect(componentsCss).toContain(
+      "animation-timeline: var(--progress-scroll-timeline);"
+    );
   });
 
   it("configures scroll-timeline and @property radial fill in BackToTopButton.astro", () => {
@@ -33,7 +40,8 @@ describe("W3C Scroll-driven Animations Implementation", () => {
     expect(bttContent).toContain("@keyframes reveal-back-to-top");
     // The conic-gradient ring can only animate with a registered property.
     expect(bttContent).toContain("@property --btt-progress");
-    expect(bttContent).toContain("animation-timeline: scroll(root block);");
+    expect(bttContent).toContain("--btt-timeline: scroll(root block);");
+    expect(bttContent).toContain("animation-timeline: var(--btt-timeline);");
     expect(bttContent).toContain("@supports not (animation-timeline: scroll())");
   });
 

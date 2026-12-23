@@ -6,7 +6,6 @@ import expressiveCode from "astro-expressive-code";
 import { envValidationIntegration } from "../src/integrations/envValidation";
 import { finalizeDistIntegration } from "../src/integrations/finalizeDist";
 import { validateMathMLIntegration } from "../src/integrations/validateMathML";
-import { FEATURES } from "../src/config";
 import {
   DEFAULT_LANG,
   LOCALE_CODES,
@@ -15,6 +14,7 @@ import {
 import {
   buildPostLastmodMap,
   buildNativePostKeys,
+  indexableLocalesFromKeys,
   lastmodForUrl,
   shouldIncludeSitemapPage,
 } from "./sitemapLastmod";
@@ -22,6 +22,10 @@ import {
 export function getIntegrations() {
   const postLastmod = buildPostLastmodMap(SUPPORTED_LANGS, DEFAULT_LANG);
   const nativePostKeys = buildNativePostKeys();
+  const indexableLocales = indexableLocalesFromKeys(
+    nativePostKeys,
+    DEFAULT_LANG
+  );
 
   // Build sitemap locales map from LOCALE_CODES
   const sitemapLocales: Record<string, string> = {};
@@ -34,13 +38,12 @@ export function getIntegrations() {
     finalizeDistIntegration(),
     validateMathMLIntegration(),
     sitemap({
-      // SEO: Filter configuration - exclude pages that shouldn't be indexed.
-      // Policy lives in shouldIncludeSitemapPage (unit-tested): bare origin
-      // (noindex redirect stub), 404s, archives when disabled, and
-      // locale-fallback post pages (noindex by design — submitting them as
-      // indexable URLs contradicts the robots meta Seo.astro emits).
+      // SEO: only pages that carry "index" robots meta. Policy lives in
+      // shouldIncludeSitemapPage (unit-tested): bare origin (redirect stub),
+      // 404s, archives/tags indexes, interface-only locales and
+      // locale-fallback post pages are all noindex.
       filter: page =>
-        shouldIncludeSitemapPage(page, nativePostKeys, FEATURES.showArchives),
+        shouldIncludeSitemapPage(page, nativePostKeys, indexableLocales),
 
       // Internationalization support for multi-language sitemaps
       // Automatically generates alternate language links (hreflang)

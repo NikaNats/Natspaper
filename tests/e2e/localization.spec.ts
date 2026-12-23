@@ -107,6 +107,9 @@ test("should preserve current page path when switching language", async ({
     // Switch to Georgian
     const kaLink = page.locator('[data-testid="lang-ka"]');
     await kaLink.dispatchEvent('click');
+    // Language switching is a full document navigation: wait for the new
+    // URL, otherwise the title can be read mid-navigation.
+    await page.waitForURL(/\/ka\//);
     await page.waitForLoadState("networkidle");
 
     // Title may change (depends on implementation)

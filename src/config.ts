@@ -60,6 +60,12 @@ export const FEATURES: FeaturesConfig = {
   backToTopThreshold: 0.3, // Scroll % to show button
   dynamicOgImage: true, // Generate social cards automatically
 
+  // robots.txt policy for AI *training* crawlers (GPTBot, ClaudeBot,
+  // Google-Extended, ...). AI search engines and assistant fetches are always
+  // allowed, so posts can be cited with a link. "disallow" opts out of
+  // training without leaving AI search.
+  aiTraining: "allow",
+
   // Edit Link (bottom of posts)
   editPost: {
     enabled: false,

@@ -45,15 +45,14 @@ describe("PostRepository (production build)", () => {
   beforeEach(() => {
     vi.stubEnv("DEV", false);
   });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
   it("ignores SHOW_DRAFTS", async () => {
     vi.stubEnv("SHOW_DRAFTS", "true");
     const repo = await loadRepository();
     expect((await repo.getAll()).map(p => p.id)).not.toContain("en/draft");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("excludes drafts and scheduled posts from getAll", async () => {
@@ -103,6 +102,9 @@ describe("PostRepository (dev server)", () => {
   });
 
   it("shows scheduled posts in dev but still hides drafts", async () => {
+    // Pin the flag instead of trusting the ambient environment: a dev shell
+    // or another test in the same worker may have SHOW_DRAFTS=true.
+    vi.stubEnv("SHOW_DRAFTS", "false");
     const repo = await loadRepository();
     const ids = (await repo.getAll()).map(p => p.id);
 

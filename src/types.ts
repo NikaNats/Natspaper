@@ -67,6 +67,8 @@ export interface FeaturesConfig {
   backToTopThreshold: number;
   /** Generate dynamic OG images for posts */
   dynamicOgImage: boolean;
+  /** robots.txt policy for AI training crawlers (search/assistant bots are always allowed). */
+  aiTraining: "allow" | "disallow";
   /** Edit post link configuration */
   editPost: EditPostConfig;
 }

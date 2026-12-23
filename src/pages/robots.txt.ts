@@ -1,123 +1,118 @@
 // src/pages/robots.txt.ts
 import type { APIRoute } from "astro";
-import { SITE } from "@/config";
+import { SITE, FEATURES } from "@/config";
 
 /**
- * RFC 9309: Robots Exclusion Protocol Generator
- * =============================================
- * Implements formal ABNF rules as defined in IETF RFC 9309.
+ * robots.txt (RFC 9309)
+ * =====================
+ * Crawlers obey only the most specific group that names them, so every group
+ * repeats the shared Disallow rules. Groups that only "Allow" what is already
+ * allowed change nothing, so each group here states a real policy:
  *
- * Architecture & Conformance:
- * - UTF-8 character encoding (Section 2.3)
- * - Group Isolation / Override Protection (Section 2.2.1)
- * - Longest-match path evaluation compliance (Section 2.2.2)
- * - 24-hour Edge Caching Lifetime (Section 2.4)
- * - Non-terminating Sitemap record (Section 2.2.4)
+ * 1. Everyone (search engines included): the whole site except /api/.
+ * 2. AI search and answer engines that cite and link to sources
+ *    (ChatGPT search, Claude search, Perplexity, ...): same as everyone.
+ * 3. Fetches a person triggers from an AI assistant (ChatGPT-User,
+ *    Claude-User, ...): same as everyone. These may ignore robots.txt anyway.
+ * 4. AI model training crawlers and opt-out tokens (GPTBot, ClaudeBot,
+ *    Google-Extended, Applebot-Extended, CCBot, ...): FEATURES.aiTraining.
+ *
+ * User-agent list: Search Engine Journal, "Complete crawler list for AI user
+ * agents" (November 2026).
  */
 
 interface RobotsGroup {
-  userAgents: string[];
-  allow?: string[];
-  disallow?: string[];
+  comment: string;
+  userAgents: readonly string[];
+  allow?: readonly string[];
+  disallow?: readonly string[];
 }
 
-/**
- * Shared sensitive paths that MUST be protected across ALL user-agent groups.
- * RFC 9309 specifies that named groups override wildcard (*) groups completely,
- * so shared restricted paths must be applied uniformly to every group.
- */
-const RESTRICTED_PATHS: readonly string[] = [
-  "/api/",
-  "/private/",
-  "/drafts/",
+/** Paths no crawler needs: machine endpoints, not pages. */
+const RESTRICTED_PATHS = ["/api/"] as const;
+
+export const AI_SEARCH_AGENTS = [
+  "OAI-SearchBot",
+  "Claude-SearchBot",
+  "PerplexityBot",
+  "DuckAssistBot",
+  "Amzn-SearchBot",
+  "MistralAI-Index",
+  "Meta-WebIndexer",
 ] as const;
 
-/**
- * Static asset prefixes required for rendering and styling.
- */
-const PUBLIC_ASSET_PATHS: readonly string[] = [
-  "/_astro/",
-  "/assets/",
-  "/fonts/",
-  "/favicon.svg",
+export const AI_USER_AGENTS = [
+  "ChatGPT-User",
+  "Claude-User",
+  "Perplexity-User",
+  "Google-Agent",
+  "MistralAI-User",
+  "Meta-ExternalFetcher",
 ] as const;
 
-function buildRobotsTxt(siteUrl: string, sitemapUrl: string): string {
+export const AI_TRAINING_AGENTS = [
+  "GPTBot",
+  "ClaudeBot",
+  "Google-Extended",
+  "Applebot-Extended",
+  "CCBot",
+  "Meta-ExternalAgent",
+  "MistralAI-Training",
+  "Bytespider",
+] as const;
+
+export function buildRobotsTxt(
+  siteUrl: string,
+  aiTraining: "allow" | "disallow"
+): string {
+  const everyone = { allow: ["/"], disallow: RESTRICTED_PATHS };
   const groups: RobotsGroup[] = [
-    // Group 1: Universal Wildcard (Fallback for all standard web crawlers)
     {
+      comment: "All crawlers, search engines included",
       userAgents: ["*"],
-      allow: ["/", "/en/", "/ka/", ...PUBLIC_ASSET_PATHS],
-      disallow: [...RESTRICTED_PATHS],
+      ...everyone,
     },
-
-    // Group 2: Primary Search Engine Indexers (Google, Bing, Apple, DuckDuckGo)
     {
-      userAgents: ["Googlebot", "Bingbot", "Applebot", "DuckDuckBot"],
-      allow: ["/", "/en/", "/ka/", ...PUBLIC_ASSET_PATHS],
-      disallow: [...RESTRICTED_PATHS],
+      comment: "AI search and answer engines (cite and link to the source)",
+      userAgents: AI_SEARCH_AGENTS,
+      ...everyone,
     },
-
-    // Group 3: Commercial AI Scrapers & LLM Training Crawlers (Controlled Indexing)
     {
-      userAgents: [
-        "CCBot",
-        "GPTBot",
-        "ChatGPT-User",
-        "ClaudeBot",
-        "anthropic-ai",
-        "Bytespider",
-        "PerplexityBot",
-      ],
-      allow: ["/en/posts/", "/ka/posts/"],
-      disallow: [...RESTRICTED_PATHS],
+      comment: "Fetches a person asks an AI assistant to make",
+      userAgents: AI_USER_AGENTS,
+      ...everyone,
+    },
+    {
+      comment: `AI model training: ${aiTraining === "allow" ? "allowed" : "not allowed"}`,
+      userAgents: AI_TRAINING_AGENTS,
+      ...(aiTraining === "allow" ? everyone : { disallow: ["/"] }),
     },
   ];
 
   const lines: string[] = [
-    "# ==========================================================================",
-    "# RFC 9309 Robots Exclusion Protocol — Natspaper",
-    "# Canonical Origin: " + siteUrl,
-    "# ==========================================================================",
+    `# robots.txt for ${siteUrl} (RFC 9309)`,
+    `# Site summary for language models: ${siteUrl}/llms.txt`,
     "",
   ];
 
   for (const group of groups) {
-    for (const agent of group.userAgents) {
-      lines.push(`User-agent: ${agent}`);
-    }
-    if (group.allow) {
-      for (const path of group.allow) {
-        lines.push(`Allow: ${path}`);
-      }
-    }
-    if (group.disallow) {
-      for (const path of group.disallow) {
-        lines.push(`Disallow: ${path}`);
-      }
-    }
-    lines.push(""); // Mandatory RFC 9309 blank line terminating the group
+    lines.push(`# ${group.comment}`);
+    for (const agent of group.userAgents) lines.push(`User-agent: ${agent}`);
+    for (const path of group.allow ?? []) lines.push(`Allow: ${path}`);
+    for (const path of group.disallow ?? []) lines.push(`Disallow: ${path}`);
+    lines.push("");
   }
 
-  // RFC 9309 Section 2.2.4: Other Records (Sitemap directive)
-  lines.push("# Sitemaps", `Sitemap: ${sitemapUrl}`);
-
+  lines.push(`Sitemap: ${siteUrl}/sitemap-index.xml`);
   return lines.join("\n") + "\n";
 }
 
 export const GET: APIRoute = ({ site }) => {
-  const baseOrigin = site
-    ? site.href.replace(/\/$/, "")
-    : SITE.website.replace(/\/$/, "");
-  const sitemapUrl = `${baseOrigin}/sitemap-index.xml`;
-  const robotsContent = buildRobotsTxt(baseOrigin, sitemapUrl);
-
-  return new Response(robotsContent, {
+  const origin = (site?.href ?? SITE.website).replace(/\/$/, "");
+  return new Response(buildRobotsTxt(origin, FEATURES.aiTraining), {
     status: 200,
     headers: {
-      // RFC 9309 Section 2.3: UTF-8 plain text MIME type
       "Content-Type": "text/plain; charset=utf-8",
-      // RFC 9309 Section 2.4: 24-hour cache budget with edge revalidation
       "Cache-Control":
         "public, max-age=86400, s-maxage=86400, stale-while-revalidate=3600",
     },

@@ -65,7 +65,7 @@ A common arrangement uses both: a layer 4 tier (or DNS and anycast) spreads traf
 | Power of two choices | Pick two servers at random, use the less loaded one | Large pools with many balancers      |
 | Consistent hashing   | Hash a key (user, session) to a server              | Cache affinity, sticky routing       |
 
-The **power of two choices** deserves special mention. Picking a single server at random leaves the busiest server with a load that grows roughly as $\log n / \log \log n$. Comparing just two random candidates drops that to roughly $\log \log n$, an exponential improvement from almost no extra work <a href="#ref-mitzenmacher2001" class="citation-ref" aria-label="Reference [1]"><sup>[1]</sup></a>. It also behaves well when many independent balancers share the same backends, which is exactly where "least connections" breaks down, since each balancer only sees its own connections.
+The **power of two choices** deserves special mention. Picking a single server at random leaves the busiest server with a load that grows roughly as $\log n / \log \log n$. Comparing just two random candidates drops that to roughly $\log \log n$, an exponential improvement from almost no extra work <a href="#ref-mitzenmacher2001" class="citation-ref" aria-label="[1] Reference 1"><sup>[1]</sup></a>. It also behaves well when many independent balancers share the same backends, which is exactly where "least connections" breaks down, since each balancer only sees its own connections.
 
 ### Health Checks and Draining
 
@@ -133,7 +133,7 @@ When memory fills up, an **eviction policy** decides what to drop. LRU (least re
 
 Caches introduce failure modes of their own:
 
-- **Thundering herd** (cache stampede): a hot key expires and thousands of requests miss at once, all hitting the database. Let only one request rebuild the value while the rest wait or are served the stale copy. Facebook's memcache uses short-lived _leases_ for exactly this <a href="#ref-nishtala2013" class="citation-ref" aria-label="Reference [2]"><sup>[2]</sup></a>.
+- **Thundering herd** (cache stampede): a hot key expires and thousands of requests miss at once, all hitting the database. Let only one request rebuild the value while the rest wait or are served the stale copy. Facebook's memcache uses short-lived _leases_ for exactly this <a href="#ref-nishtala2013" class="citation-ref" aria-label="[2] Reference 2"><sup>[2]</sup></a>.
 - **Synchronised expiry**: keys written together expire together. Add random jitter to TTLs.
 - **Hot keys**: a single celebrity profile overwhelms one cache node. Replicate the key across nodes or add a small in-process cache in front of it.
 - **Cold start**: a freshly restarted cache sends every request to the database. Warm it gradually, or bring capacity back in stages.
@@ -167,7 +167,7 @@ Replication keeps copies of the same data on several machines, for availability 
 
 Replication lag produces visible anomalies. A user updates their profile and immediately sees the old version, because the read went to a follower that had not caught up. Common fixes are routing a user's reads to the leader for a short time after they write (_read-your-writes_), or pinning each user to one follower so they never see time go backwards (_monotonic reads_).
 
-**Multi-leader** and **leaderless** replication accept writes on several nodes. They improve write availability across regions, but concurrent writes to the same key can conflict and must be resolved, for example with last-write-wins, version vectors or application-level merging. Dynamo-style stores make the trade-off configurable with quorums <a href="#ref-decandia2007" class="citation-ref" aria-label="Reference [4]"><sup>[4]</sup></a>. With $N$ replicas, a write waits for $W$ acknowledgements and a read queries $R$ replicas. When
+**Multi-leader** and **leaderless** replication accept writes on several nodes. They improve write availability across regions, but concurrent writes to the same key can conflict and must be resolved, for example with last-write-wins, version vectors or application-level merging. Dynamo-style stores make the trade-off configurable with quorums <a href="#ref-decandia2007" class="citation-ref" aria-label="[4] Reference 4"><sup>[4]</sup></a>. With $N$ replicas, a write waits for $W$ acknowledgements and a read queries $R$ replicas. When
 
 $$
 R + W > N
@@ -182,7 +182,7 @@ When one machine cannot hold the data or absorb the writes, split the data into 
 - **Range partitioning** assigns contiguous key ranges to each node. Range scans are efficient, but sequential keys such as timestamps send every new write to the same partition.
 - **Hash partitioning** assigns keys by `hash(key)`. Load spreads evenly, but range queries must ask every partition.
 
-The naive form of hash partitioning, `hash(key) % n`, has a serious flaw: changing $n$ moves almost every key. **Consistent hashing** <a href="#ref-karger1997" class="citation-ref" aria-label="Reference [3]"><sup>[3]</sup></a> places both nodes and keys on a ring, and each key belongs to the next node clockwise. Adding or removing a node moves only about $1/n$ of the keys. Giving each physical node many **virtual nodes** on the ring evens out the distribution and spreads a failed node's load across many survivors instead of just one.
+The naive form of hash partitioning, `hash(key) % n`, has a serious flaw: changing $n$ moves almost every key. **Consistent hashing** <a href="#ref-karger1997" class="citation-ref" aria-label="[3] Reference 3"><sup>[3]</sup></a> places both nodes and keys on a ring, and each key belongs to the next node clockwise. Adding or removing a node moves only about $1/n$ of the keys. Giving each physical node many **virtual nodes** on the ring evens out the distribution and spreads a failed node's load across many survivors instead of just one.
 
 Partitioning has real costs. Queries that span partitions get slower, transactions across partitions need coordination, and the partition key is very hard to change later. Choose it from the dominant access pattern, such as `user_id` for a social app, and watch for hot partitions caused by a few very active keys.
 

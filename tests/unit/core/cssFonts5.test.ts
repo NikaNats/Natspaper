@@ -32,28 +32,23 @@ describe("W3C CSS Fonts Module Level 5 Integration", () => {
     expect(globalCss).toContain(
       '--font-georgian: "Noto Sans Georgian", "Georgian-Fallback";'
     );
-    expect(globalCss).toContain(
-      '--font-jetbrains-mono: "JetBrains Mono", "Mono-Fallback";'
-    );
+    // Code uses the platform monospace stack: no monospace webfont.
+    expect(globalCss).toMatch(/--font-code:\s*ui-monospace,/);
+    expect(globalCss).not.toContain("JetBrains Mono");
     // font-sans / font-mono utilities must route through the tokens,
     // otherwise <body> keeps Tailwind's default system stack.
     expect(globalCss).toContain("--font-sans: var(--font-inter)");
-    expect(globalCss).toContain("--font-mono: var(--font-jetbrains-mono)");
+    expect(globalCss).toContain("--font-mono: var(--font-code)");
   });
 
   it("declares metric-matched @font-face fallback rules in base.css", () => {
     const baseCss = read("src/styles/base.css");
-    for (const family of [
-      "Inter-Fallback",
-      "Georgian-Fallback",
-      "Mono-Fallback",
-    ]) {
+    for (const family of ["Inter-Fallback", "Georgian-Fallback"]) {
       expect(baseCss).toContain(`font-family: "${family}";`);
     }
-    // Pinned measured values (Arial / Segoe UI / Consolas calibration).
+    // Pinned measured values (Arial / Segoe UI calibration).
     expect(baseCss).toContain("size-adjust: 104.71%;");
     expect(baseCss).toContain("size-adjust: 101.1%;");
-    expect(baseCss).toContain("size-adjust: 109.13%;");
     for (const descriptor of [
       "size-adjust:",
       "ascent-override:",
@@ -71,6 +66,18 @@ describe("W3C CSS Fonts Module Level 5 Integration", () => {
     expect(baseCss).toMatch(/Georgian-Fallback[\s\S]*?U\+10A0-10FF/);
   });
 
+  it("declares only the webfont subsets the site renders in fonts.css", () => {
+    const fontsCss = read("src/styles/fonts.css");
+    const faces = fontsCss.match(/@font-face/g) ?? [];
+    // Inter 400/700 + Source Serif 4 400/400i/600 (latin, latin-ext) and
+    // Noto Sans/Serif Georgian 400 + 700/600 (georgian): 14 rules.
+    expect(faces).toHaveLength(14);
+    expect(fontsCss).not.toMatch(/cyrillic|greek|vietnamese/);
+    expect(fontsCss).toContain("font-display: swap;");
+    const layout = read("src/layouts/Layout.astro");
+    expect(layout).not.toMatch(/@fontsource\/[\w-]+\/\d/);
+  });
+
   it("uses relative percentage font-size on html in base.css", () => {
     const baseCss = read("src/styles/base.css");
     expect(baseCss).toContain("font-size: 100%;");
@@ -79,8 +86,11 @@ describe("W3C CSS Fonts Module Level 5 Integration", () => {
     expect(baseCss).not.toMatch(/font-size:\s*18px;/);
   });
 
-  it("applies font-size-adjust and citation baseline fixes in typography.css", () => {
-    const typographyCss = read("src/styles/typography.css");
+  it("applies font-size-adjust and citation baseline fixes in the prose styles", () => {
+    // The article prose rules live in prose.css (loaded on article pages
+    // only); the shared heading rules stay in typography.css.
+    const typographyCss =
+      read("src/styles/typography.css") + read("src/styles/prose.css");
     // Inter's measured ex-height ratio (sxHeight 1118 / upem 2048).
     expect(typographyCss).toContain("font-size-adjust: 0.5459;");
     // Headings normalize by cap-height via the two-value form (a bare number

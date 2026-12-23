@@ -25,6 +25,7 @@ import {
   calculateReadingTimeFromWords,
   formatReadingTime,
   getPostTitleTransitionName,
+  viewTransitionStyle,
   getPostUrl,
 } from "@/utils/post";
 import Datetime from "./Datetime.astro";
@@ -96,7 +97,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
       <Heading
         lang={originalLocale}
         class="post-card__title"
-        transition:name={getPostTitleTransitionName(slug)}
+        style={viewTransitionStyle(getPostTitleTransitionName(slug))}
       >
         {title}
       </Heading>

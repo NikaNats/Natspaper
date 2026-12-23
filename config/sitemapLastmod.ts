@@ -137,16 +137,37 @@ export function isFallbackPostSlug(
  * - search and single-tag pages are excluded (noindex: they only repeat links
  *   that the posts listing already has).
  */
+/**
+ * Locales with at least one native (non-draft) post, plus the default.
+ * Mirrors getIndexableLocales() in src/utils/seo/locales.ts, which decides
+ * the same thing at render time for robots/hreflang.
+ */
+export function indexableLocalesFromKeys(
+  nativeKeys: ReadonlySet<string>,
+  defaultLocale: string
+): Set<string> {
+  const locales = new Set<string>([defaultLocale]);
+  for (const key of nativeKeys) {
+    const locale = key.split("/")[0];
+    if (locale) locales.add(locale);
+  }
+  return locales;
+}
+
 export function shouldIncludeSitemapPage(
   url: string,
   nativeKeys: ReadonlySet<string>,
-  showArchives: boolean
+  indexableLocales: ReadonlySet<string>
 ): boolean {
   const pathname = new URL(url).pathname;
   if (pathname === "/") return false;
   if (pathname.includes("/404")) return false;
   const normalized = pathname.replace(/\/$/, "");
-  if (!showArchives && normalized.endsWith("/archives")) return false;
+  // Interface-only locales (no native post yet) are noindex.
+  const pageLocale = normalized.split("/")[1];
+  if (pageLocale && !indexableLocales.has(pageLocale)) return false;
+  // Navigation indexes that repeat the post list carry noindex.
+  if (/^\/[^/]+\/(?:archives|tags)$/.test(normalized)) return false;
   if (/^\/[^/]+\/about$/.test(normalized)) return false;
   if (/^\/[^/]+\/(?:search|tags\/.+)$/.test(normalized)) return false;
   const postMatch = /^\/([^/]+)\/posts\/([^/]+)$/.exec(normalized);

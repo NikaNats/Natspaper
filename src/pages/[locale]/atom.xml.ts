@@ -4,6 +4,7 @@ import { SUPPORTED_LANGS, type Lang } from "@/i18n/config";
 import { PostRepository } from "@/utils/post/repository";
 import { getPostSlug, getPostUrl } from "@/utils/post";
 import { escapeHtml, toPlainText } from "@/utils/rss";
+import { renderFeedHtml } from "@/utils/rss/fullContent";
 
 export function getStaticPaths() {
   return SUPPORTED_LANGS.map(locale => ({ params: { locale } }));
@@ -60,8 +61,18 @@ export const GET: APIRoute = async ({ params, site }) => {
     ) || "";
   const authorProfile = SITE.profile || siteUrl;
 
+  const contents = await Promise.all(
+    recentPosts.map(post =>
+      renderFeedHtml(
+        post,
+        `${siteUrl}${getPostUrl(locale, getPostSlug(post.slug))}`,
+        siteUrl
+      )
+    )
+  );
+
   const entriesXml = recentPosts
-    .map(post => {
+    .map((post, index) => {
       const postSlug = getPostSlug(post.slug);
       const postUrl = `${siteUrl}${getPostUrl(locale, postSlug)}`;
       const publishedAt = new Date(post.data.pubDatetime);
@@ -97,6 +108,7 @@ export const GET: APIRoute = async ({ params, site }) => {
       <uri>${escapeHtml(authorProfile)}</uri>
     </author>
     <summary type="text">${summaryText}</summary>
+    <content type="html">${escapeHtml(contents[index] ?? "")}</content>
     ${categoriesXml}
   </entry>`;
     })

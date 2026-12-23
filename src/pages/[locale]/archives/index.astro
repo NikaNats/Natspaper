@@ -109,7 +109,8 @@ const yearMonthOf = (post: (typeof postsData)[number]) =>
   );
 ---
 
-<Layout title={pageContent.title}>
+<!-- Navigation index that repeats the post list: crawled, never indexed. -->
+<Layout title={pageContent.title} noindex>
   <Header />
   <Main
     pageTitle={pageContent.pageTitle}

@@ -196,7 +196,8 @@ main,
   border: 1px solid var(--color-border-default) !important;
   border-radius: 8px !important;
   padding: 12px !important;
-  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  font-family:
+    ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace !important;
   font-size: 0.875rem !important;
 }
 
@@ -205,7 +206,8 @@ main,
   color: #1e1a16;
   padding: 2px 6px;
   border-radius: 4px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-family:
+    ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
   font-size: 0.85em;
 }
 

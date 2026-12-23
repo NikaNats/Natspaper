@@ -11,7 +11,7 @@
  * - Semantic HTML with proper heading hierarchy
  * - View Transitions support for smooth navigation
  */
-import { getPostTitleTransitionName } from "@/utils/post";
+import { getPostTitleTransitionName, viewTransitionStyle } from "@/utils/post";
 import Datetime from "./Datetime.astro";
 import ReadingTime from "./ReadingTime.astro";
 
@@ -42,7 +42,7 @@ const {
 <header class="post-hero">
   <h1
     lang={contentLang}
-    transition:name={getPostTitleTransitionName(slug)}
+    style={viewTransitionStyle(getPostTitleTransitionName(slug))}
     class="post-hero__title"
     data-testid="post-title"
   >
@@ -54,7 +54,7 @@ const {
     </p>
   )}
   <div class="post-hero__meta">
-    <Datetime {pubDatetime} {modDatetime} {timezone} size="sm" />
+    <Datetime {pubDatetime} {modDatetime} {timezone} size="sm" showPublished />
     <span class="post-hero__divider" aria-hidden="true">
       /
     </span>
@@ -123,6 +123,21 @@ const {
 
   .post-hero__divider {
     color: var(--color-border);
+  }
+
+  /* Phones: "Published … · Updated …" plus the reading time does not fit on
+     one line. Stacking them gives a fixed two-line layout, so the late
+     webfont swap cannot re-wrap the row and shift the article (CLS). */
+  @container post-hero (width < 32rem) {
+    .post-hero__meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+
+    .post-hero__divider {
+      display: none;
+    }
   }
 
   /* ==========================================================================

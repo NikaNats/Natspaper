@@ -5,7 +5,12 @@ import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/layout/Header.astro";
 import Footer from "@/components/layout/Footer.astro";
-import { getUniqueTags, getPostsByTag } from "@/utils/post";
+import {
+  getUniqueTags,
+  getPostsByTag,
+  getTagTransitionName,
+  viewTransitionStyle,
+} from "@/utils/post";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
 import type { Lang } from "@/i18n";
 
@@ -67,7 +72,8 @@ const pageContentByLocale: Record<
 const pageContent = pageContentByLocale[locale];
 ---
 
-<Layout title={pageContent.title}>
+<!-- Navigation index that repeats the post list: crawled, never indexed. -->
+<Layout title={pageContent.title} noindex>
   <Header />
   <Main
     pageTitle={pageContent.pageTitle}
@@ -79,7 +85,7 @@ const pageContent = pageContentByLocale[locale];
         <li>
           <a
             href={`/${locale}/tags/${tag}/`}
-            transition:name={`tag-${tag}`}
+            style={viewTransitionStyle(getTagTransitionName(tag))}
             aria-label={pageContent.ariaLabelTemplate(count, tagName)}
             class="group flex items-baseline gap-2 rounded-full border border-border/70 px-4 py-1.5 text-[0.9375rem] whitespace-nowrap no-underline transition-colors hover:border-accent"
           >

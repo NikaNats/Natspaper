@@ -1,4 +1,6 @@
 ---
+import { getTagTransitionName, viewTransitionStyle } from "@/utils/post";
+
 export interface Props {
   tag: string;
   tagName: string;
@@ -25,7 +27,7 @@ const current = variants[size];
 <li class:list={["group inline-block", current.li]}>
   <a
     href={`/${Astro.currentLocale}/tags/${tag}/`}
-    transition:name={tag}
+    style={viewTransitionStyle(getTagTransitionName(tag))}
     class:list={[
       // Layout
       // Outlined pill, the same as the home page topics: one tag style

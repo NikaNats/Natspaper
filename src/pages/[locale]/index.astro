@@ -201,13 +201,11 @@ const content = homeContentByLocale[locale];
 </style>
 
 <script>
-  document.addEventListener("astro:page-load", () => {
-    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
-      ?.dataset?.layout;
-    if (indexLayout) {
-      const pathParts = window.location.pathname.split("/").filter(Boolean);
-      const locale = pathParts[0] || "en";
-      sessionStorage.setItem("backUrl", `/${locale}/`);
-    }
-  });
+  const indexLayout = (document.querySelector("#main-content") as HTMLElement)
+    ?.dataset?.layout;
+  if (indexLayout) {
+    const pathParts = window.location.pathname.split("/").filter(Boolean);
+    const locale = pathParts[0] || "en";
+    sessionStorage.setItem("backUrl", `/${locale}/`);
+  }
 </script>

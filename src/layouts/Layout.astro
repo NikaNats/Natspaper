@@ -1,6 +1,5 @@
 ---
 // REFACTORED: The Layout component is now a clean, high-level conductor.
-import { ClientRouter } from "astro:transitions";
 // FIX: Remove broken import from astro:env/client
 // import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client"
 import { SITE, FEATURES, SOCIALS } from "@/config";
@@ -8,29 +7,16 @@ import "@/styles/global.css";
 import { getI18n, type Lang, LOCALE_CODES } from "@/i18n";
 import { canonicalizeLanguageTag } from "@/utils/i18n/bcp47";
 
-// ASTRO 6: Font configuration via experimental.fonts not available
-// Re-adding manual @fontsource imports for Astro 6 compatibility
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/700.css";
-import "@fontsource/noto-sans-georgian/400.css";
-import "@fontsource/noto-sans-georgian/700.css";
-import "@fontsource/jetbrains-mono/400.css";
-// Real italic for syntax themes that slant tokens; without it the browser
-// fakes one by skewing the upright face.
-import "@fontsource/jetbrains-mono/400-italic.css";
-// Article body serifs. Only requested on pages that render .app-prose text,
-// because browsers fetch a @font-face file the first time a glyph needs it.
-import "@fontsource/source-serif-4/400.css";
-import "@fontsource/source-serif-4/400-italic.css";
-import "@fontsource/source-serif-4/600.css";
-import "@fontsource/noto-serif-georgian/400.css";
-import "@fontsource/noto-serif-georgian/600.css";
+// Webfonts: hand-written @font-face rules for the subsets the site uses
+// (see the header of src/styles/fonts.css).
+import "@/styles/fonts.css";
 
 // Import our new, specialized components
 import Seo from "@/components/features/Seo.astro";
 import StructuredData from "@/components/features/StructuredData.astro";
 import ThemeManager from "@/components/features/ThemeManager.astro";
 import Analytics from "@/components/features/Analytics.astro";
+import SpeculationRules from "@/components/features/SpeculationRules.astro";
 
 // SEO: Structured data generators
 import {
@@ -38,6 +24,7 @@ import {
   generateWebSiteSchema,
   generateBreadcrumbSchema,
   combineSchemas,
+  getIndexableLocales,
 } from "@/utils/seo";
 
 // FIX: Access the environment variable directly
@@ -75,6 +62,11 @@ export interface Props {
   noindex?: boolean;
   /** Explicit document language (BCP 47). Decouples chrome locale from body content language. */
   htmlLang?: string;
+  /**
+   * Locales in which this page has a real version (hreflang). Defaults to
+   * the site's indexable locales; posts pass their own translations.
+   */
+  alternateLocales?: Lang[];
 }
 
 const {
@@ -90,9 +82,17 @@ const {
   tags,
   wordCount,
   seriesSchema,
-  noindex = false,
+  noindex: noindexProp = false,
   htmlLang,
+  alternateLocales: alternateLocalesProp,
 } = Astro.props;
+
+// A locale without a single native post is an interface translation around
+// content in another language: reachable, but not indexed or advertised
+// (see src/utils/seo/locales.ts). It becomes indexable with its first post.
+const indexableLocales = await getIndexableLocales();
+const noindex = noindexProp || !indexableLocales.includes(currentLocale);
+const alternateLocales = alternateLocalesProp ?? indexableLocales;
 
 // Build social image URL
 const siteUrl = Astro.url.origin;
@@ -189,6 +189,8 @@ if (isBlogPost && pubDatetime) {
       pubDatetime={pubDatetime}
       modDatetime={modDatetime}
       noindex={noindex}
+      alternateLocales={alternateLocales}
+      contentLang={htmlLang}
     />
 
     <!-- REFACTORED: Delegate structured data to its own component -->
@@ -220,9 +222,11 @@ if (isBlogPost && pubDatetime) {
       />
     )}
 
-    <!-- Enable View Transitions -->
     <slot name="head" />
-    <ClientRouter />
+    <!-- Page transitions are native cross-document View Transitions
+         (@view-transition in base.css); prefetch/prerender comes from the
+         Speculation Rules API. Neither needs a client-side router. -->
+    <SpeculationRules />
   </head>
 
   <body>

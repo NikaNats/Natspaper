@@ -75,17 +75,13 @@ test.describe('Home Page - E2E Tests', () => {
 
     expect(sourceTransitionName).toMatch(/^post-title-/);
 
-    await page.evaluate(() => {
-      (globalThis as { __transitionProbe?: string }).__transitionProbe = 'persisted';
-    });
-
-    await sourceCard.getByRole('link').click();
+    // Cross-document View Transitions (@view-transition { navigation: auto }):
+    // the click is a real document navigation, and the browser pairs the old
+    // and new title through the shared view-transition-name.
+    const href = await sourceCard.getByRole('link').first().getAttribute('href');
+    await sourceCard.getByRole('link').first().click();
+    await page.waitForURL(url => url.pathname.replace(/\/$/, '') === href?.replace(/\/$/, ''));
     await page.waitForLoadState('networkidle');
-
-    const probeValue = await page.evaluate(
-      () => (globalThis as { __transitionProbe?: string }).__transitionProbe ?? null
-    );
-    expect(probeValue).toBe('persisted');
 
     const heroTitle = page.getByTestId('post-title');
     await expect(heroTitle).toBeVisible();

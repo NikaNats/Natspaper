@@ -106,10 +106,8 @@ const { t } = getI18n(locale as Lang);
   //
   // Lifecycle: listeners are attached in connectedCallback and ALL of them
   // (including the document-level keydown handlers) are bound to an
-  // AbortController that disconnectedCallback aborts. The ClientRouter swaps
-  // in a fresh <mobile-menu> on every navigation, so without this the old
-  // element's document listeners — and the detached DOM they close over —
-  // would accumulate and run on every keystroke.
+  // AbortController that disconnectedCallback aborts, so a re-connected
+  // element never stacks duplicate document listeners.
   class MobileMenu extends HTMLElement {
     #controller: AbortController | null = null;
 
@@ -270,23 +268,4 @@ const { t } = getI18n(locale as Lang);
   if (!customElements.get("mobile-menu")) {
     customElements.define("mobile-menu", MobileMenu);
   }
-
-  // Astro View Transitions: after each SPA navigation, ensure the menu is
-  // reset to closed.  The ClientRouter DOM morph can leave data-state=""
-  // on the #mobile-menu-overlay element.  This handler is registered once
-  // at module-scope (not inside the class) to avoid duplicating listeners
-  // across navigations.
-  document.addEventListener("astro:after-swap", () => {
-    const overlay = document.querySelector(
-      "#mobile-menu-overlay"
-    ) as HTMLElement | null;
-    const btn = document.querySelector("#menu-btn") as HTMLButtonElement | null;
-    if (overlay) {
-      overlay.setAttribute("data-state", "closed");
-    }
-    if (btn) {
-      btn.setAttribute("aria-expanded", "false");
-    }
-    setScrollLock(false);
-  });
 </script>
