@@ -395,6 +395,30 @@ try {
   addError(`CSP: consistency check failed — ${err.message}`);
 }
 
+// ── Scroll-driven Animations survive minification ───────────────────
+// Chromium drops an `animation` shorthand that contains a timeline
+// (e.g. `animation: linear k scroll(root)`), so a minifier folding
+// animation-timeline into the shorthand silently disables the animation.
+log("\n🎞️  Scroll-driven Animations:");
+try {
+  const astroDir = path.join(distDir, "_astro");
+  const folded = fs
+    .readdirSync(astroDir)
+    .filter(f => f.endsWith(".css"))
+    .filter(f =>
+      /animation:[^;}]*\b(?:scroll|view)\(/.test(
+        fs.readFileSync(path.join(astroDir, f), "utf8")
+      )
+    );
+  if (folded.length === 0) {
+    addPass("Scroll timelines stay in animation-timeline (not folded into the shorthand)");
+  } else {
+    addError(`Scroll timeline folded into the animation shorthand in ${folded.join(", ")}; Chromium ignores it. Set animation-timeline through a custom property.`);
+  }
+} catch (err) {
+  addError(`Scroll-driven animation check failed — ${err.message}`);
+}
+
 // ── RFC 9111 HTTP Caching Header Validation ──────────────────────────
 log("\n⚡ RFC 9111 HTTP Caching Validation:");
 try {

@@ -45,15 +45,14 @@ describe("PostRepository (production build)", () => {
   beforeEach(() => {
     vi.stubEnv("DEV", false);
   });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
   it("ignores SHOW_DRAFTS", async () => {
     vi.stubEnv("SHOW_DRAFTS", "true");
     const repo = await loadRepository();
     expect((await repo.getAll()).map(p => p.id)).not.toContain("en/draft");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
   });
 
   it("excludes drafts and scheduled posts from getAll", async () => {

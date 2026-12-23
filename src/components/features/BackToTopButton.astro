@@ -49,6 +49,10 @@ const { t } = getI18n(Astro.currentLocale as Lang);
    * registered custom property for the conic-gradient to animate.
    * The reveal keyframes mirror FEATURES.backToTopThreshold (0.3).
    */
+  #btt-btn-container {
+    --btt-timeline: scroll(root block);
+  }
+
   @property --btt-progress {
     syntax: "<percentage>";
     inherits: false;
@@ -76,11 +80,15 @@ const { t } = getI18n(Astro.currentLocale as Lang);
     }
   }
 
-  /* Modern engines: pure CSS scroll timeline */
+  /* Modern engines: pure CSS scroll timeline.
+     The timeline goes through a custom property on purpose: Vite's CSS
+     minifier (Lightning CSS) folds a literal animation-timeline into the
+     animation shorthand, which Chromium rejects as a whole declaration, so
+     the animation silently disappeared in production builds. */
   @supports (animation-timeline: scroll()) {
     #btt-btn-container {
       animation: reveal-back-to-top linear both;
-      animation-timeline: scroll(root block);
+      animation-timeline: var(--btt-timeline);
     }
 
     #progress-indicator {
@@ -89,7 +97,7 @@ const { t } = getI18n(Astro.currentLocale as Lang);
         transparent var(--btt-progress)
       );
       animation: btt-radial-fill linear;
-      animation-timeline: scroll(root block);
+      animation-timeline: var(--btt-timeline);
     }
   }
 

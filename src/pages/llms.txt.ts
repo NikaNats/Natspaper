@@ -19,9 +19,9 @@ export const GET: APIRoute = async () => {
         const md = `${origin}${getPostUrl(lang, post.id)}.md`;
         return `- [${post.data.title}](${md}): ${post.data.description}`;
       });
-    return items.length
-      ? `## Posts (${lang === "ka" ? "Georgian" : "English"})\n\n${items.join("\n")}`
-      : "";
+    if (items.length === 0) return "";
+    const language = lang === "ka" ? "Georgian" : "English";
+    return `## Posts (${language})\n\n${items.join("\n")}`;
   }).filter(Boolean);
 
   const body = [

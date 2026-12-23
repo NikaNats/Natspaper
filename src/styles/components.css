@@ -205,10 +205,19 @@
      and a view timeline on it would pin scaleX statically. The fixed bar
      stays on the root scroll timeline below; the JS inline width (updated
      from #article geometry) covers engines without scroll timelines. */
+  /* Timelines go through custom properties: Vite's CSS minifier (Lightning
+     CSS) folds a literal animation-timeline into the animation shorthand,
+     which Chromium rejects as a whole declaration. */
+  .progress-bar-fill,
+  .progress-bar {
+    --progress-view-timeline: view(block);
+    --progress-scroll-timeline: scroll(root block);
+  }
+
   @supports (animation-timeline: view()) {
     .progress-bar-fill:not(.progress-bar) {
       animation: grow-reading-progress linear both;
-      animation-timeline: view(block);
+      animation-timeline: var(--progress-view-timeline);
       animation-range: entry 0% exit 100%;
     }
   }
@@ -219,7 +228,7 @@
       width: 100% !important;
       transform-origin: 0% 50%;
       animation: grow-reading-progress linear;
-      animation-timeline: scroll(root block);
+      animation-timeline: var(--progress-scroll-timeline);
     }
   }
 
