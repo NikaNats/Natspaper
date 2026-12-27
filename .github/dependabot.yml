@@ -18,3 +18,9 @@ updates:
       npm-minor-patch:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 (native compiler) is not supported by typescript-eslint
+      # or `astro check` yet (typescript-eslint/typescript-eslint#10940).
+      # Remove once both support it; 6.x minor/patch updates still arrive.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
