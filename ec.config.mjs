@@ -54,6 +54,45 @@ const LANGUAGE_LABELS = {
   yml: "YAML",
 };
 
+// Where a wrapped line may break besides spaces: after a member dot and after
+// an opening bracket. Themes colour the two sides separately, so this looks at
+// the text of the whole line, not of one span.
+const BREAK_POINT =
+  /(?<=[\p{L}\d_)\]>]\.)(?=[\p{L}_])|(?<=\p{L}\()(?=[^)\s])/gu;
+
+const textOf = node =>
+  node.type === "text"
+    ? node.value
+    : (node.children ?? []).map(textOf).join("");
+
+function addBreakPoints(line) {
+  const breaks = Array.from(textOf(line).matchAll(BREAK_POINT), m => m.index);
+  let offset = 0;
+
+  const visit = node => {
+    node.children = node.children.flatMap(child => {
+      if (child.type === "element") visit(child);
+      if (child.type !== "text") return child;
+
+      const start = offset;
+      const end = (offset += child.value.length);
+      const parts = [];
+      let from = start;
+      for (const at of breaks.filter(b => b > start && b <= end)) {
+        parts.push(
+          { type: "text", value: child.value.slice(from - start, at - start) },
+          { type: "element", tagName: "wbr", properties: {}, children: [] }
+        );
+        from = at;
+      }
+      if (from < end)
+        parts.push({ type: "text", value: child.value.slice(from - start) });
+      return parts;
+    });
+  };
+  visit(line);
+}
+
 export default defineEcConfig({
   // "Github Dark Dimmed" fits your academic/clean aesthetic better than "One Dark"
   themes: ["github-dark-dimmed", "github-light"],
@@ -90,6 +129,17 @@ export default defineEcConfig({
           if (codeBlock.props.title) return;
           const label = LANGUAGE_LABELS[codeBlock.language?.toLowerCase()];
           if (label) codeBlock.props.title = label;
+        },
+      },
+    },
+    // Let wrapped lines break as `builder.|AwaitUnsafe…(|ref`. Browsers see
+    // no break there, so on phones they cut long identifiers in the middle
+    // instead. <wbr> is not text: copying gives the same code.
+    {
+      name: "code-break-points",
+      hooks: {
+        postprocessRenderedLine({ renderData }) {
+          addBreakPoints(renderData.lineAst);
         },
       },
     },

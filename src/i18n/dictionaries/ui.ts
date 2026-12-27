@@ -100,6 +100,7 @@ export const ui = {
     // Accessibility
     "a11y.postTags": "Post tags",
     "a11y.tableOfContents": "Table of contents",
+    "code.wrapLines": "Wrap long lines",
     "a11y.postNavigation": "Post Navigation",
     "a11y.breadcrumb": "Breadcrumb",
     "a11y.pagination": "Pagination",
@@ -230,6 +231,7 @@ export const ui = {
     // Accessibility
     "a11y.postTags": "სტატიის თემები",
     "a11y.tableOfContents": "სარჩევი",
+    "code.wrapLines": "გრძელი ხაზების გადატანა",
     "a11y.postNavigation": "სტატიებში ნავიგაცია",
     "a11y.breadcrumb": "ნავიგაციის ბილიკი",
     "a11y.pagination": "გვერდებად დაყოფა",
