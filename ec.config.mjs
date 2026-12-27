@@ -69,6 +69,12 @@ export default defineEcConfig({
     theme.colors["tab.activeBackground"] = surface;
     theme.colors["titleBar.activeBackground"] = surface;
     theme.colors["terminal.background"] = surface;
+    // Coloured text on a dark surface reads dimmer than its WCAG ratio
+    // suggests (APCA), so dark code gets 7.5:1: AAA 7:1 with headroom for
+    // the tinted ins/del/mark lines. Light code keeps the global 5:1 below.
+    // Hues are kept; only lightness moves.
+    if (theme.type === "dark")
+      theme.ensureMinSyntaxHighlightingColorContrast(7.5);
     return theme;
   },
 
@@ -141,12 +147,12 @@ export default defineEcConfig({
 
     // Line numbers — must meet WCAG 4.5:1 on code background
     // (backgrounds are the site code surface, see customizeTheme)
-    // dark #2a2a2e; rgba(255,255,255,0.6) → about 6:1 ✓
+    // dark #2a2a2e; rgba(255,255,255,0.7) → about 7.6:1 ✓ (AAA, like the code)
     // light #F2F0EC; #595959 → about 6:1 ✓, and still above 4.5:1 on
     // the tinted background of ins/del/mark lines
     lineNumbers: {
       foreground: ({ theme }) =>
-        theme.name.includes("dark") ? "rgba(255, 255, 255, 0.6)" : "#595959",
+        theme.name.includes("dark") ? "rgba(255, 255, 255, 0.7)" : "#595959",
       background: "transparent",
     },
 

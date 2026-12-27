@@ -17,18 +17,18 @@ main {
 
   /* Typography Tokens */
   --color-fg-default: #ebebeb;
-  --color-fg-muted: #b4b9c2;
-  --color-fg-subtle: #8a8f98;
+  --color-fg-muted: #caced4;
+  --color-fg-subtle: #b4b9c2;
 
   /* Interaction & Accent Tokens */
-  --color-accent-fg: #6aadff;
-  --color-accent-emphasis: #6aadff;
-  --color-accent-muted: rgba(106, 173, 255, 0.15);
-  --color-accent-subtle: rgba(106, 173, 255, 0.08);
+  --color-accent-fg: #84bbff;
+  --color-accent-emphasis: #84bbff;
+  --color-accent-muted: rgba(132, 187, 255, 0.15);
+  --color-accent-subtle: rgba(132, 187, 255, 0.08);
 
   /* Primary Action Button */
-  --color-btn-primary-bg: #6aadff;
-  --color-btn-primary-hover-bg: #89beff;
+  --color-btn-primary-bg: #84bbff;
+  --color-btn-primary-hover-bg: #a6cdff;
   --color-btn-primary-text: #141517;
   --color-btn-primary-border: transparent;
 
@@ -83,7 +83,7 @@ main,
 
 .gsc-comment-box:focus-within {
   border-color: var(--color-accent-fg);
-  box-shadow: 0 0 0 2px rgba(106, 173, 255, 0.2);
+  box-shadow: 0 0 0 2px rgba(132, 187, 255, 0.2);
 }
 
 /* Editor Tab Bar (Write / Preview) */
