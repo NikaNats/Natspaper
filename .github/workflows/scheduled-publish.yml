@@ -1,0 +1,59 @@
+name: Scheduled Publishing
+
+# The site is a static build: a post with a future `pubDatetime` is left out
+# of every build made before that time, and nothing rebuilt the site when the
+# time came. This job checks every 15 minutes and, when a post has become due
+# since the live build, dispatches the Production Deployment workflow (which
+# runs every quality gate). Logic: scripts/scheduled-publish.ts.
+#
+# GitHub only runs `schedule` triggers from the default branch, may delay
+# them at busy times (the script catches up on the next run), and pauses them
+# in a public repository after 60 days without activity.
+
+on:
+  schedule:
+    # Off the top of the hour, when GitHub's scheduler is busiest.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: scheduled-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish-due-posts:
+    name: Deploy newly due posts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Read deploy runs and dispatch cd-deploy.yml. A workflow_dispatch
+      # created with GITHUB_TOKEN does start the target workflow.
+      actions: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/scheduled-publish.ts
+            src/utils/post/schedule.ts
+            src/utils/content/frontmatterScalars.ts
+            src/content/blog
+          sparse-checkout-cone-mode: false
+
+      # No dependency install: the script uses only Node built-ins and runs
+      # through Node's native TypeScript type stripping.
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 26
+
+      - name: Check schedule and deploy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SITE_URL: https://natspaper.vercel.app
+        run: node scripts/scheduled-publish.ts

@@ -1,39 +1,27 @@
 import type { CollectionEntry } from "astro:content";
 import { FEATURES } from "@/config";
+import { isPublishedAt } from "./schedule";
 
 /**
- * Determine if a blog post should be published.
+ * Decide whether a blog post is part of the current build.
  *
- * Logic:
  * 1. Drafts are never published. The only exception is a dev server started
  *    with SHOW_DRAFTS=true (previewing drafts, E2E fixtures); a production
  *    build ignores the variable.
- * 2. Compares the post's UTC timestamp vs Current UTC timestamp.
- * 3. Applies a margin to allow caching slightly before the exact second.
+ * 2. The dev server shows every non-draft post, scheduled ones included, so
+ *    authors can preview them.
+ * 3. A production build includes a post once its `pubDatetime` (minus the
+ *    scheduling margin) has passed at build time. Future-dated posts go live
+ *    when the scheduled-publish workflow redeploys the site; see
+ *    `./schedule.ts` and `.github/workflows/scheduled-publish.yml`.
  */
 const postFilter = ({ data }: CollectionEntry<"blog">) => {
-  // 1. Drafts are never published
-  const showDrafts = import.meta.env.DEV && process.env.SHOW_DRAFTS === "true";
-  if (data.draft && !showDrafts) {
-    return false;
-  }
-
-  // 2. In development, show all non-draft posts immediately
   if (import.meta.env.DEV) {
-    return true;
+    const showDrafts = process.env.SHOW_DRAFTS === "true";
+    return !data.draft || showDrafts;
   }
 
-  // 3. Scheduling Logic (Production)
-  // Astro/Zod parses frontmatter dates as UTC. We compare against Date.now() (also UTC).
-  const publishTime = data.pubDatetime.getTime();
-  const now = Date.now();
-
-  // Allow posts to appear slightly before schedule (e.g., 15 mins)
-  // to account for build times and cache warming.
-  const marginMs = FEATURES.scheduledPostMargin;
-  const effectivePublishTime = publishTime - marginMs;
-
-  return now > effectivePublishTime;
+  return isPublishedAt(data, Date.now(), FEATURES.scheduledPostMargin);
 };
 
 export default postFilter;

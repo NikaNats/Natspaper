@@ -1,13 +1,14 @@
 /**
  * Reading Time Calculator
  *
- * Calculates reading time for blog content based on word count.
- * Uses industry-standard 200 words per minute (WPM) as default.
+ * Estimates reading time from the words a reader actually reads. Markdown
+ * syntax, URLs, image references, HTML tags and LaTeX source are removed
+ * first, and words are counted with `Intl.Segmenter`, which follows the
+ * Unicode word-boundary rules for every script (Georgian, Latin, CJK alike)
+ * instead of assuming spaces separate words.
  *
- * Impact:
- * - Improves user engagement (readers commit to time)
- * - Better SEO (reading time is a ranking factor)
- * - Better UX (helps users plan their reading)
+ * The post page and the post cards both go through `countWords`, so they
+ * always show the same estimate.
  *
  * @module readingTime
  */
@@ -39,6 +40,107 @@ import { FEATURES } from "@/config";
 import { getI18n } from "@/i18n";
 import type { Lang } from "@/i18n/config";
 import { formatNumber, formatReadingTimeLocalized } from "@/utils/i18n/date";
+
+const segmenters = new Map<string, Intl.Segmenter>();
+
+function wordSegmenter(locale: string): Intl.Segmenter {
+  let segmenter = segmenters.get(locale);
+  if (!segmenter) {
+    segmenter = new Intl.Segmenter(locale, { granularity: "word" });
+    segmenters.set(locale, segmenter);
+  }
+  return segmenter;
+}
+
+/** Remove every `open ... close` span (comments, display math). */
+function stripDelimited(text: string, open: string, close: string): string {
+  let out = "";
+  let from = 0;
+  for (;;) {
+    const start = text.indexOf(open, from);
+    if (start === -1) return out + text.slice(from);
+    const end = text.indexOf(close, start + open.length);
+    if (end === -1) return out + text.slice(from);
+    out += `${text.slice(from, start)} `;
+    from = end + close.length;
+  }
+}
+
+const isSpace = (char: string | undefined) => !char || /\s/.test(char);
+const isDigit = (char: string | undefined) =>
+  !!char && char >= "0" && char <= "9";
+
+/**
+ * Remove inline `$...$` math from one line, using Pandoc's rule so prices
+ * survive: the opening `$` is followed by a non-space, the closing `$` is
+ * preceded by a non-space and not followed by a digit.
+ */
+function stripInlineMath(line: string): string {
+  let out = "";
+  let from = 0;
+  let open = line.indexOf("$");
+  while (open !== -1) {
+    const escaped = line[open - 1] === "\\";
+    let close = escaped || isSpace(line[open + 1]) ? -1 : open + 1;
+    while (close !== -1) {
+      close = line.indexOf("$", close + 1);
+      if (close === -1) break;
+      if (!isSpace(line[close - 1]) && !isDigit(line[close + 1])) break;
+    }
+    if (close === -1) {
+      open = line.indexOf("$", open + 1);
+      continue;
+    }
+    out += `${line.slice(from, open)} `;
+    from = close + 1;
+    open = line.indexOf("$", from);
+  }
+  return out + line.slice(from);
+}
+
+const FENCE_RE = /^\s*(?:```|~~~)/;
+const LINK_DEFINITION_RE = /^\s{0,3}\[[^\]]+\]:\s/;
+
+/**
+ * Reduce Markdown to the text a reader reads. Code inside fences is kept
+ * (readers do read code); the fence lines and info strings are not. Written
+ * as linear scans rather than backtracking regexes, since it runs on every
+ * post at build time.
+ */
+export function toReadableText(markdown: string): string {
+  const text = stripDelimited(
+    stripDelimited(markdown, "<!--", "-->"),
+    "$$",
+    "$$"
+  );
+  return (
+    text
+      .split("\n")
+      // Fence lines with their info string (```ts title="x.ts") and
+      // reference-style link definitions ([id]: https://...) are not read
+      .filter(line => !FENCE_RE.test(line) && !LINK_DEFINITION_RE.test(line))
+      .map(stripInlineMath)
+      .join("\n")
+      // Images: alt text and URL are not read
+      .replaceAll(/!\[[^[\]]*\]\([^()]*\)/g, " ")
+      // Links: keep the text, drop the URL
+      .replaceAll(/\[([^[\]]*)\]\([^()]*\)/g, "$1")
+      .replaceAll(/<\/?[A-Za-z][^>]*>/g, " ")
+      .replaceAll(/\bhttps?:\/\/\S+/g, " ")
+  );
+}
+
+/** Number of words a reader reads in a Markdown/plain-text document. */
+export function countWords(content: string, locale: Lang = "en"): number {
+  if (!content || typeof content !== "string") return 0;
+  let words = 0;
+  for (const segment of wordSegmenter(locale).segment(
+    toReadableText(content)
+  )) {
+    if (segment.isWordLike) words++;
+  }
+  return words;
+}
 
 /**
  * Localized "N min read" label. Number formatting and the suffix both come
@@ -74,11 +176,7 @@ export function calculateReadingTime(
     };
   }
 
-  // Count words: split by whitespace and filter empty strings
-  const words = content
-    .trim()
-    .split(/\s+/)
-    .filter(word => word.length > 0).length;
+  const words = countWords(content, locale);
 
   // Calculate minutes: round up to ensure minimum accuracy
   // Math.ceil ensures "1 word" = "1 min read" (not "0 min read")
@@ -146,62 +244,6 @@ export function getReadingTimeDisplay(
   return includeWordCount
     ? formatReadingTime(result, locale)
     : result.displayText;
-}
-
-export interface CalibratedReadingTime {
-  estimatedMinutes: number;
-  displayText: string;
-  wordCount: number;
-  isDense: boolean;
-}
-
-export function calculateAcademicReadingTime(
-  markdown: string
-): CalibratedReadingTime {
-  if (!markdown || typeof markdown !== "string") {
-    return {
-      estimatedMinutes: 1,
-      displayText: "About 1 min read",
-      wordCount: 0,
-      isDense: false,
-    };
-  }
-  // 1. Separate code blocks and equations from running prose
-  const codeBlockCount = (markdown.match(/```[\s\S]*?```/g) || []).length;
-  const equationCount = (markdown.match(/\$\$[\s\S]*?\$\$/g) || []).length;
-
-  // Clean markdown to count words
-  const cleanProse = markdown
-    .replace(/```[\s\S]*?```/g, "")
-    .replace(/\$\$[\s\S]*?\$\$/g, "")
-    .replace(/\[([^[\]]+)\]\([^)]+\)/g, "$1");
-
-  const words = cleanProse
-    .trim()
-    .split(/\s+/)
-    .filter(w => w.length > 0).length;
-
-  // Reading rates:
-  // - Prose: 200 words/min
-  // - Equations: 1 minute per complex derivation/block
-  // - Code blocks: 1.5 minutes per code block
-  const proseMinutes = words / 200;
-  const mathMinutes = equationCount * 1.0;
-  const codeMinutes = codeBlockCount * 1.5;
-
-  const totalMinutes = Math.max(
-    1,
-    Math.ceil(proseMinutes + mathMinutes + codeMinutes)
-  );
-  const isDense = mathMinutes + codeMinutes > proseMinutes;
-
-  return {
-    estimatedMinutes: totalMinutes,
-    wordCount: words,
-    isDense,
-    // Add explicit uncertainty marker ("About ...")
-    displayText: `About ${totalMinutes} min read${isDense ? " (Technical)" : ""}`,
-  };
 }
 
 /**

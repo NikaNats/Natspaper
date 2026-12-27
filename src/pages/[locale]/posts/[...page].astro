@@ -88,8 +88,6 @@ const pageContent = pageContentByLocale[locale];
       */}
     <ul class="flex flex-col">
       {page.data.map(item => {
-        // Calculate word count for reading time
-        const wordCount = item.body?.split(/\s+/).length || 0;
         return (
           <PostSummaryCard
             title={item.data.title}
@@ -97,7 +95,7 @@ const pageContent = pageContentByLocale[locale];
             pubDatetime={item.data.pubDatetime}
             timezone={item.data.timezone}
             slug={getPostSlug(item.slug)}
-            wordCount={wordCount}
+            body={item.body}
             tags={item.data.tags}
             isFallback={item.isFallback}
             originalLocale={item.originalLocale}

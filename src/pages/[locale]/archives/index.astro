@@ -183,8 +183,6 @@ const yearMonthOf = (post: (typeof postsData)[number]) =>
                               isFallback,
                               originalLocale,
                             } = item;
-                            const wordCount = body?.split(/\s+/).length || 0;
-
                             return (
                               <PostSummaryCard
                                 title={data.title}
@@ -193,7 +191,7 @@ const yearMonthOf = (post: (typeof postsData)[number]) =>
                                 modDatetime={null}
                                 timezone={data.timezone}
                                 slug={getPostSlug(slug)}
-                                wordCount={wordCount}
+                                body={body}
                                 variant="h3"
                                 isFallback={isFallback}
                                 originalLocale={originalLocale}
