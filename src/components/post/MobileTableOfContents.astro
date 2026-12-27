@@ -1,12 +1,13 @@
 ---
 import type { MarkdownHeading } from "astro";
 import { getI18n, type Lang } from "@/i18n";
+import { getTocHeadings } from "@/utils/post/tableOfContents";
 export interface Props {
   headings: MarkdownHeading[];
 }
 const { headings } = Astro.props;
 const { t } = getI18n(Astro.currentLocale as Lang);
-const toc = headings.filter(h => h.depth >= 2 && h.depth <= 3);
+const toc = getTocHeadings(headings);
 ---
 
 {toc.length > 0 && (

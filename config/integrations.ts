@@ -3,7 +3,6 @@
 import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import Sonda from "sonda/astro";
 import expressiveCode from "astro-expressive-code";
-import { envValidationIntegration } from "../src/integrations/envValidation";
 import { finalizeDistIntegration } from "../src/integrations/finalizeDist";
 import { validateMathMLIntegration } from "../src/integrations/validateMathML";
 import {
@@ -34,7 +33,6 @@ export function getIntegrations() {
   }
 
   const integrations = [
-    envValidationIntegration(),
     finalizeDistIntegration(),
     validateMathMLIntegration(),
     sitemap({

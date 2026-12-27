@@ -1,4 +1,4 @@
-import { defaultLang, languages, supportedLangs } from "./config";
+import { DEFAULT_LANG, SUPPORTED_LANGS } from "./config";
 import type { Lang } from "./config";
 export type { Lang };
 export { LOCALE_CODES } from "./config";
@@ -28,7 +28,7 @@ function createUITranslator(locale: Lang): TranslationFunction {
   ): string {
     // Type-safe lookup with fallback chain
     const translation: string =
-      ui[locale]?.[key] ?? ui[defaultLang]?.[key] ?? key;
+      ui[locale]?.[key] ?? ui[DEFAULT_LANG]?.[key] ?? key;
 
     // Handle template replacements like "Page {current} of {total}"
     if (replacements) {
@@ -50,7 +50,7 @@ function createUITranslator(locale: Lang): TranslationFunction {
 function createTagTranslator(locale: Lang): (tag: string) => string {
   return function tTag(tag: string): string {
     const dict = tagTranslations as Record<string, Record<string, string>>;
-    return dict[locale]?.[tag] ?? dict[defaultLang]?.[tag] ?? tag;
+    return dict[locale]?.[tag] ?? dict[DEFAULT_LANG]?.[tag] ?? tag;
   };
 }
 
@@ -78,7 +78,8 @@ export interface I18nHelpers {
  * ```
  */
 export function getI18n(locale: Lang | undefined): I18nHelpers {
-  const lang = locale && supportedLangs.includes(locale) ? locale : defaultLang;
+  const lang =
+    locale && SUPPORTED_LANGS.includes(locale) ? locale : DEFAULT_LANG;
 
   return {
     t: createUITranslator(lang),
@@ -87,26 +88,7 @@ export function getI18n(locale: Lang | undefined): I18nHelpers {
   };
 }
 
-// --- Static Utility Functions ---
-
-export function getLanguages() {
-  return languages;
-}
-
-export function getDefaultLanguage(): Lang {
-  return defaultLang;
-}
-
-export function isValidLanguage(lang: unknown): lang is Lang {
-  return typeof lang === "string" && supportedLangs.includes(lang as Lang);
-}
-
-export function getCurrentLocale(pathname: string): Lang | undefined {
-  const firstSegment = pathname.split("/").find(Boolean);
-  return isValidLanguage(firstSegment) ? firstSegment : undefined;
-}
-
-const tagTranslators = supportedLangs.map(createTagTranslator);
+const tagTranslators = SUPPORTED_LANGS.map(createTagTranslator);
 export function searchKeywords(tags: string[]): string {
   return tags
     .flatMap(tag => [tag, ...tagTranslators.map(translate => translate(tag))])

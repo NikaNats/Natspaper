@@ -1,6 +1,4 @@
 ---
-// REFACTORED: The 'disabled' prop is removed in favor of a more semantic API.
-// The 'href' prop is now optional.
 export interface Props {
   id?: string;
   href?: string; // The presence of this prop now determines if it's a link.
@@ -13,7 +11,6 @@ export interface Props {
 
 const { id, href, class: className = "", ariaLabel, title, rel } = Astro.props;
 
-// REFACTORED: The component's state is inferred from the props.
 const isLink = !!href;
 
 /**
@@ -43,10 +40,6 @@ function getRelAttribute(): string | undefined {
 const computedRel = getRelAttribute();
 ---
 
-{/*
-  REFACTORED: A single, dynamic tag renders either an <a> or a <span>.
-  All common attributes are defined only ONCE.
-*/}
 {isLink ? (
   <a
     id={id}
