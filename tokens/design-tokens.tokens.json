@@ -361,9 +361,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.18,
-              0.006,
-              260
+              0.1955,
+              0.0043,
+              264.4688
             ]
           }
         },
@@ -374,9 +374,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.22,
-              0.008,
-              260
+              0.2404,
+              0.0096,
+              276.6737
             ]
           }
         },
@@ -387,22 +387,22 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.45,
-              0.01,
-              260
+              0.5167,
+              0.0101,
+              264.4796
             ]
           }
         },
         "codeBg": {
           "$extensions": {
-            "com.natspaper.srgb": "#2a2a2e"
+            "com.natspaper.srgb": "#2A2A2E"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.285,
-              0.008,
-              260
+              0.2866,
+              0.0072,
+              285.9349
             ]
           }
         }
@@ -416,53 +416,54 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.92,
-              0.005,
-              260
+              0.9401,
+              0,
+              0
             ]
           }
         },
         "secondary": {
           "$extensions": {
-            "com.natspaper.srgb": "#B4B9C2"
+            "com.natspaper.srgb": "#CACED4"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.74,
-              0.008,
-              260
+              0.8501,
+              0.0094,
+              258.3389
             ]
-          }
+          },
+          "$description": "APCA Lc 76 on the page (preferred 75+), so metadata and captions stay readable in low light."
         }
       },
       "accent": {
         "$type": "color",
         "default": {
-          "$description": "Desaturated for dark-mode eye comfort; dual-gate: WCAG AA + APCA.",
+          "$description": "Desaturated for dark-mode eye comfort; APCA Lc 63 on the page (preferred 60+), WCAG 9.4:1.",
           "$extensions": {
-            "com.natspaper.srgb": "#6AADFF"
+            "com.natspaper.srgb": "#84BBFF"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.72,
-              0.13,
-              255
+              0.7806,
+              0.1136,
+              254.2595
             ]
           }
         },
         "foreground": {
-          "$description": "Dark-on-light: white on the light dark-mode accent is only 2.4:1, so filled accent surfaces use the dark background (7.7:1, WCAG AA + APCA).",
+          "$description": "Dark-on-light: white on the light dark-mode accent fails, so filled accent surfaces use the dark background (APCA Lc 64, WCAG 9.4:1).",
           "$extensions": {
             "com.natspaper.srgb": "#141517"
           },
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.18,
-              0.006,
-              260
+              0.1955,
+              0.0043,
+              264.4688
             ]
           }
         }

@@ -12,14 +12,14 @@
 }
 
 html[data-theme="dark"] {
-  --background: oklch(0.18 0.006 260);
-  --muted: oklch(0.22 0.008 260);
-  --border: oklch(0.45 0.01 260);
-  --code-bg: oklch(0.285 0.008 260);
-  --foreground: oklch(0.92 0.005 260);
-  --text-secondary: oklch(0.74 0.008 260);
-  --accent: oklch(0.72 0.13 255);
-  --accent-foreground: oklch(0.18 0.006 260);
+  --background: oklch(0.1955 0.0043 264.4688);
+  --muted: oklch(0.2404 0.0096 276.6737);
+  --border: oklch(0.5167 0.0101 264.4796);
+  --code-bg: oklch(0.2866 0.0072 285.9349);
+  --foreground: oklch(0.9401 0 0);
+  --text-secondary: oklch(0.8501 0.0094 258.3389);
+  --accent: oklch(0.7806 0.1136 254.2595);
+  --accent-foreground: oklch(0.1955 0.0043 264.4688);
 }
 
 /* No-JS fallback: ThemeManager's inline script always sets data-theme, so
@@ -27,13 +27,13 @@ html[data-theme="dark"] {
    dark palette in sync with the tokens instead of a hand-copied <noscript>. */
 @media (prefers-color-scheme: dark) {
   html:not([data-theme]) {
-    --background: oklch(0.18 0.006 260);
-    --muted: oklch(0.22 0.008 260);
-    --border: oklch(0.45 0.01 260);
-    --code-bg: oklch(0.285 0.008 260);
-    --foreground: oklch(0.92 0.005 260);
-    --text-secondary: oklch(0.74 0.008 260);
-    --accent: oklch(0.72 0.13 255);
-    --accent-foreground: oklch(0.18 0.006 260);
+    --background: oklch(0.1955 0.0043 264.4688);
+    --muted: oklch(0.2404 0.0096 276.6737);
+    --border: oklch(0.5167 0.0101 264.4796);
+    --code-bg: oklch(0.2866 0.0072 285.9349);
+    --foreground: oklch(0.9401 0 0);
+    --text-secondary: oklch(0.8501 0.0094 258.3389);
+    --accent: oklch(0.7806 0.1136 254.2595);
+    --accent-foreground: oklch(0.1955 0.0043 264.4688);
   }
 }

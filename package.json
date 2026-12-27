@@ -29,6 +29,7 @@
     "test:coverage": "pnpm build:tokens && vitest run --coverage && vitest run -c vitest.astro.config.ts --coverage",
     "test:component": "vitest run -c vitest.astro.config.ts",
     "test:workflows": "vitest run tests/workflows",
+    "content:check": "vitest run tests/unit/content",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
@@ -84,15 +85,16 @@
     "stylelint": "^18.2.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
-      "eslint --fix --max-warnings=0",
+      "eslint --fix --max-warnings=0 --no-warn-ignored",
       "prettier --write"
     ],
     "*.astro": [
-      "eslint --fix --max-warnings=0",
+      "eslint --fix --max-warnings=0 --no-warn-ignored",
       "prettier --write"
     ],
     "*.css": [

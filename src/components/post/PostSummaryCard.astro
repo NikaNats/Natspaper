@@ -23,6 +23,7 @@
  */
 import {
   calculateReadingTimeFromWords,
+  countWords,
   formatReadingTime,
   getPostTitleTransitionName,
   viewTransitionStyle,
@@ -41,7 +42,8 @@ export interface Props {
   timezone?: string;
   slug: string;
   variant?: "h2" | "h3";
-  wordCount?: number;
+  /** Markdown body; the card shows its reading time when given */
+  body?: string;
   tags?: string[];
   isFallback?: boolean;
   originalLocale?: Lang;
@@ -55,7 +57,7 @@ const {
   timezone,
   slug,
   variant = "h2",
-  wordCount = 0,
+  body = "",
   tags = [],
   isFallback = false,
   originalLocale,
@@ -69,6 +71,8 @@ const Heading = variant;
 
 // Computed values
 const href = getPostUrl(lang, slug);
+// Same counting as the post page (PostDetails), so both show one estimate.
+const wordCount = countWords(body, lang);
 const readingTime =
   wordCount > 0
     ? formatReadingTime(
