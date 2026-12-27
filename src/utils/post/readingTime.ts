@@ -122,9 +122,9 @@ export function toReadableText(markdown: string): string {
       .map(stripInlineMath)
       .join("\n")
       // Images: alt text and URL are not read
-      .replaceAll(/!\[[^\]]*\]\([^)]*\)/g, " ")
+      .replaceAll(/!\[[^[\]]*\]\([^()]*\)/g, " ")
       // Links: keep the text, drop the URL
-      .replaceAll(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replaceAll(/\[([^[\]]*)\]\([^()]*\)/g, "$1")
       .replaceAll(/<\/?[A-Za-z][^>]*>/g, " ")
       .replaceAll(/\bhttps?:\/\/\S+/g, " ")
   );
