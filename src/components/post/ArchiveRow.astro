@@ -1,0 +1,123 @@
+---
+/**
+ * One archive entry on one line: day and month, title, reading time.
+ * The year is the heading above the list, so the date leaves it out.
+ */
+import {
+  calculateReadingTimeFromWords,
+  countWords,
+  getPostTitleTransitionName,
+  getPostUrl,
+  viewTransitionStyle,
+} from "@/utils/post";
+import { getI18n, type Lang } from "@/i18n";
+import { SITE } from "@/config";
+import { formatDate } from "@/utils/i18n/date";
+
+export interface Props {
+  title: string;
+  pubDatetime: Date;
+  timezone?: string;
+  slug: string;
+  /** Markdown body, for the reading time. */
+  body?: string;
+  /** Language of the title when the post is shown as a fallback. */
+  originalLocale?: Lang;
+}
+
+const {
+  title,
+  pubDatetime,
+  timezone = SITE.timezone,
+  slug,
+  body = "",
+  originalLocale,
+} = Astro.props;
+
+const { lang } = getI18n(Astro.currentLocale as Lang);
+const { displayText } = calculateReadingTimeFromWords(
+  countWords(body, lang),
+  undefined,
+  lang
+);
+---
+
+<li class="archive-row">
+  <a href={getPostUrl(lang, slug)} class="archive-row__link">
+    <time class="archive-row__meta" datetime={pubDatetime.toISOString()}>
+      {formatDate(pubDatetime, lang, "monthDay", timezone)}
+    </time>
+    <h3
+      lang={originalLocale}
+      class="archive-row__title"
+      style={viewTransitionStyle(getPostTitleTransitionName(slug))}
+    >
+      {title}
+    </h3>
+    <span class="archive-row__meta archive-row__time">{displayText}</span>
+  </a>
+</li>
+
+<style>
+  .archive-row {
+    list-style: none;
+  }
+
+  .archive-row__link {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto;
+    column-gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.625rem;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 0.25rem;
+  }
+
+  .archive-row__link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  .archive-row__title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+    color: var(--color-foreground);
+    text-wrap: balance;
+    transition: color 0.15s ease;
+  }
+
+  .archive-row__meta {
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (hover: hover) {
+    .archive-row__link:hover .archive-row__title {
+      color: var(--color-accent);
+    }
+  }
+
+  /* Phones: "Nov 17 · 8 min read" over the title. */
+  @media (max-width: 36rem) {
+    .archive-row__link {
+      grid-template-columns: auto 1fr;
+      column-gap: 0;
+      row-gap: 0.125rem;
+    }
+
+    .archive-row__title {
+      grid-area: 2 / 1 / auto / -1;
+    }
+
+    .archive-row__time::before {
+      content: "\00a0\00b7\0020";
+      content: "\00a0\00b7\0020" / "";
+    }
+  }
+</style>

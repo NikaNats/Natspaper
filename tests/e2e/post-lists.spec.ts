@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 390, height: 844 } });
 
 for (const locale of ["en", "ka"]) {
-  for (const path of ["", "posts/", "search/", "archives/"]) {
+  for (const path of ["", "posts/", "search/"]) {
     test(`/${locale}/${path} shows every summary in full`, async ({ page }) => {
       await page.goto(`/${locale}/${path}`);
       const summaries = page.locator(".post-row__desc, .post-card__description");

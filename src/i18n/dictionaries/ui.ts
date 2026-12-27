@@ -73,6 +73,9 @@ export const ui = {
     "tags.allTags": "All Tags",
     "tags.postsWithTag": "Posts with tag",
     "tags.topics": "Topics",
+    "topics.software": "Software Engineering",
+    "topics.hardware": "Hardware",
+    "topics.other": "Other",
 
     // Archives
     "archives.title": "Archives",
@@ -203,6 +206,9 @@ export const ui = {
     "tags.allTags": "ყველა თემა",
     "tags.postsWithTag": "სტატიები თემაზე",
     "tags.topics": "თემები",
+    "topics.software": "პროგრამული ინჟინერია",
+    "topics.hardware": "აპარატურა",
+    "topics.other": "სხვა",
 
     // Archives
     "archives.title": "არქივი",

@@ -4,6 +4,7 @@
 export { default as getPostsByTag } from "./getPostsByTag";
 export { default as getSortedPosts } from "./getSortedPosts";
 export { default as getUniqueTags } from "./getUniqueTags";
+export { groupTags } from "./groupTags";
 export { default as postFilter } from "./postFilter";
 export {
   getAdjacentPosts,
