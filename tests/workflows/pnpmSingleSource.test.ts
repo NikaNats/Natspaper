@@ -25,6 +25,7 @@ describe("pnpm version single source of truth", () => {
     ".github/workflows/cd-deploy.yml",
     ".github/workflows/preview.yml",
     ".github/workflows/sonarqube.yml",
+    ".github/workflows/visual-baselines.yml",
   ];
 
   it("package.json pins exactly one pnpm version via packageManager", () => {

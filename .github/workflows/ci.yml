@@ -274,13 +274,30 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  # E2E tests - matches CD exactly with caching
+  # ── Browser tests ─────────────────────────────────────────────────────────
+  # All Playwright jobs run inside the official Playwright image. Its tag must
+  # equal the installed @playwright/test version (guarded by
+  # tests/workflows/playwrightImage.test.ts), so browser builds, system
+  # libraries and fonts are identical in CI and in `pnpm test:e2e:docker`.
+  # No browser download or cache step: the browsers ship in the image.
+
+  # E2E against the production build: the exact dist/ that build-verification
+  # produced, served with the real vercel.json headers (CSP, redirects) by
+  # scripts/serve-dist.js. One job per engine/device so a WebKit-only failure
+  # is visible at a glance and does not hide a Chromium result.
   e2e-tests:
-    name: E2E Tests (Chromium)
+    name: E2E (${{ matrix.project }})
     needs: [validate-changes, build-verification]
     if: needs.validate-changes.outputs.skip-e2e != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit, Mobile Chrome, Mobile Safari]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -296,50 +313,165 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile --prefer-offline
 
-      # Matches CD caching strategy
-      - name: Get Playwright Version
-        id: playwright-version
-        run: |
-          PLAYWRIGHT_VERSION=$(pnpm list @playwright/test --depth=0 --json | jq -r '.[0].devDependencies["@playwright/test"].version // empty')
-          if [ -z "$PLAYWRIGHT_VERSION" ]; then
-            echo "::error::Failed to detect Playwright version"
-            exit 1
-          fi
-          echo "version=$PLAYWRIGHT_VERSION" >> $GITHUB_OUTPUT
-          echo "Playwright version: $PLAYWRIGHT_VERSION"
-
-      - name: Cache Playwright Browsers
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        id: playwright-cache
+      - name: Download Production Build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-browsers-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+          name: build-output-${{ github.run_id }}
+          path: dist/
 
-      - name: Install Playwright Browsers
-        run: pnpm exec playwright install --with-deps chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-
-      - name: Install System Dependencies (Cache Hit)
-        run: pnpm exec playwright install-deps chromium
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-
-      - name: Run E2E Tests
-        run: pnpm exec playwright test --project chromium
+      - name: Run E2E Tests (${{ matrix.project }})
+        run: pnpm exec playwright test --project "$PROJECT"
         env:
-          SITE_WEBSITE: https://natspaper.vercel.app
+          PROJECT: ${{ matrix.project }}
+          E2E_TARGET: prod
 
-      - name: Upload Test Results
+      - name: Upload Blob Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: blob-report-e2e-${{ strategy.job-index }}
+          path: blob-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  # Draft posts are the fixtures for MathML, series, bibliography and
+  # pagination; production builds never contain them, so tests tagged
+  # @fixtures run once against the dev server with SHOW_DRAFTS=true.
+  e2e-fixtures:
+    name: E2E (draft fixtures, dev server)
+    needs: validate-changes
+    if: needs.validate-changes.outputs.skip-e2e != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Run Fixture Tests
+        run: pnpm exec playwright test --project chromium --project webkit --grep @fixtures
+        env:
+          E2E_TARGET: dev
+
+      - name: Upload Blob Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: blob-report-fixtures
+          path: blob-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  # Pixel baselines live in tests/visual/__screenshots__ and were produced in
+  # this same image. After an intended UI change, run the "Update visual
+  # baselines" workflow on the PR branch (or `pnpm test:visual:update`).
+  visual-regression:
+    name: Visual Regression
+    needs: [validate-changes, build-verification]
+    if: needs.validate-changes.outputs.skip-e2e != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Download Production Build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: build-output-${{ github.run_id }}
+          path: dist/
+
+      - name: Compare Screenshots
+        run: pnpm exec playwright test --project visual-desktop --project visual-mobile-safari
+        env:
+          E2E_TARGET: prod
+
+      - name: Explain How To Update Baselines
         if: failure()
+        run: |
+          echo "::error::Visual diff detected. Open the merged Playwright report (expected / actual / diff). If the change is intended, run the 'Update visual baselines' workflow on this branch."
+
+      - name: Upload Blob Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: blob-report-visual
+          path: blob-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  # One HTML report for every browser job (traces, videos, screenshot diffs).
+  playwright-report:
+    name: Merge Playwright Reports
+    needs: [e2e-tests, e2e-fixtures, visual-regression]
+    if: ${{ !cancelled() && needs.e2e-tests.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Download Blob Reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+
+      - name: Merge Into HTML Report
+        run: pnpm exec playwright merge-reports --reporter html ./all-blob-reports
+
+      - name: Upload HTML Report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-report-${{ github.run_id }}
           path: playwright-report/
-          retention-days: 7
-          if-no-files-found: ignore
+          retention-days: 14
 
-  # Lab performance gate: Lighthouse CI on the built site. Field data (CrUX,
-  # Vercel Speed Insights) shows real visitors; this catches regressions
-  # before they ship. Budgets live in lighthouserc.json.
+  # Lab performance gate: Lighthouse CI on the built site, English and
+  # Georgian pages (Georgian ships two extra font families, so it regresses
+  # independently). Served by scripts/serve-dist.js with the production
+  # headers and brotli, so transfer-size budgets match what visitors download.
+  # Field data (CrUX, Vercel Speed Insights) shows real visitors; this catches
+  # regressions before they ship. Budgets live in lighthouserc.json.
   lighthouse:
     name: Lighthouse CI
     needs: build-verification
@@ -382,6 +514,8 @@ jobs:
         unit-tests,
         build-verification,
         e2e-tests,
+        e2e-fixtures,
+        visual-regression,
         lighthouse,
       ]
     # Run even if E2E was skipped, but not if any required job failed
@@ -391,44 +525,34 @@ jobs:
     steps:
       - name: Check Job Status
         env:
-          CODE_QUALITY_RESULT: ${{ needs.code-quality.result }}
-          SECURITY_RESULT: ${{ needs.security-audit.result }}
-          UNIT_TESTS_RESULT: ${{ needs.unit-tests.result }}
-          BUILD_RESULT: ${{ needs.build-verification.result }}
-          E2E_RESULT: ${{ needs.e2e-tests.result }}
-          LIGHTHOUSE_RESULT: ${{ needs.lighthouse.result }}
+          RESULTS: |
+            Code Quality=${{ needs.code-quality.result }}
+            Security Audit=${{ needs.security-audit.result }}
+            Unit Tests=${{ needs.unit-tests.result }}
+            Build Verification=${{ needs.build-verification.result }}
+            E2E (production build, 5 browsers)=${{ needs.e2e-tests.result }}
+            E2E (draft fixtures)=${{ needs.e2e-fixtures.result }}
+            Visual Regression=${{ needs.visual-regression.result }}
+            Lighthouse CI (en + ka)=${{ needs.lighthouse.result }}
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
           REPO: ${{ github.repository }}
           COMMIT_SHA: ${{ github.sha }}
           ACTOR: ${{ github.actor }}
         run: |
-          OK=success
-          CODE_QUALITY="$CODE_QUALITY_RESULT"
-          SECURITY="$SECURITY_RESULT"
-          UNIT_TESTS="$UNIT_TESTS_RESULT"
-          BUILD="$BUILD_RESULT"
-          E2E="$E2E_RESULT"
-          LIGHTHOUSE="$LIGHTHOUSE_RESULT"
-
+          FAILED=0
           {
             echo "### 🔍 CI Validation Summary"
             echo ""
             echo "**Job Results:**"
-            echo "- Code Quality: $([ "$CODE_QUALITY" = "$OK" ] && echo "✅ Passed" || echo "❌ Failed")"
-            echo "- Security Audit: $([ "$SECURITY" = "$OK" ] && echo "✅ Passed" || echo "❌ Failed")"
-            echo "- Unit Tests: $([ "$UNIT_TESTS" = "$OK" ] && echo "✅ Passed" || echo "❌ Failed")"
-            echo "- Build Verification: $([ "$BUILD" = "$OK" ] && echo "✅ Passed" || echo "❌ Failed")"
-            echo "- Lighthouse CI: $([ "$LIGHTHOUSE" = "$OK" ] && echo "✅ Passed" || echo "❌ Failed")"
-            
-            if [ "$E2E" = "skipped" ]; then
-              echo "- E2E Tests: ⏭️ Skipped (documentation/config changes only)"
-            elif [ "$E2E" = "$OK" ]; then
-              echo "- E2E Tests: ✅ Passed"
-            else
-              echo "- E2E Tests: ❌ Failed"
-            fi
-            
+            while IFS='=' read -r job result; do
+              [ -z "$job" ] && continue
+              case "$result" in
+                success) echo "- $job: ✅ Passed" ;;
+                skipped) echo "- $job: ⏭️ Skipped (documentation/config changes only)" ;;
+                *) echo "- $job: ❌ $result"; FAILED=1 ;;
+              esac
+            done <<< "$RESULTS"
             echo ""
             echo "**PR Information:**"
             echo "- Branch: \`${HEAD_REF}\`"
@@ -437,40 +561,48 @@ jobs:
             echo "- Author: @${ACTOR}"
           } >> $GITHUB_STEP_SUMMARY
 
-          # Fail if any required job failed
-          if [ "$CODE_QUALITY" != "$OK" ] || [ "$SECURITY" != "$OK" ] || [ "$UNIT_TESTS" != "$OK" ] || [ "$BUILD" != "$OK" ] || [ "$LIGHTHOUSE" != "$OK" ] || ([ "$E2E" != "$OK" ] && [ "$E2E" != "skipped" ]); then
-            echo ""
+          if [ "$FAILED" -ne 0 ]; then
             echo "::error::One or more CI checks failed"
             exit 1
           fi
-
-          echo ""
           echo "✅ All CI checks passed successfully"
 
-  # Optional: Prevent merge if checks fail (for branch protection)
+  # Required status check for branch protection. Browser jobs may be skipped
+  # only when the PR touches docs/config alone (validate-changes decides).
   all-checks-passed:
     name: All Checks Passed
     needs:
-      [code-quality, security-audit, unit-tests, build-verification, e2e-tests]
+      [
+        code-quality,
+        security-audit,
+        unit-tests,
+        build-verification,
+        e2e-tests,
+        e2e-fixtures,
+        visual-regression,
+        lighthouse,
+      ]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
       - name: Verify All Jobs Succeeded
         env:
-          CODE_QUALITY_RESULT: ${{ needs.code-quality.result }}
-          SECURITY_RESULT: ${{ needs.security-audit.result }}
-          UNIT_TESTS_RESULT: ${{ needs.unit-tests.result }}
-          BUILD_RESULT: ${{ needs.build-verification.result }}
-          E2E_RESULT: ${{ needs.e2e-tests.result }}
+          ALWAYS_REQUIRED: >-
+            ${{ needs.code-quality.result }}
+            ${{ needs.security-audit.result }}
+            ${{ needs.unit-tests.result }}
+            ${{ needs.build-verification.result }}
+            ${{ needs.lighthouse.result }}
+          SKIPPABLE: >-
+            ${{ needs.e2e-tests.result }}
+            ${{ needs.e2e-fixtures.result }}
+            ${{ needs.visual-regression.result }}
         run: |
-          OK=success
-          if [ "$CODE_QUALITY_RESULT" != "$OK" ] || \
-             [ "$SECURITY_RESULT" != "$OK" ] || \
-             [ "$UNIT_TESTS_RESULT" != "$OK" ] || \
-             [ "$BUILD_RESULT" != "$OK" ] || \
-             ([ "$E2E_RESULT" != "$OK" ] && [ "$E2E_RESULT" != "skipped" ]); then
-            echo "::error::One or more required checks failed"
-            exit 1
-          fi
+          for r in $ALWAYS_REQUIRED; do
+            [ "$r" = "success" ] || { echo "::error::A required check did not succeed ($r)"; exit 1; }
+          done
+          for r in $SKIPPABLE; do
+            [ "$r" = "success" ] || [ "$r" = "skipped" ] || { echo "::error::A browser test job did not succeed ($r)"; exit 1; }
+          done
           echo "✅ All required checks passed"

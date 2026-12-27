@@ -58,6 +58,7 @@ tmp/
 # Playwright
 playwright-report/
 test-results/
+blob-report/
 .playwright/
 
 # OS & Editor specific
@@ -65,4 +66,5 @@ test-results/
 .DS_Store
 Thumbs.db
 lhci-report/
+.lighthouseci/
 .lighthouseci/
