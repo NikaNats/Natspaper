@@ -22,7 +22,8 @@ export const ui = {
     "nav.light": "Switch to light theme",
     "nav.dark": "Switch to dark theme",
     "search.title": "Search",
-    "search.description": "Find an article by title, summary or topic.",
+    "search.description":
+      "Find an article by title, topic or any phrase from its text.",
     "search.label": "Search articles",
     "search.placeholder": "Type a word, e.g. async",
     "search.results": "{count} of {total} articles",
@@ -30,6 +31,11 @@ export const ui = {
     "search.close": "Close search",
     "search.hint": "↑ ↓ to move · Enter to open · Esc to close",
     "search.loading": "Loading…",
+    "search.error":
+      "Search couldn’t load. Check your connection and try again.",
+    "search.retry": "Try again",
+    "search.partial":
+      "Full-text search is unavailable, so only titles and summaries are searched.",
     "nav.mainMenu": "Main Menu",
     "nav.home": "Home",
     "nav.skipToContent": "Skip to main content",
@@ -146,7 +152,8 @@ export const ui = {
     "nav.light": "ღია თემაზე გადასვლა",
     "nav.dark": "მუქ თემაზე გადასვლა",
     "search.title": "ძებნა",
-    "search.description": "იპოვე სტატია სათაურით, აღწერით ან თემით.",
+    "search.description":
+      "იპოვე სტატია სათაურით, თემით ან ტექსტში არსებული ნებისმიერი ფრაზით.",
     "search.label": "სტატიების ძებნა",
     "search.placeholder": "ჩაწერე სიტყვა, მაგ. consensus",
     "search.results": "{count} / {total} სტატია",
@@ -155,6 +162,10 @@ export const ui = {
     "search.close": "ძებნის დახურვა",
     "search.hint": "↑ ↓ არჩევა · Enter გახსნა · Esc დახურვა",
     "search.loading": "იტვირთება…",
+    "search.error": "ძებნა ვერ ჩაიტვირთა. შეამოწმე კავშირი და სცადე თავიდან.",
+    "search.retry": "თავიდან ცდა",
+    "search.partial":
+      "სრულტექსტური ძებნა მიუწვდომელია, ამიტომ ვეძებთ მხოლოდ სათაურებსა და აღწერებში.",
     "nav.mainMenu": "მთავარი მენიუ",
     "nav.home": "მთავარი",
     "nav.skipToContent": "ძირითად კონტენტზე გადასვლა",

@@ -1,59 +1,23 @@
 /**
- * Static search index for the header search dialog: one small JSON file per
- * locale, fetched the first time the dialog opens (never on page load).
+ * Static full-text search index: one JSON file per locale, fetched the first
+ * time a reader opens search (never on page load). Shape: ./utils/search/types.
  */
 import type { APIRoute } from "astro";
-import { SUPPORTED_LANGS, LANGUAGES, type Lang } from "@/i18n/config";
-import { searchKeywords } from "@/i18n";
-import { SITE } from "@/config";
+import { SUPPORTED_LANGS, type Lang } from "@/i18n/config";
 import { PostRepository } from "@/utils/post/repository";
-import { getPostSlug, getPostUrl } from "@/utils/post";
-import postFilter from "@/utils/post/postFilter";
-import { formatDate } from "@/utils/i18n/date";
-
-export interface SearchIndexEntry {
-  /** Title */
-  t: string;
-  /** Description */
-  d: string;
-  /** Tags (slug and translated name), space-separated */
-  k: string;
-  /** URL */
-  u: string;
-  /** Formatted publication date */
-  p: string;
-  /** Source-language label for fallback posts, else empty */
-  l: string;
-}
+import { buildSearchIndex } from "@/utils/search/buildIndex";
 
 export function getStaticPaths() {
   return SUPPORTED_LANGS.map(locale => ({ params: { locale } }));
 }
 
 export const GET: APIRoute = async ({ params }) => {
-  const locale = (params.locale as Lang) || "en";
+  const locale = params.locale as Lang;
+  // The repository is the single visibility gate (drafts and scheduled
+  // posts are already excluded).
+  const posts = await PostRepository.getByLocaleWithFallback(locale);
 
-  const posts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
-    ({ post }) => postFilter(post)
-  );
-
-  const entries: SearchIndexEntry[] = posts.map(
-    ({ post, isFallback, originalLocale }) => ({
-      t: post.data.title,
-      d: post.data.description,
-      k: searchKeywords(post.data.tags),
-      u: getPostUrl(locale, getPostSlug(post.id)),
-      p: formatDate(
-        post.data.pubDatetime,
-        locale,
-        "short",
-        post.data.timezone ?? SITE.timezone
-      ),
-      l: isFallback && originalLocale ? LANGUAGES[originalLocale] : "",
-    })
-  );
-
-  return new Response(JSON.stringify(entries), {
+  return new Response(JSON.stringify(buildSearchIndex(posts, locale)), {
     headers: { "Content-Type": "application/json; charset=utf-8" },
   });
 };
