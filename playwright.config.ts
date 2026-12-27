@@ -80,6 +80,7 @@ export default defineConfig({
       // Sub-pixel text anti-aliasing differs by a handful of pixels between
       // runs on the same image; anything larger is a real change.
       maxDiffPixelRatio: 0.002,
+      threshold: 0.05,
       animations: "disabled",
       caret: "hide",
       scale: "css",
