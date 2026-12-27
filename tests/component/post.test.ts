@@ -266,10 +266,10 @@ describe("PostSummaryCard", () => {
     expect(dom.querySelector(".post-card__tag-overflow")!.textContent).toBe("+2");
   });
 
-  it("shows reading time only when the word count is known", async () => {
+  it("shows reading time only when the post body is given", async () => {
     const without = await renderDom(PostSummaryCard, { props: base });
     const withWords = await renderDom(PostSummaryCard, {
-      props: { ...base, wordCount: 1200 },
+      props: { ...base, body: "word ".repeat(1200) },
     });
     expect(without.querySelector(".reading-time")).toBeNull();
     expect(withWords.querySelector(".reading-time")!.textContent).toMatch(/\d/);
