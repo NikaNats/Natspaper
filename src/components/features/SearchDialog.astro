@@ -5,9 +5,12 @@
  * - Opens from the header search link, Ctrl/⌘+K, or "/" (when not typing).
  * - Native <dialog> + showModal(): focus is trapped, the page behind is
  *   inert, Esc closes it, and focus returns to the trigger.
- * - The index (/{locale}/search-index.json) is fetched on first open only.
- * - Results update as the user types: every word must match the title,
- *   summary or tags (case- and accent-insensitive).
+ * - The full-text index (/{locale}/search-index.json) is fetched on first
+ *   open only; matching and ranking are shared with the search page
+ *   (@/utils/search): every word must appear in the title, summary, tags or
+ *   body, case- and accent-insensitively. Body-only hits show an excerpt.
+ * - A failed load says so (with a retry button) instead of "no matches",
+ *   and is retried on the next open.
  * - Combobox pattern: ↑/↓ move the active result, Enter opens it.
  * - Progressive enhancement: without JS the header link goes to the
  *   /{locale}/search/ page instead.
@@ -22,6 +25,7 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
   data-results-template={t("search.results")}
   data-no-results={t("search.noResults")}
   data-loading={t("search.loading")}
+  data-error={t("search.error")}
 >
   <dialog
     class="search-dialog"
@@ -75,7 +79,18 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
         data-testid="search-dialog-results"
       ></ul>
 
-      <p class="search-dialog__status" role="status" aria-live="polite"></p>
+      <div class="search-dialog__footer">
+        <p class="search-dialog__status" role="status" aria-live="polite"></p>
+        <button
+          type="button"
+          class="search-dialog__retry"
+          data-search-retry
+          hidden
+          data-testid="search-dialog-retry"
+        >
+          {t("search.retry")}
+        </button>
+      </div>
 
       <p class="search-dialog__hint" aria-hidden="true">
         {t("search.hint")}
@@ -253,14 +268,53 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
     border-radius: 0.15rem;
   }
 
+  .search-dialog__results :global(.search-result__excerpt) {
+    display: -webkit-box;
+    margin-top: 0.25rem;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    color: var(--color-text-secondary);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .search-dialog__footer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-inline-end: 1rem;
+  }
+
+  .search-dialog__footer:has(.search-dialog__status:empty) {
+    display: none;
+  }
+
   .search-dialog__status {
+    flex: 1;
     margin: 0;
     padding: 0.75rem 1rem;
     font-size: 0.875rem;
     color: var(--color-text-secondary);
   }
 
-  .search-dialog__status:empty {
+  .search-dialog__retry {
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--color-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .search-dialog__retry:hover,
+  .search-dialog__retry:focus-visible {
+    border-color: var(--color-accent);
+  }
+
+  .search-dialog__retry[hidden] {
     display: none;
   }
 
@@ -285,50 +339,16 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
 </style>
 
 <script>
-  interface Entry {
-    t: string;
-    d: string;
-    k: string;
-    u: string;
-    p: string;
-    l: string;
-  }
+  import { loadSearchIndex, search, type PreparedEntry } from "@/utils/search";
+  import { renderHighlighted } from "@/utils/search/dom";
 
   const MAX_RESULTS = 8;
 
-  const normalize = (value: string) =>
-    value.toLocaleLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
-
-  const escapeRegExp = (value: string) =>
-    value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-  /** Appends `text` to `parent`, wrapping matches of `terms` in <mark>. */
-  function appendHighlighted(
-    parent: HTMLElement,
-    text: string,
-    terms: string[]
-  ) {
-    if (terms.length === 0) {
-      parent.textContent = text;
-      return;
-    }
-    const pattern = new RegExp(`(${terms.map(escapeRegExp).join("|")})`, "giu");
-    for (const part of text.split(pattern)) {
-      if (!part) continue;
-      if (terms.some(term => normalize(part) === term)) {
-        const mark = document.createElement("mark");
-        mark.textContent = part;
-        parent.append(mark);
-      } else {
-        parent.append(part);
-      }
-    }
-  }
-
   class SearchDialog extends HTMLElement {
     #controller: AbortController | null = null;
-    #entries: (Entry & { hay: string })[] | null = null;
+    #items: PreparedEntry[] | null = null;
     #loading: Promise<void> | null = null;
+    #failed = false;
     #active = -1;
 
     connectedCallback() {
@@ -354,6 +374,9 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
     get #status() {
       return this.querySelector("[role=status]") as HTMLElement;
     }
+    get #retry() {
+      return this.querySelector("[data-search-retry]") as HTMLButtonElement;
+    }
 
     #init(signal: AbortSignal) {
       const dialog = this.#dialog;
@@ -366,7 +389,7 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
           );
           if (!trigger) return;
           event.preventDefault();
-          this.open();
+          void this.open();
         },
         // Capture phase: runs before any other link handler, so the
         // trigger opens the dialog instead of following its href.
@@ -386,7 +409,7 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
             (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
           if (isCmdK || (event.key === "/" && !typing)) {
             event.preventDefault();
-            this.open();
+            void this.open();
           }
         },
         { signal }
@@ -395,6 +418,16 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
       this.querySelector("[data-search-close]")?.addEventListener(
         "click",
         () => dialog.close(),
+        { signal }
+      );
+
+      this.#retry.addEventListener(
+        "click",
+        async () => {
+          this.#input.focus();
+          await this.#load();
+          this.#render();
+        },
         { signal }
       );
 
@@ -431,44 +464,45 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
       this.#render();
     }
 
-    #load() {
-      if (this.#entries) return Promise.resolve();
-      if (!this.#loading) {
+    #load(): Promise<void> {
+      if (this.#items) return Promise.resolve();
+      this.#loading ??= (async () => {
+        this.#failed = false;
+        this.#retry.hidden = true;
         this.#status.textContent = this.dataset.loading ?? "";
-        this.#loading = fetch(this.dataset.indexUrl ?? "")
-          .then(response => (response.ok ? response.json() : []))
-          .then((entries: Entry[]) => {
-            this.#entries = entries.map(entry => ({
-              ...entry,
-              hay: normalize(`${entry.t} ${entry.d} ${entry.k}`),
-            }));
-          })
-          .catch(() => {
-            this.#entries = [];
-          })
-          .finally(() => {
-            this.#loading = null;
-          });
-      }
+        const result = await loadSearchIndex(this.dataset.indexUrl ?? "", {
+          signal: this.#controller?.signal,
+        });
+        if (result.ok) {
+          this.#items = result.items;
+        } else {
+          this.#failed = true;
+          console.warn("[search] index failed to load:", result);
+        }
+        this.#loading = null;
+      })();
       return this.#loading;
     }
 
     #render() {
-      const entries = this.#entries;
+      const items = this.#items;
       const list = this.#list;
       const input = this.#input;
       list.replaceChildren();
       this.#active = -1;
       input.removeAttribute("aria-activedescendant");
-      if (!entries) return;
+      input.setAttribute("aria-expanded", "false");
+      this.#retry.hidden = !this.#failed;
 
-      const terms = normalize(input.value).split(/\s+/).filter(Boolean);
-      const matches = entries.filter(entry =>
-        terms.every(term => entry.hay.includes(term))
-      );
-      const shown = matches.slice(0, MAX_RESULTS);
+      if (!items) {
+        if (this.#failed) this.#status.textContent = this.dataset.error ?? "";
+        return;
+      }
 
-      shown.forEach((entry, index) => {
+      const { terms, hits } = search(items, input.value);
+      const shown = hits.slice(0, MAX_RESULTS);
+
+      shown.forEach(({ entry, excerpt }, index) => {
         const li = document.createElement("li");
         li.setAttribute("role", "presentation");
         const link = document.createElement("a");
@@ -482,16 +516,18 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
         const title = document.createElement("span");
         title.className = "search-result__title";
         if (entry.l) title.lang = "en";
-        appendHighlighted(title, entry.t, terms);
+        renderHighlighted(title, entry.t, terms);
 
         const meta = document.createElement("span");
         meta.className = "search-result__meta";
         meta.textContent = entry.l ? `${entry.p} · ${entry.l}` : entry.p;
 
         const desc = document.createElement("span");
-        desc.className = "search-result__desc";
+        desc.className = excerpt
+          ? "search-result__excerpt"
+          : "search-result__desc";
         if (entry.l) desc.lang = "en";
-        appendHighlighted(desc, entry.d, terms);
+        renderHighlighted(desc, excerpt || entry.d, terms);
 
         link.append(title, meta, desc);
         link.addEventListener("click", () => this.#dialog.close());
@@ -503,13 +539,13 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
       if (shown.length > 0) this.#setActive(0);
 
       this.#status.textContent =
-        matches.length === 0
+        hits.length === 0
           ? (this.dataset.noResults ?? "")
           : terms.length === 0
             ? ""
             : (this.dataset.resultsTemplate ?? "{count} / {total}")
-                .replace("{count}", String(matches.length))
-                .replace("{total}", String(entries.length));
+                .replace("{count}", String(hits.length))
+                .replace("{total}", String(items.length));
     }
 
     #options() {
