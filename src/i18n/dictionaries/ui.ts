@@ -12,7 +12,7 @@ export const ui = {
   en: {
     // Navigation
     "nav.posts": "Posts",
-    "nav.tags": "Tags",
+    "nav.tags": "Topics",
     "nav.about": "About",
     "nav.archives": "Archives",
     "nav.openMenu": "Open Menu",

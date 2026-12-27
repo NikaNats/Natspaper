@@ -153,9 +153,6 @@
       @apply border-accent bg-accent font-medium text-background;
     }
   }
-  .active-nav {
-    @apply font-medium text-accent underline decoration-wavy decoration-2 underline-offset-4;
-  }
 
   /* ==========================================================================
      UI ELEMENTS

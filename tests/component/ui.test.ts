@@ -240,6 +240,25 @@ describe("NavMenu", () => {
       a.getAttribute("href")
     );
     expect(active).toEqual(["/en/tags"]);
+    // A page below the section, not the section page itself.
+    expect(dom.querySelector(".active-nav")?.getAttribute("aria-current")).toBe("true");
+  });
+
+  it("marks the section page itself as the current page", async () => {
+    const dom = await renderDom(NavMenu, { props: props("/en/posts/") });
+    const current = [...dom.querySelectorAll("a[aria-current]")];
+    expect(current.map(a => a.getAttribute("href"))).toEqual(["/en/posts"]);
+    expect(current[0]?.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("never mixes the active and the plain link styles", async () => {
+    // Both on one element is decided by stylesheet order, which hid the
+    // active state completely.
+    const dom = await renderDom(NavMenu, { props: props("/en/posts/") });
+    const classes = dom.querySelector(".active-nav")!.classList;
+    expect(classes.contains("text-accent")).toBe(true);
+    expect(classes.contains("text-foreground")).toBe(false);
+    expect(classes.contains("no-underline")).toBe(false);
   });
 
   it("highlights nothing on the home page", async () => {

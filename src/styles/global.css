@@ -42,8 +42,11 @@
   /* Long-form reading faces (article body only). Georgia is the closest
      widely installed serif while the webfont loads. */
   --font-serif-latin: "Source Serif 4", Georgia, "Times New Roman";
+  /* Source Serif 4 first: its unicode-range has no Georgian, so it only sets
+     the Latin words, digits and punctuation inside Georgian prose. */
   --font-serif-georgian:
-    "Noto Serif Georgian", "Noto Sans Georgian", "Georgian-Fallback";
+    "Source Serif 4", "Noto Serif Georgian", "Noto Sans Georgian",
+    "Georgian-Fallback";
 
   /* Route the Tailwind font utilities through the same tokens. Without the
      --font-sans override, `font-sans` (used on <body>) resolved to Tailwind's
