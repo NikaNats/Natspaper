@@ -11,6 +11,24 @@ import type { UIKey } from "@/i18n/dictionaries/ui";
 const { currentPath, locale, otherLanguageLinks } = Astro.props;
 const { t } = getI18n(locale);
 
+/**
+ * Classes for the current section and for the other links are mutually
+ * exclusive on purpose: `text-accent` next to `text-foreground` (or `underline`
+ * next to `no-underline`) is decided by stylesheet order, not by class order,
+ * and the plain style used to win, so the current page was never marked.
+ */
+const linkState = (active: boolean) =>
+  active
+    ? "active-nav text-accent underline decoration-2 underline-offset-8"
+    : "text-foreground no-underline";
+
+/** "page" on the section's own page, "true" on the pages below it. */
+const ariaCurrent = (href: string) => {
+  if (!isActive(currentPath, href, locale)) return undefined;
+  const path = currentPath.replace(/\/$/, "");
+  return path === `/${locale}${href}` ? "page" : "true";
+};
+
 const navLinks = NAVIGATION.filter(
   link => link.href !== "/archives" || FEATURES.showArchives
 );
@@ -30,10 +48,11 @@ const navLinks = NAVIGATION.filter(
       <a
         href={`/${locale}${link.href}`}
         data-testid={link.href === "/archives" ? "nav-archives" : undefined}
-        class:list={{
-          "active-nav text-accent": isActive(currentPath, link.href, locale),
-        }}
-        class="flex min-h-12 items-center rounded-md px-4 py-2 font-sans text-2xl font-bold tracking-wide text-foreground no-underline transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:px-2.5 md:py-1 md:text-sm md:font-medium md:tracking-normal"
+        aria-current={ariaCurrent(link.href)}
+        class:list={[
+          "flex min-h-12 items-center rounded-md px-4 py-2 font-sans text-2xl font-bold tracking-wide transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:px-2.5 md:py-1 md:text-sm md:font-medium md:tracking-normal",
+          linkState(isActive(currentPath, link.href, locale)),
+        ]}
       >
         {t(link.text as UIKey)}
       </a>
@@ -51,10 +70,11 @@ const navLinks = NAVIGATION.filter(
       data-testid="nav-search"
       data-search-trigger
       aria-keyshortcuts="Control+K Meta+K /"
-      class:list={{
-        "active-nav text-accent": isActive(currentPath, "/search", locale),
-      }}
-      class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md p-2 text-foreground no-underline transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:min-w-9 md:p-2"
+      aria-current={ariaCurrent("/search")}
+      class:list={[
+        "inline-flex min-h-12 min-w-12 items-center justify-center rounded-md p-2 transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:min-w-9 md:p-2",
+        linkState(isActive(currentPath, "/search", locale)),
+      ]}
       title={`${t("nav.search")} (Ctrl+K)`}
       aria-label={t("nav.search")}
     >
