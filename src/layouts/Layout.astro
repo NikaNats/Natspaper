@@ -1,7 +1,4 @@
 ---
-// REFACTORED: The Layout component is now a clean, high-level conductor.
-// FIX: Remove broken import from astro:env/client
-// import { PUBLIC_GOOGLE_SITE_VERIFICATION } from "astro:env/client"
 import { SITE, FEATURES, SOCIALS } from "@/config";
 import "@/styles/global.css";
 import { getI18n, type Lang, LOCALE_CODES } from "@/i18n";
@@ -27,9 +24,7 @@ import {
   getIndexableLocales,
 } from "@/utils/seo";
 
-// FIX: Access the environment variable directly
-const PUBLIC_GOOGLE_SITE_VERIFICATION = import.meta.env
-  .PUBLIC_GOOGLE_SITE_VERIFICATION;
+const { PUBLIC_GOOGLE_SITE_VERIFICATION } = import.meta.env;
 
 // Get translations for current locale
 const { t } = getI18n(Astro.currentLocale as Lang);
@@ -180,7 +175,6 @@ if (isBlogPost && pubDatetime) {
 
     <!-- Fonts loaded via @fontsource imports in script above -->
 
-    <!-- REFACTORED: Delegate all SEO concerns to the Seo component -->
     <Seo
       title={title}
       description={description}
@@ -193,10 +187,8 @@ if (isBlogPost && pubDatetime) {
       contentLang={htmlLang}
     />
 
-    <!-- REFACTORED: Delegate structured data to its own component -->
     <StructuredData data={structuredData} />
 
-    <!-- REFACTORED: Delegate theme management to its own component -->
     <ThemeManager />
 
     <!-- Other essential head tags -->
@@ -238,7 +230,6 @@ if (isBlogPost && pubDatetime) {
 
     <slot />
 
-    <!-- REFACTORED: Delegate analytics to its own component -->
     <Analytics />
   </body>
 </html>

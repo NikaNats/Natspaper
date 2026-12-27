@@ -156,8 +156,8 @@ New features require **both** `tests/unit/*.test.ts` (Vitest) **and** `tests/e2e
 
 ### Environment variables
 
-Declare in `config/env.ts` (Zod schema via `getEnvSchema()`). The `envValidation`
-Astro integration will fail the build if an undeclared var is used.
+Declare in `config/env.ts` (`astro:env` schema via `getEnvSchema()`). Astro
+validates it at build start (`validateSecrets: true`), so a bad value fails the build.
 
 ---
 

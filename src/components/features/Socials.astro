@@ -1,19 +1,14 @@
 ---
-// REFACTORED: Removed direct import of SOCIALS constant.
-// The component now accepts data via props (Dependency Inversion).
 import type { SvgComponent } from "astro/types";
 import LinkButton from "../ui/LinkButton.astro";
 import { SITE } from "@/config";
 
-// REFACTORED: Define the shape of the data this component expects.
-// This is an "abstraction" that decouples the component from the global constant.
 export interface SocialLink {
   href: string;
   linkTitle: string | ((siteTitle: string) => string);
   icon: SvgComponent;
 }
 
-// REFACTORED: The component now accepts the links via props.
 export interface Props {
   links: SocialLink[];
   centered?: boolean;
@@ -25,13 +20,11 @@ const { links, centered = false } = Astro.props;
 <div
   class:list={[
     "flex flex-wrap justify-center gap-2",
-    // REFACTORED: Simplified conditional class logic
     { "flex-row items-center": centered },
   ]}
 >
   {links.map(social => {
     const Icon = social.icon;
-    // REFACTORED: Handle both string and function linkTitle
     const linkTitle =
       typeof social.linkTitle === "function"
         ? social.linkTitle(SITE.title)

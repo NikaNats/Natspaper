@@ -26,8 +26,3 @@ export const LOCALE_CODES: Record<Lang, string> = {
   en: canonicalizeLanguageTag("en-US"),
   ka: canonicalizeLanguageTag("ka-GE"),
 };
-
-// Aliases for backward compatibility
-export const defaultLang = DEFAULT_LANG;
-export const languages = LANGUAGES;
-export const supportedLangs = SUPPORTED_LANGS;

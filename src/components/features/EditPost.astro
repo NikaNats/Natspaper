@@ -1,9 +1,6 @@
 ---
-// REFACTORED: No longer depends on specific Astro types or global config.
 import IconEdit from "@/assets/icons/IconEdit.svg";
 
-// REFACTORED: Props are now simple, primitive types.
-// This component now knows nothing about "posts" or "SITE config".
 export interface Props {
   href: string;
   text: string;
@@ -13,8 +10,6 @@ export interface Props {
 const { href, text, class: className = "" } = Astro.props;
 ---
 
-{/* REFACTORED: The conditional logic is gone.
-// This component's only job is to render the link if it is told to. */}
 <a
   href={href}
   target="_blank"
