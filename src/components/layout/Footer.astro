@@ -17,8 +17,11 @@ const finalCopyrightText =
   `Copyright © ${new Date().getFullYear()} • ${t("footer.copyright")}`;
 ---
 
-<footer lang={locale} class:list={["w-full", { "mt-auto": !noMarginTop }]}>
-  <div class="flex flex-col items-center gap-1 text-sm text-text-secondary">
+<footer
+  lang={locale}
+  class:list={["w-full max-w-app", { "mt-auto": !noMarginTop }]}
+>
+  <div class="flex flex-col items-start gap-1 text-sm text-text-secondary">
     <p>{finalCopyrightText}</p>
     <p class="flex gap-4">
       <a class="footer-link" href={`/${locale}/rss.xml`}>

@@ -235,10 +235,6 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
     background: var(--color-muted);
   }
 
-  .search-dialog__results :global(.search-result[aria-selected="true"]) {
-    box-shadow: inset 2px 0 0 var(--color-accent);
-  }
-
   .search-dialog__results :global(.search-result__title) {
     display: block;
     font-weight: 600;

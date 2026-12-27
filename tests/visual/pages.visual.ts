@@ -20,6 +20,9 @@ const PAGES = [
   { name: "posts-en", path: "/en/posts/", fullPage: true },
   { name: "posts-ka", path: "/ka/posts/", fullPage: true },
   { name: "tags-ka", path: "/ka/tags/", fullPage: true },
+  { name: "tags-en", path: "/en/tags/", fullPage: true },
+  { name: "archives-en", path: "/en/archives/", fullPage: true },
+  { name: "archives-ka", path: "/ka/archives/", fullPage: true },
   { name: "not-found", path: "/en/this-page-does-not-exist/", fullPage: true },
   // Long articles: the first screen (title, meta, lead) is what regresses.
   { name: "post-en", path: "/en/posts/cooling-lenovo-legion-5-pro/", fullPage: false },

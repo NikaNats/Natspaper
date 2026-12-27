@@ -9,10 +9,11 @@ import {
   getUniqueTags,
   getPostsByTag,
   getTagTransitionName,
+  groupTags,
   viewTransitionStyle,
 } from "@/utils/post";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
-import type { Lang } from "@/i18n";
+import { getI18n, type Lang } from "@/i18n";
 
 export const getStaticPaths = (() => {
   return SUPPORTED_LANGS.map(locale => ({
@@ -34,6 +35,8 @@ const locale = (
 const postsWithFallback = await PostRepository.getByLocaleWithFallback(locale);
 const posts = postsWithFallback.map(p => p.post);
 
+const { t } = getI18n(locale);
+
 const tags = getUniqueTags(posts, locale)
   .map(tagItem => {
     const count = getPostsByTag(posts, tagItem.tag).length;
@@ -43,6 +46,7 @@ const tags = getUniqueTags(posts, locale)
     };
   })
   .sort((a, b) => b.count - a.count);
+const groups = groupTags(tags);
 
 // Page content localized by language
 const pageContentByLocale: Record<
@@ -80,28 +84,37 @@ const pageContent = pageContentByLocale[locale];
     pageDesc={pageContent.pageDesc}
     width="app"
   >
-    <ul class="mt-8 flex w-full flex-wrap gap-2">
-      {tags.map(({ tag, tagName, count }) => (
-        <li>
-          <a
-            href={`/${locale}/tags/${tag}/`}
-            style={viewTransitionStyle(getTagTransitionName(tag))}
-            aria-label={pageContent.ariaLabelTemplate(count, tagName)}
-            class="group flex items-baseline gap-2 rounded-full border border-border/70 px-4 py-1.5 text-[0.9375rem] whitespace-nowrap no-underline transition-colors hover:border-accent"
-          >
-            <span class="text-foreground transition-colors group-hover:text-accent">
-              {tagName}
-            </span>
-            <span
-              aria-hidden="true"
-              class="text-xs text-text-secondary tabular-nums"
-            >
-              {count}
-            </span>
-          </a>
-        </li>
+    <div class="mt-10 space-y-10">
+      {groups.map(({ topic, tags: topicTags }) => (
+        <div>
+          <h2 class="mb-4 text-xl font-bold text-foreground">
+            {t(`topics.${topic}`)}
+          </h2>
+          <ul class="flex w-full flex-wrap gap-2">
+            {topicTags.map(({ tag, tagName, count }) => (
+              <li>
+                <a
+                  href={`/${locale}/tags/${tag}/`}
+                  style={viewTransitionStyle(getTagTransitionName(tag))}
+                  aria-label={pageContent.ariaLabelTemplate(count, tagName)}
+                  class="group flex items-baseline gap-2 rounded-full border border-border/70 px-4 py-1.5 text-[0.9375rem] whitespace-nowrap no-underline transition-colors hover:border-accent"
+                >
+                  <span class="text-foreground transition-colors group-hover:text-accent">
+                    {tagName}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    class="text-xs text-text-secondary tabular-nums"
+                  >
+                    {count}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </div>
   </Main>
   <Footer />
 </Layout>

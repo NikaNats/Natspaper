@@ -34,77 +34,81 @@ const navLinks = NAVIGATION.filter(
 );
 ---
 
-<ul
+{/* Phones: the pages, then theme and language in one row below them. The
+    space between the groups is what separates them. Desktop: one row. */}
+<div
   class:list={[
     Astro.props.class,
-    // Mobile: vertical spaced column; Desktop: horizontal row with clean spacing
-    "flex flex-col items-center gap-8 md:flex-row md:gap-1.5",
+    "flex flex-col items-center gap-14 md:flex-row md:gap-1.5",
   ]}
   data-testid="nav-menu"
 >
-  {/* Main navigation text links */}
-  {navLinks.map(link => (
-    <li>
+  <ul class="flex flex-col items-center gap-2 md:flex-row md:gap-1.5">
+    {navLinks.map(link => (
+      <li>
+        <a
+          href={`/${locale}${link.href}`}
+          data-testid={link.href === "/archives" ? "nav-archives" : undefined}
+          aria-current={ariaCurrent(link.href)}
+          class:list={[
+            "flex min-h-12 items-center rounded-md px-4 py-2 font-sans text-2xl font-bold tracking-wide transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:px-2.5 md:py-1 md:text-sm md:font-medium md:tracking-normal",
+            linkState(isActive(currentPath, link.href, locale)),
+          ]}
+        >
+          {t(link.text as UIKey)}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <ul class="flex items-center gap-6 md:gap-1.5">
+    {/* Visual separator between navigation items and utilities */}
+    <li class="hidden md:flex items-center px-1 select-none" aria-hidden="true">
+      <span class="inline-block h-4 w-[1px] bg-border"></span>
+    </li>
+
+    <li class="hidden md:block">
       <a
-        href={`/${locale}${link.href}`}
-        data-testid={link.href === "/archives" ? "nav-archives" : undefined}
-        aria-current={ariaCurrent(link.href)}
+        href={`/${locale}/search/`}
+        data-testid="nav-search"
+        data-search-trigger
+        aria-keyshortcuts="Control+K Meta+K /"
+        aria-current={ariaCurrent("/search")}
         class:list={[
-          "flex min-h-12 items-center rounded-md px-4 py-2 font-sans text-2xl font-bold tracking-wide transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:px-2.5 md:py-1 md:text-sm md:font-medium md:tracking-normal",
-          linkState(isActive(currentPath, link.href, locale)),
+          "inline-flex min-h-12 min-w-12 items-center justify-center rounded-md p-2 transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:min-w-9 md:p-2",
+          linkState(isActive(currentPath, "/search", locale)),
         ]}
+        title={`${t("nav.search")} (Ctrl+K)`}
+        aria-label={t("nav.search")}
       >
-        {t(link.text as UIKey)}
+        <IconSearch class="size-7 md:size-4.5" aria-hidden="true" />
       </a>
     </li>
-  ))}
 
-  {/* Visual separator between navigation items and utilities */}
-  <li class="hidden md:flex items-center px-1 select-none" aria-hidden="true">
-    <span class="inline-block h-4 w-[1px] bg-border"></span>
-  </li>
-
-  <li class="hidden md:block">
-    <a
-      href={`/${locale}/search/`}
-      data-testid="nav-search"
-      data-search-trigger
-      aria-keyshortcuts="Control+K Meta+K /"
-      aria-current={ariaCurrent("/search")}
-      class:list={[
-        "inline-flex min-h-12 min-w-12 items-center justify-center rounded-md p-2 transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:min-w-9 md:p-2",
-        linkState(isActive(currentPath, "/search", locale)),
-      ]}
-      title={`${t("nav.search")} (Ctrl+K)`}
-      aria-label={t("nav.search")}
-    >
-      <IconSearch class="size-7 md:size-4.5" aria-hidden="true" />
-    </a>
-  </li>
-
-  {FEATURES.lightAndDarkMode && (
+    {FEATURES.lightAndDarkMode && (
+      <li>
+        <button
+          id="theme-btn"
+          data-light-label={t("nav.light")}
+          data-dark-label={t("nav.dark")}
+          data-testid="theme-toggle"
+          class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md p-2 text-foreground transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:min-w-9 md:p-2"
+          title={t("nav.toggleTheme")}
+          aria-label={t("nav.toggleTheme")}
+        >
+          <IconMoon
+            class="hidden size-7 md:size-4.5 dark:block"
+            aria-hidden="true"
+          />
+          <IconSunHigh
+            class="size-7 md:size-4.5 dark:hidden"
+            aria-hidden="true"
+          />
+        </button>
+      </li>
+    )}
     <li>
-      <button
-        id="theme-btn"
-        data-light-label={t("nav.light")}
-        data-dark-label={t("nav.dark")}
-        data-testid="theme-toggle"
-        class="inline-flex min-h-12 min-w-12 items-center justify-center rounded-md p-2 text-foreground transition-colors hover:bg-muted hover:text-accent md:min-h-9 md:min-w-9 md:p-2"
-        title={t("nav.toggleTheme")}
-        aria-label={t("nav.toggleTheme")}
-      >
-        <IconMoon
-          class="hidden size-7 md:size-4.5 dark:block"
-          aria-hidden="true"
-        />
-        <IconSunHigh
-          class="size-7 md:size-4.5 dark:hidden"
-          aria-hidden="true"
-        />
-      </button>
+      <LanguagePicker links={otherLanguageLinks} />
     </li>
-  )}
-  <li>
-    <LanguagePicker links={otherLanguageLinks} />
-  </li>
-</ul>
+  </ul>
+</div>

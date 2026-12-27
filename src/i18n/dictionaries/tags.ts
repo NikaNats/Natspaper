@@ -45,3 +45,28 @@ export const tagTranslations = {
     docs: "დოკუმენტაცია",
   },
 } as const;
+
+/** Groups of the Topics page, in display order. Labels: `topics.*` in ui.ts. */
+export const TOPICS = ["software", "hardware", "other"] as const;
+export type Topic = (typeof TOPICS)[number];
+
+/** The group of every known tag; a new tag does not compile without one. */
+export const tagTopics: Record<keyof typeof tagTranslations.en, Topic> = {
+  "system-design": "software",
+  architecture: "software",
+  scalability: "software",
+  algorithms: "software",
+  "async-await": "software",
+  "compiler-design": "software",
+  consensus: "software",
+  csharp: "software",
+  databases: "software",
+  "distributed-systems": "software",
+  dotnet: "software",
+  internals: "software",
+  hardware: "hardware",
+  laptops: "hardware",
+  repair: "hardware",
+  "thermal-management": "hardware",
+  docs: "other",
+};

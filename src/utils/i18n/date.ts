@@ -23,6 +23,11 @@ export const DATE_FORMATS = {
     en: { day: "numeric", month: "long", year: "numeric" } as const,
     ka: { day: "numeric", month: "long", year: "numeric" } as const,
   },
+  /** Day and month, where a heading already gives the year: "Dec 25" */
+  monthDay: {
+    en: { day: "numeric", month: "short" } as const,
+    ka: { day: "numeric", month: "short" } as const,
+  },
   /** ISO format for datetime attributes */
   iso: {
     en: { dateStyle: "short" } as const,
@@ -37,7 +42,7 @@ type DateFormatType = keyof typeof DATE_FORMATS;
  *
  * @param date - Date to format (Date object, string, or timestamp)
  * @param locale - Target locale ('en' or 'ka')
- * @param format - Format type ('short' | 'long' | 'iso')
+ * @param format - Format type ('short' | 'long' | 'monthDay' | 'iso')
  * @returns Formatted date string
  *
  * @example
