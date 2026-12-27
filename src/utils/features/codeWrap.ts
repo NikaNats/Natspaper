@@ -86,7 +86,7 @@ function hasLongLine(pre: HTMLElement): boolean {
   if (!pre.classList.contains("wrap")) return pre.scrollWidth > pre.clientWidth;
   // The first line can carry block padding, so compare text, not boxes.
   for (const code of pre.querySelectorAll<HTMLElement>(".ec-line .code")) {
-    const lineHeight = parseFloat(getComputedStyle(code).lineHeight);
+    const lineHeight = Number.parseFloat(getComputedStyle(code).lineHeight);
     const { height } = code.getBoundingClientRect();
     if (height > lineHeight * 1.5) return true;
   }
