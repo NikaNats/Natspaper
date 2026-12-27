@@ -33,6 +33,8 @@ const PAGES = [
 const CODE_POST =
   "/en/posts/the-architecture-of-asynchrony-a-definitive-treatise-on-csharp-async-await/";
 
+const TABLE_POST = "/ka/posts/cooling-lenovo-legion-5-pro/";
+
 /** Settle everything that can differ between two otherwise identical loads. */
 async function stabilise(page: Page) {
   await page.evaluate(async () => {
@@ -77,6 +79,14 @@ for (const colorScheme of ["light", "dark"] as const) {
       const block = page.locator(".expressive-code").first();
       await block.scrollIntoViewIfNeeded();
       await expect(block).toHaveScreenshot(`code-block-${colorScheme}.png`);
+    });
+
+    test("table", async ({ page }) => {
+      await page.goto(TABLE_POST, { waitUntil: "networkidle" });
+      await stabilise(page);
+      const table = page.locator(".table-scroll").first();
+      await table.scrollIntoViewIfNeeded();
+      await expect(table).toHaveScreenshot(`table-${colorScheme}.png`);
     });
   });
 }

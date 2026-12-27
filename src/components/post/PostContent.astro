@@ -29,6 +29,7 @@ const { t } = getI18n(Astro.currentLocale as Lang);
   id="article"
   class="post-content app-prose"
   data-testid="post-content"
+  data-wrap-label={t("code.wrapLines")}
   data-zoom-label={t("a11y.enlargeImage")}
   data-zoom-close-label={t("a11y.closeImage")}
   lang={contentLang}
@@ -172,6 +173,73 @@ const { t } = getI18n(Astro.currentLocale as Lang);
     /* Figures bleed to the screen edge here; keep captions on the text axis */
     .post-content :global(figcaption:not(.expressive-code *)) {
       padding-inline: var(--article-padding-inline, 1rem);
+    }
+  }
+
+  /* "Wrap long lines" switch, added by codeWrap.ts to blocks that need it.
+     It lives here because Expressive Code resets everything inside a block
+     from an unlayered stylesheet, which layered rules cannot override. Out of
+     flow, so its late arrival never moves the article. */
+  .post-content :global(.expressive-code .code-wrap-toggle:not([hidden])) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+  .post-content :global(.expressive-code .code-wrap-toggle svg) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .post-content :global(.expressive-code .code-wrap-toggle:hover),
+  .post-content
+    :global(.expressive-code .code-wrap-toggle[aria-pressed="true"]) {
+    color: var(--color-accent);
+  }
+  .post-content :global(.expressive-code .code-wrap-toggle:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  /* Break points (ec.config.mjs) apply even to unwrapped text. */
+  .post-content :global(.expressive-code pre:not(.wrap) wbr) {
+    display: none;
+  }
+
+  /* Phone-width code: line numbers and wide padding took a quarter of the
+     line, which broke long identifiers in the middle. */
+  @container post-content (max-width: 640px) {
+    .post-content :global(.expressive-code) {
+      /* The same inset as the article text, so code starts on its axis. */
+      --ec-codePadInl: var(--article-padding-inline, 1rem);
+    }
+    .post-content :global(.expressive-code .ec-line .gutter) {
+      display: none;
+    }
+    /* Lines rarely reach the end, so the room comes from there. The first
+       line keeps its own padding, which makes space for the copy button. */
+    .post-content :global(.expressive-code .ec-line ~ .ec-line .code) {
+      padding-inline-end: 0.5rem;
+    }
+    /* The divider beside the numbers goes too; marked lines keep their bar. */
+    .post-content
+      :global(.expressive-code .ec-line:not(.highlight) .gutter ~ .code) {
+      --ecLineBrdCol: transparent;
+    }
+  }
+
+  /* Phones up to 375px: 14px code instead of 15px fits about 40 characters. */
+  @container post-content (max-width: 345px) {
+    .post-content :global(.expressive-code) {
+      --ec-codeFontSize: 0.875rem;
     }
   }
 

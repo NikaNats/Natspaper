@@ -28,6 +28,8 @@ import type { Feature } from "./Feature";
 import { ProgressBar } from "./progressBar";
 import { HeadingLinks } from "./headingLinks";
 import { ImageZoom } from "./imageZoom";
+import { CodeWrap } from "./codeWrap";
+import { ScrollableTables } from "./scrollableTables";
 
 export class FeatureManager {
   /**
@@ -74,3 +76,5 @@ export const featureManager = new FeatureManager();
 featureManager.register(new ProgressBar());
 featureManager.register(new HeadingLinks());
 featureManager.register(new ImageZoom());
+featureManager.register(new CodeWrap());
+featureManager.register(new ScrollableTables());
