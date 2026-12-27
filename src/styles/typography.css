@@ -12,11 +12,9 @@
     letter-spacing: normal;
   }
 
-  /* Monospace + numerals policy (top-level: .metadata lives in PostHero,
-     outside .app-prose, so this must not nest inside it) */
-  .metadata,
+  /* Monospace + numerals policy (top-level, not nested in
+     .app-prose, because dates also appear outside articles) */
   .date-display,
-  .reading-time,
   .table-numeric-cell {
     font-family: inherit;
     font-variant-numeric: tabular-nums lining-nums;

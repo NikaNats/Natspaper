@@ -189,6 +189,15 @@ const blog = defineCollection({
           ),
 
         /**
+         * One short sentence for post lists (home, posts, topics, search).
+         * Lists fall back to `description`, which they may cut off. The limit
+         * keeps it within two lines on a phone; Georgian letters are wider,
+         * so validateContent.ts holds Georgian posts to 70.
+         * @optional
+         */
+        summary: z.string().trim().min(10).max(85).optional(),
+
+        /**
          * Optional TL;DR: 1–4 short key points shown in a "Key points" box
          * under the article header. Omit it for short posts.
          * @optional

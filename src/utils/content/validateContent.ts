@@ -10,6 +10,8 @@
  *   13:00 in Tbilisi);
  * - agreement between the scheduler's dependency-free frontmatter reader and
  *   a real YAML parser, so a post is never mis-scheduled silently;
+ * - Georgian summaries short enough for two lines on a phone (the schema
+ *   does not know the locale);
  * - series parts that are unique and consistently titled within a locale;
  * - translations that agree on series membership (a draft translation is
  *   fine: readers get the published language as a fallback).
@@ -39,6 +41,8 @@ export interface ContentIssue {
 }
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Schema limit is 85; Georgian letters are wider, so fewer fit. */
+const MAX_GEORGIAN_SUMMARY = 70;
 const TIMESTAMP_KEYS = ["pubDatetime", "modDatetime"] as const;
 
 interface ParsedPost {
@@ -146,6 +150,15 @@ function parsePost(
   const record = data as Record<string, unknown>;
   checkTimestamps(record, report);
   checkScheduleReader(file, record, report);
+  if (
+    locale === "ka" &&
+    typeof record.summary === "string" &&
+    record.summary.trim().length > MAX_GEORGIAN_SUMMARY
+  ) {
+    report(
+      `summary has ${record.summary.trim().length} characters; Georgian summaries take at most ${MAX_GEORGIAN_SUMMARY}.`
+    );
+  }
   return { path: file.path, locale, slug, data: record };
 }
 

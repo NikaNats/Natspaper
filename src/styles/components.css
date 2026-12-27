@@ -131,9 +131,6 @@
   .post-hero-meta {
     @apply mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-dashed border-border pb-4;
   }
-  .metadata {
-    @apply flex items-center gap-3 text-sm font-medium text-text-secondary;
-  }
 
   /* ==========================================================================
      NAVIGATION COMPONENTS

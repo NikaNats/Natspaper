@@ -35,7 +35,7 @@ const { t } = getI18n(locale);
       {items.map(({ post, isFallback, originalLocale }) => (
         <PostListItem
           title={post.data.title}
-          description={post.data.description}
+          description={post.data.summary ?? post.data.description}
           pubDatetime={post.data.pubDatetime}
           timezone={post.data.timezone}
           slug={getPostSlug(post.id)}

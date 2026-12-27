@@ -133,6 +133,8 @@ const formatted = formatDate(date, lang, "short", timezone ?? SITE.timezone);
   }
 
   .post-row__desc {
+    /* A short summary must not leave one word on its last line. */
+    text-wrap: balance;
     grid-column: 1;
     margin: 0;
     font-size: 0.9375rem;

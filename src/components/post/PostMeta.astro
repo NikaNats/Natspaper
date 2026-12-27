@@ -1,0 +1,65 @@
+---
+/**
+ * One quiet line of article facts:
+ * "May 15, 2025 · 12 min read · Updated May 20, 2025".
+ *
+ * Dates are formatted for the page locale in the site time zone (or the
+ * post's own override). "Updated" shows for any later modification, even the
+ * same day, and never replaces the publication date (Google's date guidance).
+ */
+import { SITE } from "@/config";
+import { getI18n, type Lang } from "@/i18n";
+import { formatDate } from "@/utils/i18n/date";
+
+export interface Props {
+  pubDatetime: string | Date;
+  modDatetime?: string | Date | null;
+  timezone?: string;
+  /** Localized label such as "12 min read"; left out when empty */
+  readingTime?: string | null;
+}
+
+const { pubDatetime, modDatetime, timezone, readingTime } = Astro.props;
+const { t, lang } = getI18n(Astro.currentLocale as Lang);
+
+const format = (date: Date) =>
+  formatDate(date, lang, "short", timezone ?? SITE.timezone);
+
+const published = new Date(pubDatetime);
+const modified = modDatetime ? new Date(modDatetime) : null;
+const updated = modified && modified > published ? modified : null;
+---
+
+<p class="post-meta" data-testid="post-meta">
+  <span class="post-meta__item">
+    <time datetime={published.toISOString()}>{format(published)}</time>
+  </span>
+  {readingTime && <span class="post-meta__item">{readingTime}</span>}
+  {updated && (
+    <span class="post-meta__item">
+      {t("post.updated")}
+      <time datetime={updated.toISOString()}>{format(updated)}</time>
+    </span>
+  )}
+</p>
+
+<style>
+  .post-meta {
+    margin: 0;
+    /* 13px on phones, where the whole line then fits from about 390px. */
+    font-size: clamp(0.8125rem, 0.75rem + 0.125vw, 0.875rem);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* A narrow screen wraps between facts, never inside one. */
+  .post-meta__item {
+    white-space: nowrap;
+  }
+
+  /* The empty alternative keeps the dot out of the accessible text. */
+  .post-meta__item:not(:last-child)::after {
+    content: " \00b7" / "";
+  }
+</style>

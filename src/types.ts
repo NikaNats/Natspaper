@@ -150,8 +150,8 @@ export interface NavigationItem {
 export interface BreadcrumbItem {
   /** Display text for the breadcrumb link */
   label: string;
-  /** URL for the breadcrumb (undefined for current page) */
-  href?: string;
+  /** URL of the page */
+  href: string;
 }
 
 /**

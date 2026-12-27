@@ -20,7 +20,7 @@ class BlogPage {
     // Decouple selectors using data-testid attributes
     this.postCards = page.getByTestId("post-card");
     this.postTitle = page.locator("h1").first();
-    this.postDateTime = page.getByTestId("post-datetime");
+    this.postDateTime = page.getByTestId("post-meta");
     this.postContent = page.getByTestId("post-content");
     this.postTagLinks = page.getByTestId("post-tag-link");
     this.tagArchiveTitle = page.getByTestId("tag-archive-title");

@@ -24,13 +24,11 @@
 import {
   calculateReadingTimeFromWords,
   countWords,
-  formatReadingTime,
   getPostTitleTransitionName,
   viewTransitionStyle,
   getPostUrl,
 } from "@/utils/post";
-import Datetime from "./Datetime.astro";
-import ReadingTime from "./ReadingTime.astro";
+import PostMeta from "./PostMeta.astro";
 import { getI18n, type Lang } from "@/i18n";
 import { LANGUAGES } from "@/i18n/config";
 
@@ -75,10 +73,7 @@ const href = getPostUrl(lang, slug);
 const wordCount = countWords(body, lang);
 const readingTime =
   wordCount > 0
-    ? formatReadingTime(
-        calculateReadingTimeFromWords(wordCount, undefined, lang),
-        lang
-      )
+    ? calculateReadingTimeFromWords(wordCount, undefined, lang).displayText
     : null;
 
 // Limit visible tags for clean UI
@@ -108,8 +103,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
 
       {/* Metadata Row */}
       <div class="post-card__meta">
-        <Datetime {pubDatetime} {modDatetime} {timezone} />
-        {readingTime && <ReadingTime text={readingTime} size="sm" />}
+        <PostMeta {pubDatetime} {modDatetime} {timezone} {readingTime} />
       </div>
 
       {/* Description */}
@@ -221,17 +215,13 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
 
   /* Metadata Row */
   .post-card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: clamp(0.5rem, 0.375rem + 0.5vw, 1rem);
     margin-block-start: clamp(0.5rem, 0.375rem + 0.25vw, 0.75rem);
-    font-size: clamp(0.8125rem, 0.75rem + 0.125vw, 0.875rem);
-    color: var(--color-text-secondary);
   }
 
   /* Description - Fluid typography */
   .post-card__description {
+    /* A short summary must not leave one word on its last line. */
+    text-wrap: balance;
     /* Fluid: 0.9375rem → 1rem */
     font-size: clamp(0.9375rem, 0.875rem + 0.125vw, 1rem);
     line-height: 1.6;
@@ -294,12 +284,6 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
 
   /* Narrow cards (< 300px, viewport < 332px) - compact mode */
   @media (max-width: 20.75rem) {
-    .post-card__meta {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.25rem;
-    }
-
     .post-card__description {
       -webkit-line-clamp: 2;
     }

@@ -47,8 +47,7 @@ export const ui = {
     // Post
     "post.goBack": "Go back",
     "post.updatedOn": "Updated on",
-    "post.updated": "Updated:",
-    "post.published": "Published",
+    "post.updated": "Updated",
     "post.readingTime": "min read",
     "post.shareOn": "Share on",
     "post.shareThisPost": "Share this post:",
@@ -178,8 +177,7 @@ export const ui = {
     // Post
     "post.goBack": "უკან დაბრუნება",
     "post.updatedOn": "განახლებული",
-    "post.updated": "განახლდა:",
-    "post.published": "გამოქვეყნდა",
+    "post.updated": "განახლდა",
     "post.readingTime": "წთ კითხვა",
     "post.shareOn": "გაზიარება",
     "post.shareThisPost": "გააზიარე ეს სტატია:",

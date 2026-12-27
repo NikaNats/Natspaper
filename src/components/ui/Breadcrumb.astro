@@ -2,12 +2,12 @@
 /**
  * Breadcrumb Navigation Component
  * ================================
- * Provides visual breadcrumb navigation for improved wayfinding.
+ * The way up from an article: its parent pages, not the article itself,
+ * because the <h1> right below already names it.
  * Complements the JSON-LD BreadcrumbList schema for SEO.
  *
  * Features:
  * - Accessible ARIA labels
- * - Current page indication
  * - Collapses to a single parent link on phones
  * - Theme-aware styling
  *
@@ -16,7 +16,6 @@
  * <Breadcrumb items={[
  *   { label: "Home", href: "/" },
  *   { label: "Posts", href: "/posts" },
- *   { label: "Current Post" }
  * ]} />
  * ```
  */
@@ -42,56 +41,29 @@ const { t } = getI18n(Astro.currentLocale as Lang);
     itemscope
     itemtype="https://schema.org/BreadcrumbList"
   >
-    {items.map((item, index) => {
-      const position = index + 1;
-      // The current page fills the remaining width and truncates only when it
-      // actually overflows; earlier crumbs keep their size.
-      const isLast = index === items.length - 1;
-
-      return (
-        <li
-          class:list={[
-            "flex items-center gap-1.5",
-            isLast ? "min-w-0" : "shrink-0",
-          ]}
-          itemprop="itemListElement"
-          itemscope
-          itemtype="https://schema.org/ListItem"
+    {items.map((item, index) => (
+      <li
+        class="flex shrink-0 items-center gap-1.5"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+      >
+        {/* Separator (except for first item) */}
+        {index > 0 && (
+          <span class="text-border" aria-hidden="true">
+            /
+          </span>
+        )}
+        <a
+          href={item.href}
+          class="no-underline transition-colors hover:text-accent"
+          itemprop="item"
         >
-          {/* Separator (except for first item) */}
-          {index > 0 && (
-            <span class="text-border" aria-hidden="true">
-              /
-            </span>
-          )}
-
-          {item.href ? (
-            /* Clickable link */
-            <a
-              href={item.href}
-              class="max-w-[120px] truncate no-underline transition-colors hover:text-accent sm:max-w-[150px]"
-              itemprop="item"
-            >
-              <span itemprop="name">{item.label}</span>
-            </a>
-          ) : (
-            /* Non-clickable text (current page or series title) */
-            <span
-              class:list={[
-                "truncate font-medium text-foreground",
-                isLast ? "min-w-0" : "max-w-[160px] sm:max-w-[240px]",
-              ]}
-              title={item.label}
-              itemprop="name"
-            >
-              {item.label}
-            </span>
-          )}
-
-          <meta itemprop="position" content={String(position)} />
-        </li>
-      );
-    })}
+          <span itemprop="name">{item.label}</span>
+        </a>
+        <meta itemprop="position" content={String(index + 1)} />
+      </li>
+    ))}
   </ol>
 </nav>
 
@@ -101,29 +73,16 @@ const { t } = getI18n(Astro.currentLocale as Lang);
   }
 
   /*
-   * Phones: a full trail plus a long post title cannot fit on one line, and
-   * the title is repeated by the <h1> right below. The trail collapses to a
-   * single "back to parent" link (the GOV.UK / Material pattern), so nothing
-   * is truncated. The full list stays in the DOM for the microdata.
+   * Phones: only the nearest parent, as a "back" link (the GOV.UK / Material
+   * pattern). The full list stays in the DOM for the microdata.
    */
   @media (width < 40rem) {
-    .breadcrumb-nav li {
+    .breadcrumb-nav li:not(:last-child),
+    .breadcrumb-nav li:last-child > [aria-hidden="true"] {
       display: none;
     }
 
-    .breadcrumb-nav li:nth-last-child(2) {
-      display: flex;
-    }
-
-    .breadcrumb-nav li:nth-last-child(2) > [aria-hidden="true"] {
-      display: none;
-    }
-
-    .breadcrumb-nav li:nth-last-child(2) a {
-      max-width: none;
-    }
-
-    .breadcrumb-nav li:nth-last-child(2) a::before {
+    .breadcrumb-nav li:last-child a::before {
       content: "\2190\00a0" / "";
     }
   }

@@ -63,6 +63,25 @@ describe("validateContent", () => {
     });
   });
 
+  describe("summary", () => {
+    const withSummary = (locale: string, length: number) =>
+      messages([
+        file(`${locale}/a-post.md`, [
+          ...VALID_FM,
+          `summary: ${"ა".repeat(length)}`,
+        ]),
+      ]);
+
+    it("holds Georgian summaries to 70 characters", () => {
+      expect(withSummary("ka", 70)).toEqual([]);
+      expect(withSummary("ka", 71)[0]).toMatch(/at most 70/);
+    });
+
+    it("leaves other locales to the schema limit", () => {
+      expect(withSummary("en", 85)).toEqual([]);
+    });
+  });
+
   describe("timestamps", () => {
     it("requires an explicit UTC offset on pubDatetime", () => {
       const lines = VALID_FM.map(line =>

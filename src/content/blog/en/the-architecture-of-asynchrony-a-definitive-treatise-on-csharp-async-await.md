@@ -11,6 +11,7 @@ tags:
   - compiler-design
   - internals
 description: "How C# async/await works: the compiler-generated state machine, hardware interrupts, and zero-allocation pooling in modern .NET."
+summary: "What the compiler builds from async/await, and why no thread waits for I/O."
 references:
   - id: toub2023
     title: "How Async/Await Really Works in C#"
