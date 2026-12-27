@@ -2,6 +2,8 @@
  * Unit Tests for Reading Time Calculator
  *
  * Tests cover:
+ * - countWords() / toReadableText(): what counts as a word (Markdown noise,
+ *   URLs, code, LaTeX, scripts other than Latin)
  * - calculateReadingTime() with various content lengths
  * - formatReadingTime() for display formatting
  * - getReadingTimeDisplay() convenience function
@@ -22,6 +24,8 @@ vi.mock("@/config", () => ({
 // Import after mock is set up
 import {
   calculateReadingTime,
+  countWords,
+  toReadableText,
   formatReadingTime,
   getReadingTimeDisplay,
   calculateReadingTimeFromWords,
@@ -32,11 +36,19 @@ describe("Reading Time Calculator", () => {
   describe("calculateReadingTime()", () => {
     describe("Basic word counting", () => {
       it("should count words correctly", () => {
-        const content = "This is a test post with exactly eight words.";
+        const content = "This sentence has exactly six words.";
         const result = calculateReadingTime(content);
-        // 8 words at 200 WPM = 0.04 min, rounded up to 1
-        expect(result.words).toBe(9); // "exactly" counts as one word
+        // 6 words at 200 WPM = 0.03 min, rounded up to 1
+        expect(result.words).toBe(6);
         expect(result.minutes).toBe(1);
+      });
+
+      it("should switch minutes exactly at the WPM boundary", () => {
+        const words = (n: number) => new Array(n).fill("word").join(" ");
+        expect(calculateReadingTime(words(200)).minutes).toBe(1);
+        expect(calculateReadingTime(words(201)).minutes).toBe(2);
+        expect(calculateReadingTime(words(400)).minutes).toBe(2);
+        expect(calculateReadingTime(words(401)).minutes).toBe(3);
       });
 
       it("should return minimum 1 minute for short content", () => {
@@ -130,42 +142,98 @@ describe("Reading Time Calculator", () => {
     });
 
     describe("Content types", () => {
-      it("should handle markdown content", () => {
-        const markdown = `
-# Heading
-
-This is a **bold** paragraph with [a link](https://example.com).
-
-- List item 1
-- List item 2
-
-\`\`\`javascript
-const code = "example";
-\`\`\`
-        `.trim();
-        const result = calculateReadingTime(markdown);
-        expect(result.words).toBeGreaterThan(10);
-        expect(result.minutes).toBeGreaterThanOrEqual(1);
+      it("should count only the prose of markdown, not its syntax", () => {
+        const markdown = [
+          "# Heading",
+          "",
+          "This is a **bold** paragraph with [a link](https://example.com).",
+          "",
+          "- List item one",
+          "> Quoted line",
+        ].join("\n");
+        // Heading(1) + This is a bold paragraph with a link(8)
+        // + List item one(3) + Quoted line(2)
+        expect(calculateReadingTime(markdown).words).toBe(14);
       });
 
-      it("should handle HTML content", () => {
+      it("should strip HTML tags", () => {
         const html =
           "<p>This is <strong>HTML</strong> content with <a href='#'>links</a>.</p>";
-        const result = calculateReadingTime(html);
-        // HTML tags are counted as words (not stripped)
-        expect(result.words).toBeGreaterThan(0);
+        expect(calculateReadingTime(html).words).toBe(6);
       });
 
-      it("should handle Unicode content", () => {
-        const unicode = "გამარჯობა მსოფლიო! Hello World! 你好世界";
-        const result = calculateReadingTime(unicode);
-        expect(result.words).toBeGreaterThan(0);
+      it("should count Georgian words", () => {
+        expect(calculateReadingTime("გამარჯობა, ლამაზო მსოფლიო!").words).toBe(3);
       });
 
-      it("should handle emoji content", () => {
-        const emoji = "Hello 👋 World 🌍 Test 🧪";
-        const result = calculateReadingTime(emoji);
-        expect(result.words).toBeGreaterThan(0);
+      it("should segment scripts written without spaces", () => {
+        // "Hello world" in Chinese is two words, not one space-free token.
+        expect(countWords("你好世界", "en")).toBeGreaterThanOrEqual(2);
+      });
+
+      it("should not count emoji or punctuation as words", () => {
+        expect(calculateReadingTime("Hello 👋 World 🌍 — Test 🧪 !").words).toBe(
+          3
+        );
+      });
+    });
+
+    describe("countWords() / toReadableText()", () => {
+      it("returns 0 for empty or non-string input", () => {
+        expect(countWords("")).toBe(0);
+        expect(countWords(undefined as unknown as string)).toBe(0);
+      });
+
+      it("drops image references entirely", () => {
+        expect(
+          countWords("Before ![A long descriptive alt text](./img.png) after")
+        ).toBe(2);
+      });
+
+      it("keeps link text but drops the URL", () => {
+        expect(
+          countWords("Read [the Raft paper](https://raft.github.io/raft.pdf)")
+        ).toBe(4);
+      });
+
+      it("drops bare URLs and reference definitions", () => {
+        expect(
+          countWords(
+            "See https://example.com/a/very/long/path?with=query now\n\n[ref]: https://example.com"
+          )
+        ).toBe(2);
+      });
+
+      it("keeps code but not the fence lines or their meta", () => {
+        const md = [
+          "Intro text.",
+          '```ts title="example.ts" {1-3}',
+          "const total = await sum(items);",
+          "```",
+        ].join("\n");
+        expect(toReadableText(md)).not.toContain("title");
+        // Intro text (2) + const total await sum items (5)
+        expect(countWords(md)).toBe(7);
+      });
+
+      it("drops LaTeX source, display and inline", () => {
+        const md =
+          "Euler wrote $e^{i\\pi} + 1 = 0$ once.\n\n$$\n\\int_0^1 x^2 \\, dx\n$$\nDone.";
+        // Euler wrote once Done
+        expect(countWords(md)).toBe(4);
+      });
+
+      it("does not mistake prices for inline math", () => {
+        expect(countWords("It costs $5 and $10 total")).toBe(6);
+      });
+
+      it("drops HTML comments", () => {
+        expect(countWords("Visible <!-- hidden draft note --> text")).toBe(2);
+      });
+
+      it("agrees between calculateReadingTime and countWords", () => {
+        const md = "Some **markdown** with [links](https://x.y) and `code`.";
+        expect(calculateReadingTime(md).words).toBe(countWords(md));
       });
     });
 
@@ -350,9 +418,9 @@ Then create a simple \`hello.ts\` file and compile it.
       `.trim();
 
       const result = calculateReadingTime(blogPost);
-      expect(result.words).toBeGreaterThan(50);
-      expect(result.minutes).toBeGreaterThanOrEqual(1);
-      expect(result.displayText).toMatch(/min read/);
+      expect(result.words).toBe(94);
+      expect(result.minutes).toBe(1);
+      expect(result.displayText).toBe("1 min read");
     });
   });
 

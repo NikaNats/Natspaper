@@ -13,11 +13,10 @@ export {
 export {
   calculateReadingTime,
   calculateReadingTimeFromWords,
-  calculateAcademicReadingTime,
+  countWords,
   formatReadingTime,
   getReadingTimeDisplay,
 } from "./readingTime";
-export type { CalibratedReadingTime } from "./readingTime";
 export {
   getPostTitleTransitionName,
   getTagTransitionName,
