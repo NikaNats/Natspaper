@@ -22,6 +22,7 @@ const rootDir = path.resolve(__dirname, "..");
 const tokenPath = path.join(rootDir, "tokens", "design-tokens.tokens.json");
 
 const { calcAPCA, parseHex } = await import("../src/utils/core/apca.ts");
+const { oklchToHex } = await import("../src/utils/core/oklch.ts");
 
 const rawJson = JSON.parse(fs.readFileSync(tokenPath, "utf8"));
 
@@ -49,12 +50,25 @@ function resolveToken(token) {
   return node;
 }
 
-/** Resolve a token to its origin sRGB hex from $extensions. */
+/**
+ * Resolve a token to its origin sRGB hex from $extensions. The browser paints
+ * the OKLCH $value, so a hex that no longer matches it would audit a color
+ * nobody sees: that drift is a hard failure, not a silent pass.
+ */
 function getHex(tokenRef) {
   const node = resolveToken(tokenRef);
   if (node && typeof node === "object") {
-    if (node.$extensions?.["com.natspaper.srgb"]) {
-      return node.$extensions["com.natspaper.srgb"];
+    const hex = node.$extensions?.["com.natspaper.srgb"];
+    if (hex) {
+      if (node.$value?.colorSpace === "oklch") {
+        const painted = oklchToHex(...node.$value.components);
+        if (painted !== hex.toLowerCase()) {
+          throw new Error(
+            `Token hex ${hex} has drifted from its OKLCH value, which renders as ${painted}`
+          );
+        }
+      }
+      return hex;
     }
     if (node.$value && typeof node.$value === "object" && node.$value.hex) {
       return node.$value.hex;

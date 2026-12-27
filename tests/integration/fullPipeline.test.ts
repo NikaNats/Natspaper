@@ -6,7 +6,6 @@ import { createMockBlogPost } from "@tests/helpers/mockBlogPost";
 // --- Best Practice: Import and test the ACTUAL application code ---
 // This is the core principle of integration testing. We are testing the interaction
 // between the real modules, not simulations of them.
-import postFilter from "@/utils/post/postFilter";
 import { sanitizeDescription, escapeHtml } from "@/utils/rss";
 import { ConcurrencyLimiter } from "@/utils/core/concurrencyLimiter";
 
@@ -26,50 +25,8 @@ describe("Build Pipeline & Data Integrity Integration Tests", () => {
     vi.useRealTimers();
   });
 
-  // --- Best Practice: Test a Critical Workflow (Post Scheduling) ---
-  // This workflow integrates the date parsing, timezone awareness, and filtering logic.
-  describe("Workflow: Scheduled Post Publishing", () => {
-    it("should correctly identify a post as published just before its DST-affected publish time", () => {
-      // Setup: A post scheduled for 2:30 AM during a DST spring-forward event in New York.
-      // This is a classic timezone edge case.
-      const dstPost = createMockBlogPost(
-        "dst-post",
-        new Date("2024-03-10T02:30:00") // This time doesn't exist in NY, it jumps from 2 to 3 AM
-      );
-
-      // We use fake timers to simulate the exact moment of the build.
-      vi.useFakeTimers();
-
-      // Simulate the build running 10 minutes before the scheduled time.
-      // 2:30 AM EST is 7:30 AM UTC. After DST, 2:30 EDT is 6:30 UTC.
-      // Let's test against the UTC time. The actual publish time in UTC is 10:30 UTC (since 2:30 EST becomes 3:30 EDT).
-      const buildTime = new Date("2024-03-10T07:25:00Z"); // 5 mins before 7:30Z
-      vi.setSystemTime(buildTime);
-
-      // The margin (15 mins) should make the post appear published.
-      const isPublished = postFilter(dstPost);
-
-      expect(isPublished).toBe(true);
-    });
-
-    it("should keep a future post as unpublished in production mode", () => {
-      // Mock production environment to test scheduling logic
-      const originalEnv = import.meta.env.DEV;
-      import.meta.env.DEV = false;
-
-      const futurePost = createMockBlogPost(
-        "future-post",
-        new Date("2099-01-01T12:00:00")
-      );
-
-      const isPublished = postFilter(futurePost);
-
-      // Restore original environment
-      import.meta.env.DEV = originalEnv;
-
-      expect(isPublished).toBe(false);
-    });
-  });
+  // Post scheduling is covered by tests/unit/post/postFilter.test.ts and
+  // tests/unit/post/schedule.test.ts (production mode, margin, offsets).
 
   // --- Best Practice: Test a Critical Workflow (Security Pipeline) ---
   // This workflow integrates data fetching with security sanitization for RSS feeds.

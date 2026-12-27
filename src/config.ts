@@ -5,6 +5,7 @@ import type {
   GiscusConfig,
   NavigationItem,
 } from "./types";
+import { SCHEDULED_POST_MARGIN_MS } from "./utils/post/schedule";
 
 /**
  * MASTER CONFIGURATION
@@ -55,7 +56,7 @@ export const FEATURES: FeaturesConfig = {
   rssLimit: 50,
 
   // Advanced Logic
-  scheduledPostMargin: 15 * 60 * 1000, // 15 minutes (allows caching pre-publish)
+  scheduledPostMargin: SCHEDULED_POST_MARGIN_MS, // 15 min: posts go live slightly early so the deploy lands on time
   readingTimeWPM: 200, // Words Per Minute calculation
   backToTopThreshold: 0.3, // Scroll % to show button
   dynamicOgImage: true, // Generate social cards automatically

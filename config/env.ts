@@ -3,6 +3,9 @@ import { SITE } from "../src/config";
 
 export function getEnvSchema() {
   return {
+    // Check server secrets at build start too, so a bad value fails the
+    // build instead of the first request that reads it.
+    validateSecrets: true,
     schema: {
       // ========================================
       // Server-side (Private) Environment Variables
@@ -13,7 +16,8 @@ export function getEnvSchema() {
         optional: true, // Optional: falls back to SITE.website from config.ts
         default: SITE.website,
       }),
-      NODE_ENV: envField.string({
+      NODE_ENV: envField.enum({
+        values: ["development", "production", "staging"],
         access: "secret",
         context: "server",
         optional: true, // Optional: auto-detected by Astro

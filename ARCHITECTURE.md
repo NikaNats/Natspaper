@@ -281,12 +281,11 @@ export function getIntegrations() {
 
 ### Existing Integrations
 
-| Integration      | Purpose                                    |
-| ---------------- | ------------------------------------------ |
-| `envValidation`  | Build-time environment variable validation |
-| `sitemap`        | XML sitemap generation with i18n hreflang  |
-| `expressiveCode` | Syntax highlighting for code blocks        |
-| `Sonda`          | Bundle analysis (HTML + JSON reports)      |
+| Integration      | Purpose                                   |
+| ---------------- | ----------------------------------------- |
+| `sitemap`        | XML sitemap generation with i18n hreflang |
+| `expressiveCode` | Syntax highlighting for code blocks       |
+| `Sonda`          | Bundle analysis (HTML + JSON reports)     |
 
 ---
 

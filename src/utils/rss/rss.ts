@@ -100,6 +100,36 @@ function isAlphaNumeric(ch: string | undefined): boolean {
   );
 }
 
+// Longest markers first so "***x***" is not consumed as "**" + "*x".
+const EMPHASIS_MARKERS = ["***", "___", "**", "__", "*", "_"] as const;
+const MAX_EMPHASIS_NESTING = 4;
+
+/**
+ * Find a paired emphasis span opening at `start`. Returns its inner text and
+ * the index just past the closer, or null when the text there is literal.
+ */
+function matchEmphasisSpan(
+  text: string,
+  start: number
+): { inner: string; end: number } | null {
+  for (const marker of EMPHASIS_MARKERS) {
+    if (!text.startsWith(marker, start)) continue;
+    // Intra-word "_" / "__" are literal (snake_case), per CommonMark: an
+    // opener may not follow, and a closer may not precede, an alphanumeric.
+    const underscore = marker.startsWith("_");
+    if (underscore && isAlphaNumeric(text[start - 1])) continue;
+    const close = text.indexOf(marker, start + marker.length);
+    if (close === -1) continue;
+    if (underscore && isAlphaNumeric(text[close + marker.length])) continue;
+    const inner = text.slice(start + marker.length, close);
+    // Empty spans ("****", or a lone re-read of "**") are literal text, not
+    // emphasis: emitting nothing would silently delete the markers.
+    if (inner.length === 0) continue;
+    return { inner, end: close + marker.length };
+  }
+  return null;
+}
+
 /**
  * Remove emphasis markers from *paired* spans only: `**x**`, `__x__`,
  * `***x***`, `*x*`, `_x_` -> `x`. Unpaired markers are literal text and are
@@ -111,38 +141,12 @@ function stripEmphasis(text: string, depth = 0): string {
   let out = "";
   let i = 0;
   while (i < text.length) {
-    // Longest markers first so "***x***" is not consumed as "**" + "*x".
-    const markers = ["***", "___", "**", "__", "*", "_"] as const;
-    let consumed = false;
-    if (depth < 4) {
-      for (const marker of markers) {
-        if (!text.startsWith(marker, i)) continue;
-        // Intra-word "_" / "__" are literal (snake_case), per CommonMark:
-        // an opener may not directly follow an alphanumeric.
-        if (marker.startsWith("_") && isAlphaNumeric(text[i - 1])) {
-          continue;
-        }
-        const close = text.indexOf(marker, i + marker.length);
-        if (close === -1) continue;
-        // A "_" closer directly followed by an alphanumeric is intra-word
-        // literal text, not an emphasis close.
-        if (
-          marker.startsWith("_") &&
-          isAlphaNumeric(text[close + marker.length])
-        ) {
-          continue;
-        }
-        const inner = text.slice(i + marker.length, close);
-        // Empty spans ("****", or a lone re-read of "**") are literal text,
-        // not emphasis — emitting nothing would silently delete the markers.
-        if (inner.length === 0) continue;
-        out += stripEmphasis(inner, depth + 1);
-        i = close + marker.length;
-        consumed = true;
-        break;
-      }
-    }
-    if (!consumed) {
+    const span =
+      depth < MAX_EMPHASIS_NESTING ? matchEmphasisSpan(text, i) : null;
+    if (span) {
+      out += stripEmphasis(span.inner, depth + 1);
+      i = span.end;
+    } else {
       out += text[i];
       i++;
     }

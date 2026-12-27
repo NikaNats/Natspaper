@@ -109,7 +109,8 @@ Site identity, navigation, socials and feature flags live in one typed file:
 [`src/config.ts`](./src/config.ts). Toggle features such as dark mode, archives, dynamic OG images or the
 "edit this page" link from the `FEATURES` object.
 
-Environment variables are validated at build time by [`src/env/schema.ts`](./src/env/schema.ts). Copy
+Environment variables are declared and validated at build time by Astro's native `astro:env` schema in
+[`config/env.ts`](./config/env.ts). Copy
 [`.env.example`](./.env.example) to `.env.local` to override them.
 
 | Variable                           | Purpose                                               | Default                        |
@@ -194,8 +195,7 @@ never published (run `SHOW_DRAFTS=true pnpm dev` to preview them), and a post wi
 │   ├── pages/[locale]/      # Locale-aware routes, feeds and search index
 │   ├── lib/                 # Custom remark/rehype plugins
 │   ├── i18n/                # Locale config and dictionaries
-│   ├── env/                 # Environment schema and validators
-│   ├── integrations/        # Build-time checks (env, MathML, dist finalisation)
+│   ├── integrations/        # Build-time checks (MathML, dist finalisation)
 │   ├── styles/              # Global CSS and generated token layer
 │   └── utils/               # Post repository, OG images, RSS, SEO, i18n helpers
 └── tests/

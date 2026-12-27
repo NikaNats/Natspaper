@@ -1,5 +1,3 @@
-export { NAVIGATION as navLinks } from "@/config";
-
 export function isActive(
   currentPath: string,
   linkPath: string,

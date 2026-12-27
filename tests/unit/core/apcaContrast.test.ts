@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseHex, calcAPCA } from "../../../src/utils/core/apca";
+import { oklchToHex } from "../../../src/utils/core/oklch";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -58,6 +59,8 @@ describe("Design System Contrast Gates", () => {
   const darkBg = "#141517";
   const darkPrimaryText = "#EBEBEB";
   const darkBorder = "#65686E";
+  const darkSecondaryText = "#CACED4";
+  const darkAccent = "#84BBFF";
 
   it("satisfies WCAG 2.2 AA Hard Gate (≥ 4.5:1) for body text", () => {
     expect(getWcagRatio(lightPrimaryText, lightBg)).toBeGreaterThanOrEqual(4.5);
@@ -77,6 +80,38 @@ describe("Design System Contrast Gates", () => {
     expect(tokenSrgb(json, "semantic", "dark", "surface", "background")).toBe(darkBg);
     expect(tokenSrgb(json, "semantic", "dark", "text", "primary")).toBe(darkPrimaryText);
     expect(tokenSrgb(json, "semantic", "dark", "surface", "border")).toBe(darkBorder);
+    expect(tokenSrgb(json, "semantic", "dark", "text", "secondary")).toBe(darkSecondaryText);
+    expect(tokenSrgb(json, "semantic", "dark", "accent", "default")).toBe(darkAccent);
+  });
+
+  it("keeps every token's sRGB hex equal to the OKLCH value the browser paints", () => {
+    // The audit reads the hexes; the browser paints the OKLCH. Dark tokens
+    // once drifted by up to 20 levels per channel, so the audit passed
+    // colours that never shipped (border 2.5:1 rendered vs 3.4:1 audited).
+    const json = JSON.parse(fs.readFileSync(TOKENS_PATH, "utf8"));
+    const drifted: string[] = [];
+    const walk = (node: any, trail: string[]) => {
+      if (!node || typeof node !== "object") return;
+      const hex = node.$extensions?.["com.natspaper.srgb"];
+      if (hex && node.$value?.colorSpace === "oklch") {
+        const [l, c, h] = node.$value.components;
+        const painted = oklchToHex(l, c, h);
+        if (painted !== hex.toLowerCase()) drifted.push(`${trail.join(".")}: ${hex} vs ${painted}`);
+      }
+      for (const [key, child] of Object.entries(node)) {
+        if (!key.startsWith("$")) walk(child, [...trail, key]);
+      }
+    };
+    walk(json, []);
+    expect(drifted).toEqual([]);
+  });
+
+  it("meets the preferred APCA targets for dark-mode secondary text and links", () => {
+    // Reverse polarity: secondary text |Lc| >= 75, accent links |Lc| >= 60,
+    // and the dark label on accent fills |Lc| >= 60.
+    expect(calcAPCA(parseHex(darkSecondaryText), parseHex(darkBg))).toBeLessThanOrEqual(-75);
+    expect(calcAPCA(parseHex(darkAccent), parseHex(darkBg))).toBeLessThanOrEqual(-60);
+    expect(calcAPCA(parseHex(darkBg), parseHex(darkAccent))).toBeGreaterThanOrEqual(60);
   });
 
   it("satisfies APCA Readability Criterion for body text", () => {

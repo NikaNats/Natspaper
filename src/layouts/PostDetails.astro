@@ -168,9 +168,6 @@ const showEditPost = !!(
   !hideEditPost &&
   editPostConfig.url
 );
-const currentYear = new Date().getFullYear();
-const copyrightText = `Copyright © ${currentYear} • ${t("footer.copyright")}`;
-
 // 6. Advanced SEO (CreativeWorkSeries)
 const seriesSchema = post.data.series
   ? {
@@ -323,7 +320,7 @@ const uiLangTag = LOCALE_CODES[locale];
     <ReadingPosition />
   </div>
 
-  <Footer {copyrightText} />
+  <Footer />
 </Layout>
 
 <style>

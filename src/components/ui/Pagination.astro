@@ -1,11 +1,9 @@
 ---
-// REFACTORED: Now uses i18n for all UI text
 import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import LinkButton from "./LinkButton.astro";
 import { getI18n, type Lang } from "@/i18n";
 
-// REFACTORED: The component now depends on a simple, abstract interface, not Astro's Page object.
 export interface Props {
   currentPage: number;
   totalPages: number;
@@ -46,7 +44,6 @@ const { t } = getI18n(Astro.currentLocale as Lang);
       {t("pagination.prev")}
     </LinkButton>
 
-    {/* IMPROVED UX: The text is now more descriptive and accessible. */}
     <span class="text-sm text-text-secondary">
       {t("pagination.pageOf", { current: currentPage, total: totalPages })}
     </span>

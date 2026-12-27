@@ -1,9 +1,13 @@
 ---
 /**
- * Search page: a static list of every article plus a small client-side
- * filter. With a few dozen posts an index service would be overkill; the
- * whole list ships in the HTML (it still works, unfiltered, without JS) and
- * the script only hides rows that do not match. `?q=` pre-fills the query.
+ * Search page: the no-JS fallback of the header search dialog, and a
+ * shareable results page (`?q=` pre-fills the query).
+ *
+ * Every article ships in the HTML, so the page works (unfiltered) without
+ * JS. The script runs the same engine as the dialog (@/utils/search) over
+ * the full-text index; until the index arrives, or if it fails to load, it
+ * matches titles, summaries and tags from the rendered rows and says that
+ * full text is unavailable.
  */
 import type { GetStaticPaths } from "astro";
 import { PostRepository } from "@/utils/post/repository";
@@ -13,7 +17,6 @@ import Footer from "@/components/layout/Footer.astro";
 import Main from "@/layouts/Main.astro";
 import PostListItem from "@/components/post/PostListItem.astro";
 import { getPostSlug } from "@/utils/post";
-import postFilter from "@/utils/post/postFilter";
 import { getI18n, searchKeywords, type Lang } from "@/i18n";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
 
@@ -29,9 +32,8 @@ const locale = (
 ) as Lang;
 const { t } = getI18n(locale);
 
-const posts = (await PostRepository.getByLocaleWithFallback(locale)).filter(
-  ({ post }) => postFilter(post)
-);
+// The repository already excludes drafts and scheduled posts.
+const posts = await PostRepository.getByLocaleWithFallback(locale);
 const total = posts.length;
 // Template with placeholders kept for the client script.
 const resultsTemplate = t("search.results");
@@ -44,7 +46,11 @@ const resultsTemplate = t("search.results");
     pageDesc={t("search.description")}
     width="app"
   >
-    <search class="search" data-results-template={resultsTemplate}>
+    <search
+      class="search"
+      data-results-template={resultsTemplate}
+      data-index-url={`/${locale}/search-index.json`}
+    >
       <form class="search__form" action="" method="get">
         <label for="search-input" class="search__label">
           {t("search.label")}
@@ -83,6 +89,10 @@ const resultsTemplate = t("search.results");
 
       <p class="search__empty" hidden data-testid="search-empty">
         {t("search.noResults")}
+      </p>
+
+      <p class="search__notice" hidden data-testid="search-partial">
+        {t("search.partial")}
       </p>
     </search>
   </Main>
@@ -145,43 +155,107 @@ const resultsTemplate = t("search.results");
     display: none;
   }
 
-  .search__empty {
+  .search__empty,
+  .search__notice {
     margin-top: 1.5rem;
     color: var(--color-text-secondary);
+  }
+
+  .search__notice {
+    font-size: 0.875rem;
+  }
+
+  .search__list :global(.search__excerpt) {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  .search__list :global(.search__excerpt mark) {
+    background: color-mix(in oklab, var(--color-accent) 18%, transparent);
+    color: inherit;
+    border-radius: 0.15rem;
   }
 </style>
 
 <script>
-  const normalize = (value: string) =>
-    value.toLocaleLowerCase().normalize("NFKD").replace(/\p{M}/gu, "");
+  import {
+    loadSearchIndex,
+    prepareEntries,
+    search,
+    type PreparedEntry,
+  } from "@/utils/search";
+  import { renderHighlighted } from "@/utils/search/dom";
 
   function initSearch() {
     const root = document.querySelector<HTMLElement>("search.search");
     const input = root?.querySelector<HTMLInputElement>("#search-input");
     const status = root?.querySelector<HTMLElement>(".search__status");
     const empty = root?.querySelector<HTMLElement>(".search__empty");
+    const notice = root?.querySelector<HTMLElement>(".search__notice");
+    const list = root?.querySelector<HTMLElement>(".search__list");
     const form = root?.querySelector<HTMLFormElement>("form");
-    if (!root || !input || !status || !empty || !form) return;
+    if (!root || !input || !status || !empty || !notice || !list || !form)
+      return;
 
-    const rows = [...root.querySelectorAll<HTMLElement>(".search__list > li")];
-    const haystacks = rows.map(row =>
-      normalize(`${row.textContent ?? ""} ${row.dataset.keywords ?? ""}`)
+    const rows = [...list.querySelectorAll<HTMLLIElement>(":scope > li")];
+    const rowByUrl = new Map(
+      rows.map(row => [row.querySelector("a")?.getAttribute("href") ?? "", row])
     );
     const template = root.dataset.resultsTemplate ?? "{count} / {total}";
 
-    const apply = () => {
-      const terms = normalize(input.value).split(/\s+/).filter(Boolean);
-      let shown = 0;
-      rows.forEach((row, i) => {
-        const match = terms.every(term => (haystacks[i] ?? "").includes(term));
-        row.hidden = !match;
-        if (match) shown++;
-      });
-      status.textContent = template
-        .replace("{count}", String(shown))
-        .replace("{total}", String(rows.length));
-      empty.hidden = shown > 0;
+    // Metadata-only entries read from the rendered rows: used until the
+    // full-text index arrives, and kept if it cannot be loaded.
+    let items: PreparedEntry[] = prepareEntries(
+      [...rowByUrl].map(([url, row]) => ({
+        t: row.querySelector(".post-row__title")?.textContent?.trim() ?? "",
+        d: row.querySelector(".post-row__desc")?.textContent?.trim() ?? "",
+        k: row.dataset.keywords ?? "",
+        b: "",
+        u: url,
+        p: "",
+        l: "",
+      }))
+    );
 
+    const setExcerpt = (row: HTMLElement, text: string, terms: string[]) => {
+      let excerpt = row.querySelector<HTMLElement>(".search__excerpt");
+      if (!text) {
+        excerpt?.remove();
+        return;
+      }
+      if (!excerpt) {
+        excerpt = document.createElement("p");
+        excerpt.className = "search__excerpt";
+        row.querySelector("a")?.append(excerpt);
+      }
+      renderHighlighted(excerpt, text, terms);
+    };
+
+    const apply = () => {
+      const { terms, hits } = search(items, input.value);
+      const matched = new Set<HTMLElement>();
+      // Ranked order while searching; original (newest first) otherwise.
+      const ordered = terms.length
+        ? hits.map(hit => rowByUrl.get(hit.entry.u))
+        : rows;
+      hits.forEach(({ entry, excerpt }) => {
+        const row = rowByUrl.get(entry.u);
+        if (!row) return;
+        matched.add(row);
+        setExcerpt(row, excerpt, terms);
+      });
+      for (const row of ordered) if (row) list.append(row);
+      for (const row of rows) row.hidden = !matched.has(row);
+
+      status.textContent = template
+        .replace("{count}", String(matched.size))
+        .replace("{total}", String(rows.length));
+      empty.hidden = matched.size > 0;
+    };
+
+    const syncUrl = () => {
       const url = new URL(location.href);
       if (input.value) url.searchParams.set("q", input.value);
       else url.searchParams.delete("q");
@@ -189,13 +263,26 @@ const resultsTemplate = t("search.results");
     };
 
     form.addEventListener("submit", event => event.preventDefault());
-    input.addEventListener("input", apply);
+    input.addEventListener("input", () => {
+      apply();
+      syncUrl();
+    });
 
     const initial = new URL(location.href).searchParams.get("q");
     if (initial) {
       input.value = initial;
       apply();
     }
+
+    void loadSearchIndex(root.dataset.indexUrl ?? "").then(result => {
+      if (result.ok) {
+        items = result.items;
+      } else {
+        notice.hidden = false;
+        console.warn("[search] index failed to load:", result);
+      }
+      if (input.value) apply();
+    });
   }
 
   initSearch();
