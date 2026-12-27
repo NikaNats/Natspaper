@@ -132,6 +132,7 @@ name in both locales is treated as a translation.
 ---
 title: "System Design Series - Part 1: Fundamentals"
 description: "The core vocabulary of system design: requirements, estimation, latency and throughput."
+summary: "The words you need before you draw the first box." # optional, for post lists; max 85 characters, 70 in Georgian
 pubDatetime: 2025-01-11T10:00:00.000Z
 modDatetime: 2026-11-09T00:00:00.000Z # optional
 tags: [system-design, architecture]

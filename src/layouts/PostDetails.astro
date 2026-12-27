@@ -65,7 +65,7 @@ const { Content, headings } = await render(post);
 // 1. Data Preparation
 // getI18n normalizes an unknown/undefined locale to the default language
 const { t, tTag, lang: locale } = getI18n(Astro.currentLocale as Lang);
-const readingTimeText = getReadingTimeDisplay(post.body || "", true, locale);
+const readingTimeText = getReadingTimeDisplay(post.body || "", false, locale);
 
 // The language the body is written in (differs from `locale` on fallbacks)
 const sourceLocale: Lang =
@@ -84,21 +84,13 @@ const seriesParts = post.data.series
   ? await PostRepository.getSeries(post.data.series.id, locale)
   : [];
 
-// 3. Breadcrumb Navigation Logic
+// 3. Breadcrumb: only the way up. The title is the <h1> right below, and
+// the series box names the series.
 const postsHref = `/${locale}/posts`;
 const breadcrumbItems: BreadcrumbItem[] = [
   { label: t("nav.home"), href: `/${locale}` },
   { label: t("nav.posts"), href: postsHref },
 ];
-
-if (post.data.series) {
-  const seriesTitle =
-    post.data.series.title.length > 30
-      ? post.data.series.title.substring(0, 27) + "..."
-      : post.data.series.title;
-  breadcrumbItems.push({ label: seriesTitle });
-}
-breadcrumbItems.push({ label: title });
 
 // 4. "Read next": ONE end-of-article list instead of separate prev/next
 // links plus a related list (which kept repeating each other). Order:

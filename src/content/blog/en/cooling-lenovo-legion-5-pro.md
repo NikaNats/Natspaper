@@ -9,6 +9,7 @@ tags:
   - laptops
   - repair
 description: "A five-month thermal log for a Lenovo Legion 5 Pro: PhaseSheet PTM repaste results, HWiNFO64 readings before and after, and what still throttles at 138W."
+summary: "What a PTM repaste fixed on my Legion 5 Pro, and why it still throttles at 138W."
 ---
 
 My Lenovo Legion 5 Pro (16IAH7H, i7-12700H, RTX 3070 Ti) had always run hot when working with Docker, WSL2, and Visual Studio, but by early June it started screaming even at idle. The fans were spinning at 4,100–4,300 RPM while the machine was doing virtually nothing.

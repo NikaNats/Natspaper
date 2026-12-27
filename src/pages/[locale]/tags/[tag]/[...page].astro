@@ -101,7 +101,7 @@ const pageContent = pageContentByLocale[locale as Lang];
         .map(item => (
           <PostSummaryCard
             title={item.data.title}
-            description={item.data.description}
+            description={item.data.summary ?? item.data.description}
             pubDatetime={item.data.pubDatetime}
             timezone={item.data.timezone}
             slug={getPostSlug(item.slug)}

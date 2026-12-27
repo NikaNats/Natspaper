@@ -271,8 +271,8 @@ describe("PostSummaryCard", () => {
     const withWords = await renderDom(PostSummaryCard, {
       props: { ...base, body: "word ".repeat(1200) },
     });
-    expect(without.querySelector(".reading-time")).toBeNull();
-    expect(withWords.querySelector(".reading-time")!.textContent).toMatch(/\d/);
+    expect(without.querySelector(".post-meta")!.textContent).not.toContain("min read");
+    expect(withWords.querySelector(".post-meta")!.textContent).toMatch(/\d min read/);
   });
 
   it("badges a fallback post with its source language", async () => {

@@ -115,13 +115,12 @@ describe("Breadcrumb", () => {
   const items = [
     { label: "Home", href: "/en/" },
     { label: "Posts", href: "/en/posts/" },
-    { label: "Current post" },
   ];
 
-  it("links every crumb but the current page, with schema.org positions", async () => {
+  it("links every parent page, with schema.org positions", async () => {
     const dom = await renderDom(Breadcrumb, { props: { items } });
     const crumbs = dom.querySelectorAll("li[itemprop='itemListElement']");
-    expect(crumbs).toHaveLength(3);
+    expect(crumbs).toHaveLength(2);
 
     expect([...dom.querySelectorAll("a")].map(a => a.getAttribute("href"))).toEqual([
       "/en/",
@@ -130,9 +129,7 @@ describe("Breadcrumb", () => {
     const positions = [...dom.querySelectorAll("meta[itemprop='position']")].map(
       m => m.getAttribute("content")
     );
-    expect(positions).toEqual(["1", "2", "3"]);
-    expect(crumbs[2]!.querySelector("a")).toBeNull();
-    expect(crumbs[2]!.textContent).toContain("Current post");
+    expect(positions).toEqual(["1", "2"]);
   });
 
   it("hides separators from assistive technology", async () => {

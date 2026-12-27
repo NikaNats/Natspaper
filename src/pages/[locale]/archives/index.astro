@@ -186,7 +186,7 @@ const yearMonthOf = (post: (typeof postsData)[number]) =>
                             return (
                               <PostSummaryCard
                                 title={data.title}
-                                description={data.description}
+                                description={data.summary ?? data.description}
                                 pubDatetime={data.pubDatetime}
                                 modDatetime={null}
                                 timezone={data.timezone}

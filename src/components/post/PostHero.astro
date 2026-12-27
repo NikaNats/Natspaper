@@ -12,8 +12,7 @@
  * - View Transitions support for smooth navigation
  */
 import { getPostTitleTransitionName, viewTransitionStyle } from "@/utils/post";
-import Datetime from "./Datetime.astro";
-import ReadingTime from "./ReadingTime.astro";
+import PostMeta from "./PostMeta.astro";
 
 export interface Props {
   slug: string;
@@ -53,13 +52,12 @@ const {
       {description}
     </p>
   )}
-  <div class="post-hero__meta">
-    <Datetime {pubDatetime} {modDatetime} {timezone} size="sm" showPublished />
-    <span class="post-hero__divider" aria-hidden="true">
-      /
-    </span>
-    <ReadingTime text={readingTimeText} size="sm" />
-  </div>
+  <PostMeta
+    {pubDatetime}
+    {modDatetime}
+    {timezone}
+    readingTime={readingTimeText}
+  />
 </header>
 
 <style>
@@ -98,6 +96,11 @@ const {
     text-wrap: balance;
   }
 
+  /* Georgian letters reach further above and below the line. */
+  .post-hero__title:lang(ka) {
+    line-height: 1.25;
+  }
+
   /* Lede: tells the reader in one glance what the article will give them
      (the first of the four questions a page should answer quickly). */
   .post-hero__lede {
@@ -110,36 +113,6 @@ const {
     text-wrap: pretty;
   }
 
-  /* Metadata Row */
-  .post-hero__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: clamp(0.5rem, 0.375rem + 0.375vw, 0.75rem);
-    font-size: clamp(0.8125rem, 0.75rem + 0.125vw, 0.875rem);
-    color: var(--color-text-secondary);
-  }
-
-  .post-hero__divider {
-    color: var(--color-border);
-  }
-
-  /* Phones: "Published … · Updated …" plus the reading time does not fit on
-     one line. Stacking them gives a fixed two-line layout, so the late
-     webfont swap cannot re-wrap the row and shift the article (CLS). */
-  @container post-hero (width < 32rem) {
-    .post-hero__meta {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.25rem;
-    }
-
-    .post-hero__divider {
-      display: none;
-    }
-  }
-
   /* ==========================================================================
      CONTAINER QUERIES - Component-level Responsiveness
      ========================================================================== */
@@ -148,15 +121,6 @@ const {
   @container post-hero (max-width: 300px) {
     .post-hero__title {
       font-size: clamp(1.5rem, 1.25rem + 1.5vw, 2rem);
-    }
-
-    .post-hero__meta {
-      flex-direction: column;
-      gap: 0.375rem;
-    }
-
-    .post-hero__divider {
-      display: none;
     }
   }
 

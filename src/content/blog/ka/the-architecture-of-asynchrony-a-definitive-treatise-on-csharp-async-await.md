@@ -11,6 +11,7 @@ tags:
   - compiler-design
   - internals
 description: "როგორ მუშაობს C#-ის async/await: კომპილატორის მიერ გენერირებული მდგომარეობის მანქანა, აპარატული შეწყვეტები და ალოკაციის გარეშე პულინგი თანამედროვე .NET-ში."
+summary: "რად აქცევს კომპილატორი async კოდს და რატომ არ იცდის ნაკადი."
 references:
   - id: toub2023
     title: "How Async/Await Really Works in C#"

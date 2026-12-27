@@ -113,7 +113,7 @@ const content = homeContentByLocale[locale];
           {selectedPosts.map(({ post, isFallback, originalLocale }) => (
             <PostListItem
               title={post.data.title}
-              description={post.data.description}
+              description={post.data.summary ?? post.data.description}
               pubDatetime={post.data.pubDatetime}
               timezone={post.data.timezone}
               slug={getPostSlug(post.id)}
@@ -151,7 +151,7 @@ const content = homeContentByLocale[locale];
   .home__section {
     max-width: none;
     padding-inline: 0;
-    margin-block-start: clamp(3.5rem, 9vh, 5.5rem);
+    margin-block-start: clamp(2.5rem, 6vh, 3.25rem);
   }
 
   .home__section-head {
