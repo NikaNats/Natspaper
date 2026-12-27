@@ -61,8 +61,12 @@ jobs:
             echo "tests=false" >> $GITHUB_OUTPUT
           fi
 
-          # Skip E2E if only docs/config changed
-          if grep -qvE '\.(md|json|yaml|yml|txt)$' changed_files.txt; then
+          # Skip browser tests only when docs or inert config changed.
+          # Dependency bumps (package.json, pnpm-lock.yaml), the headers in
+          # vercel.json and the browser/Lighthouse configs change what ships
+          # or how it is tested, so they always run them.
+          if grep -qvE '\.(md|json|yaml|yml|txt)$' changed_files.txt \
+            || grep -qxE 'package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|vercel\.json|lighthouserc\.json|\.github/workflows/ci\.yml' changed_files.txt; then
             echo "skip-e2e=false" >> $GITHUB_OUTPUT
           else
             echo "skip-e2e=true" >> $GITHUB_OUTPUT
