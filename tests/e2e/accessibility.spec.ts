@@ -241,10 +241,12 @@ test.describe("Accessibility - Mobile", () => {
     const menuBtn = page.locator("#menu-btn");
     if (await menuBtn.isVisible()) {
       await menuBtn.click();
-      // Wait for the open animation to settle
-      await expect(page.locator("#mobile-menu-overlay")).toHaveAttribute(
-        "data-state",
-        "open"
+      const overlay = page.locator("#mobile-menu-overlay");
+      await expect(overlay).toHaveAttribute("data-state", "open");
+      // data-state flips before the fade-in ends; axe would measure the
+      // half-transparent blend and report false contrast failures (WebKit).
+      await overlay.evaluate(el =>
+        Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished))
       );
 
       const accessibilityScanResults = await new AxeBuilder({ page })
@@ -405,7 +407,7 @@ test.describe("Accessibility - ARIA", () => {
 // mobile touch-target checks).
 const POST_URL = "/en/posts/distributed-consensus-algorithms";
 
-test.describe("ISO 9241-210 Native Landmark Ergonomics", () => {
+test.describe("ISO 9241-210 Native Landmark Ergonomics", { tag: "@fixtures" }, () => {
 
   test("main article preserves native landmarks and heading hierarchy", async ({ page }) => {
     await page.goto(POST_URL);
@@ -453,7 +455,7 @@ test.describe("ISO 9241-210 Native Landmark Ergonomics", () => {
   });
 });
 
-test.describe("Accessibility - Mobile Ergonomics", () => {
+test.describe("Accessibility - Mobile Ergonomics", { tag: "@fixtures" }, () => {
   test.use({
     viewport: { width: 375, height: 667 }, // iPhone SE
   });

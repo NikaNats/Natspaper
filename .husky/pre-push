@@ -13,8 +13,9 @@ if ! git diff --exit-code -- vercel.json src/styles/tokens.generated.css > /dev/
   exit 1
 fi
 
-echo "▶ pre-push: E2E tests..."
-pnpm test:e2e --project=chromium
+# Test the build that was just made (production headers, CSP), not the dev server.
+echo "▶ pre-push: E2E tests (production build)..."
+E2E_TARGET=prod pnpm test:e2e --project=chromium
 
 echo "▶ pre-push: security audit..."
 pnpm security:audit
