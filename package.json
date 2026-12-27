@@ -26,7 +26,7 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "pnpm build:tokens && vitest run",
-    "test:coverage": "pnpm build:tokens && vitest run --coverage",
+    "test:coverage": "pnpm build:tokens && vitest run --coverage && vitest run -c vitest.astro.config.ts --coverage",
     "test:component": "vitest run -c vitest.astro.config.ts",
     "test:workflows": "vitest run tests/workflows",
     "test:e2e": "playwright test",

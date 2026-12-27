@@ -1,7 +1,4 @@
 ---
-// REFACTORED: Pure presentational component that accepts copyrightText as prop
-// If not provided, calculates it internally for backward compatibility
-
 import { getI18n, type Lang } from "@/i18n";
 import { DEFAULT_LANG } from "@/i18n/config";
 
@@ -15,21 +12,16 @@ const { t } = getI18n(locale);
 
 const { copyrightText, noMarginTop = false } = Astro.props;
 
-// Calculate copyright text if not provided (backward compatibility)
 const finalCopyrightText =
   copyrightText ??
   `Copyright © ${new Date().getFullYear()} • ${t("footer.copyright")}`;
 ---
 
-<footer
-  lang={Astro.currentLocale}
-  class:list={["w-full", { "mt-auto": !noMarginTop }]}
->
+<footer lang={locale} class:list={["w-full", { "mt-auto": !noMarginTop }]}>
   <div class="flex flex-col items-center gap-1 text-sm text-text-secondary">
-    {/* REFACTORED: The component simply renders the text it's given. */}
     <p>{finalCopyrightText}</p>
     <p class="flex gap-4">
-      <a class="footer-link" href="/rss.xml">
+      <a class="footer-link" href={`/${locale}/rss.xml`}>
         RSS
       </a>
       <a class="footer-link" href={`/${locale}/accessibility/`}>
