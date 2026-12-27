@@ -63,6 +63,19 @@ describe("moduleName", () => {
 
 ## Playwright — E2E Tests
 
+### Targets, tags and browsers
+
+- CI tests the **production build** (`dist/` served by `scripts/serve-dist.js`
+  with the real `vercel.json` headers) on Chromium, Firefox, WebKit, Pixel 7
+  and iPhone 15, inside `mcr.microsoft.com/playwright:v<@playwright/test>-noble`.
+- Tag tests that need draft posts `@fixtures` (they run on the dev server with
+  `SHOW_DRAFTS=true`); `@prod` tests need the build; `@visual` tests live in
+  `tests/visual/*.visual.ts`.
+- Never generate visual baselines on a host OS: use `pnpm test:visual:update`
+  (Docker, same image as CI) or the "Update visual baselines" workflow.
+- Wait for CSS transitions before axe scans of animated UI:
+  `await el.evaluate(n => Promise.all(n.getAnimations({ subtree: true }).map(a => a.finished)))`.
+
 ### File Location
 
 ```

@@ -125,7 +125,7 @@ test.describe("Critical User Journey: Blog Posts", () => {
 });
 
 // --- W3C MathML Core Verification ---
-test.describe("W3C MathML Core Verification", () => {
+test.describe("W3C MathML Core Verification", { tag: "@fixtures" }, () => {
   test("should render native MathML tags without legacy KaTeX HTML spans", async ({
     page,
   }) => {
@@ -152,7 +152,7 @@ test.describe("W3C MathML Core Verification", () => {
 // Publishing landmarks use implicit semantics (named nav/section) instead of
 // DPUB-ARIA doc-* roles: universally exposed to AT and accepted by every
 // role table, with zero landmark-navigability loss.
-test.describe("Native Landmark & ARIA in HTML Semantics Verification", () => {
+test.describe("Native Landmark & ARIA in HTML Semantics Verification", { tag: "@fixtures" }, () => {
   test("should expose named native landmarks on academic posts", async ({
     page,
   }) => {

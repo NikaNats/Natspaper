@@ -8,7 +8,7 @@ import { ensureMenuOpen } from "../helpers/menu";
 
 const POST_URL = "/en/posts/system-design-part-1";
 
-test.describe("Theme toggle keeps every theme signal in sync", () => {
+test.describe("Theme toggle keeps every theme signal in sync", { tag: "@fixtures" }, () => {
   test("color-scheme follows the toggle without a reload", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/en/");
@@ -30,7 +30,7 @@ test.describe("Theme toggle keeps every theme signal in sync", () => {
   });
 });
 
-test.describe("Post-only features stay on post pages", () => {
+test.describe("Post-only features stay on post pages", { tag: "@fixtures" }, () => {
   test("no progress bar or heading anchors after navigating away from a post", async ({
     page,
   }) => {

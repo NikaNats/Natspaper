@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Academic Journey & Focus Architecture", () => {
+test.describe("Academic Journey & Focus Architecture", { tag: "@fixtures" }, () => {
   test("maintains correct keyboard focus order across disclosure TOC navigation", async ({
     page,
   }) => {

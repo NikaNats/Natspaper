@@ -41,9 +41,9 @@ test.describe('Mobile Menu - Interaction', () => {
     // Verify animation happened (using Playwright's native auto-retry assertion)
     await expect(menuOverlay).toBeVisible();
 
-    const hasTransition = await menuOverlay.evaluate(el => window.getComputedStyle(el).transition);
-    // Transition can be "transition-property duration timing" or just duration
-    expect(hasTransition.length).toBeGreaterThan(0);
+    // Read the longhand: Firefox serialises the `transition` shorthand as "".
+    const duration = await menuOverlay.evaluate(el => window.getComputedStyle(el).transitionDuration);
+    expect(duration.split(',').some(d => parseFloat(d) > 0)).toBe(true);
   });
 
   test('should close menu with fade animation on close button click', async ({ page }) => {

@@ -138,7 +138,7 @@ test.describe('Home Page - E2E Tests', () => {
     }
   });
 
-  test('should have working pagination navigation', async () => {
+  test('should have working pagination navigation', { tag: '@fixtures' }, async () => {
     // The homepage has no pagination; the paginated listing is /en/posts
     // (more posts than FEATURES.postPerPage).
     await navigateWithRetry(page, '/en/posts');
