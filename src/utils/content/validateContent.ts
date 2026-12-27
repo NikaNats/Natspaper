@@ -72,7 +72,7 @@ function checkTimestamps(
     const value = data[key];
     if (value === undefined || value === null) continue;
     if (typeof value !== "string" || parseFrontmatterDate(value) === null) {
-      report(`${key} is not a valid timestamp: ${String(value)}`);
+      report(`${key} is not a valid timestamp: ${JSON.stringify(value)}`);
     } else if (!hasExplicitOffset(value)) {
       const example = /T|\s\d/.test(value) ? value : `${value}T00:00:00`;
       report(

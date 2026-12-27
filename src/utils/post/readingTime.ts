@@ -52,27 +52,81 @@ function wordSegmenter(locale: string): Intl.Segmenter {
   return segmenter;
 }
 
+/** Remove every `open ... close` span (comments, display math). */
+function stripDelimited(text: string, open: string, close: string): string {
+  let out = "";
+  let from = 0;
+  for (;;) {
+    const start = text.indexOf(open, from);
+    if (start === -1) return out + text.slice(from);
+    const end = text.indexOf(close, start + open.length);
+    if (end === -1) return out + text.slice(from);
+    out += `${text.slice(from, start)} `;
+    from = end + close.length;
+  }
+}
+
+const isSpace = (char: string | undefined) => !char || /\s/.test(char);
+const isDigit = (char: string | undefined) =>
+  !!char && char >= "0" && char <= "9";
+
+/**
+ * Remove inline `$...$` math from one line, using Pandoc's rule so prices
+ * survive: the opening `$` is followed by a non-space, the closing `$` is
+ * preceded by a non-space and not followed by a digit.
+ */
+function stripInlineMath(line: string): string {
+  let out = "";
+  let from = 0;
+  let open = line.indexOf("$");
+  while (open !== -1) {
+    const escaped = line[open - 1] === "\\";
+    let close = escaped || isSpace(line[open + 1]) ? -1 : open + 1;
+    while (close !== -1) {
+      close = line.indexOf("$", close + 1);
+      if (close === -1) break;
+      if (!isSpace(line[close - 1]) && !isDigit(line[close + 1])) break;
+    }
+    if (close === -1) {
+      open = line.indexOf("$", open + 1);
+      continue;
+    }
+    out += `${line.slice(from, open)} `;
+    from = close + 1;
+    open = line.indexOf("$", from);
+  }
+  return out + line.slice(from);
+}
+
+const FENCE_RE = /^\s*(?:```|~~~)/;
+const LINK_DEFINITION_RE = /^\s{0,3}\[[^\]]+\]:\s/;
+
 /**
  * Reduce Markdown to the text a reader reads. Code inside fences is kept
- * (readers do read code); the fence lines and info strings are not.
+ * (readers do read code); the fence lines and info strings are not. Written
+ * as linear scans rather than backtracking regexes, since it runs on every
+ * post at build time.
  */
 export function toReadableText(markdown: string): string {
+  const text = stripDelimited(
+    stripDelimited(markdown, "<!--", "-->"),
+    "$$",
+    "$$"
+  );
   return (
-    markdown
-      .replace(/<!--[\s\S]*?-->/g, " ")
-      // Fence lines with their language/meta: ```ts title="x.ts"
-      .replace(/^[ \t]*(?:`{3,}|~{3,}).*$/gm, " ")
-      // Display and inline LaTeX: the source is not prose
-      .replace(/\$\$[\s\S]*?\$\$/g, " ")
-      .replace(/(?<![\\$])\$(?!\s)[^$\n]+?(?<!\s)\$/g, " ")
+    text
+      .split("\n")
+      // Fence lines with their info string (```ts title="x.ts") and
+      // reference-style link definitions ([id]: https://...) are not read
+      .filter(line => !FENCE_RE.test(line) && !LINK_DEFINITION_RE.test(line))
+      .map(stripInlineMath)
+      .join("\n")
       // Images: alt text and URL are not read
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+      .replaceAll(/!\[[^\]]*\]\([^)]*\)/g, " ")
       // Links: keep the text, drop the URL
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-      // Reference-style link definitions: [id]: https://...
-      .replace(/^[ \t]*\[[^\]]+\]:[ \t]*\S+.*$/gm, " ")
-      .replace(/<\/?[A-Za-z][^>]*>/g, " ")
-      .replace(/\bhttps?:\/\/\S+/g, " ")
+      .replaceAll(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replaceAll(/<\/?[A-Za-z][^>]*>/g, " ")
+      .replaceAll(/\bhttps?:\/\/\S+/g, " ")
   );
 }
 

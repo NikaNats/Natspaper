@@ -23,7 +23,7 @@ export const SCHEDULED_POST_MARGIN_MS = 15 * 60 * 1000;
 
 /** The fields of a post that decide whether it is published. */
 export interface ScheduledPost {
-  draft?: boolean | undefined;
+  draft?: boolean;
   pubDatetime: Date;
 }
 
