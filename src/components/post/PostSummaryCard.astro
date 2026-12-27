@@ -24,7 +24,6 @@
 import {
   calculateReadingTimeFromWords,
   countWords,
-  formatReadingTime,
   getPostTitleTransitionName,
   viewTransitionStyle,
   getPostUrl,
@@ -74,10 +73,7 @@ const href = getPostUrl(lang, slug);
 const wordCount = countWords(body, lang);
 const readingTime =
   wordCount > 0
-    ? formatReadingTime(
-        calculateReadingTimeFromWords(wordCount, undefined, lang),
-        lang
-      )
+    ? calculateReadingTimeFromWords(wordCount, undefined, lang).displayText
     : null;
 
 // Limit visible tags for clean UI

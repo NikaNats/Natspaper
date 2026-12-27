@@ -273,6 +273,7 @@ describe("PostSummaryCard", () => {
     });
     expect(without.querySelector(".post-meta")!.textContent).not.toContain("min read");
     expect(withWords.querySelector(".post-meta")!.textContent).toMatch(/\d min read/);
+    expect(withWords.querySelector(".post-meta")!.textContent).not.toContain("words");
   });
 
   it("badges a fallback post with its source language", async () => {
