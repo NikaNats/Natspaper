@@ -2,7 +2,7 @@
 applyTo: "src/styles/**,**/*.astro,**/*.css"
 ---
 
-# CSS & Styling Standards — Natspaper
+# CSS & Styling Standards — NikaNats
 
 ## Foundational Rule
 

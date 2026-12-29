@@ -8,6 +8,7 @@ const PADDING = 80;
 
 const render = (title: string) =>
   generatePostOgImage({
+    id: /[ა-ჰ]/u.test(title) ? "ka/example" : "en/example",
     data: { title, author: "Test Author" },
   } as CollectionEntry<"blog">);
 

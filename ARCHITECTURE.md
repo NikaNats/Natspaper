@@ -1,7 +1,7 @@
-# Natspaper Architecture Guide
+# NikaNats Architecture Guide
 
 > A comprehensive guide to the architecture patterns, design decisions, and
-> extensibility mechanisms in Natspaper.
+> extensibility mechanisms in NikaNats.
 
 ## Table of Contents
 
@@ -19,7 +19,7 @@
 
 ## Architecture Overview
 
-Natspaper follows **SOLID principles** with a focus on:
+NikaNats follows **SOLID principles** with a focus on:
 
 - **Single Responsibility**: Each component does one thing well
 - **Open/Closed**: Extend via props and slots, don't modify
@@ -241,7 +241,7 @@ The layout system uses **named slots** for flexible content injection.
 
 ## Plugin Architecture
 
-Natspaper uses Astro's integration system for extensibility.
+NikaNats uses Astro's integration system for extensibility.
 
 ### Adding New Integrations
 

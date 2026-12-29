@@ -21,29 +21,7 @@ const finalCopyrightText =
   lang={locale}
   class:list={["w-full max-w-app", { "mt-auto": !noMarginTop }]}
 >
-  <div class="flex flex-col items-start gap-1 text-sm text-text-secondary">
-    <p>{finalCopyrightText}</p>
-    <p class="flex gap-4">
-      <a class="footer-link" href={`/${locale}/rss.xml`}>
-        RSS
-      </a>
-      <a class="footer-link" href={`/${locale}/accessibility/`}>
-        {t("footer.accessibility")}
-      </a>
-    </p>
-  </div>
+  <p class="w-full text-center text-sm text-text-secondary">
+    {finalCopyrightText}
+  </p>
 </footer>
-
-<style>
-  /* 24px minimum target height (WCAG 2.5.8) */
-  .footer-link {
-    display: inline-block;
-    padding-block: 0.25rem;
-    color: inherit;
-    text-underline-offset: 0.2em;
-  }
-
-  .footer-link:hover {
-    color: var(--color-accent);
-  }
-</style>

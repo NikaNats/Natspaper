@@ -1,3 +1,4 @@
+import { descriptionFor } from "@/brand.mjs";
 import type { APIRoute } from "astro";
 import { SITE, FEATURES, SOCIALS } from "@/config";
 import { SUPPORTED_LANGS, type Lang } from "@/i18n/config";
@@ -117,20 +118,20 @@ export const GET: APIRoute = async ({ params, site }) => {
   const feedXml = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${locale}">
   <title type="text">${escapeHtml(SITE.title)} (${locale.toUpperCase()})</title>
-  <subtitle type="text">${escapeHtml(SITE.desc)}</subtitle>
+  <subtitle type="text">${escapeHtml(descriptionFor(locale))}</subtitle>
   <link rel="self" type="application/atom+xml" href="${feedUrl}" />
   <link rel="alternate" type="text/html" hreflang="${locale}" href="${alternateUrl}" />
   <id>${feedUrl}</id>
   <updated>${feedUpdated}</updated>
   <rights>Copyright (c) ${new Date().getFullYear()}, ${escapeHtml(SITE.author)}</rights>
-  <generator uri="https://astro.build">Astro / Natspaper</generator>
+  <generator uri="https://astro.build">Astro / ${escapeHtml(SITE.title)}</generator>
   <author>
     <name>${escapeHtml(SITE.author)}</name>
     <uri>${escapeHtml(authorProfile)}</uri>
     ${authorEmail ? `<email>${escapeHtml(authorEmail)}</email>` : ""}
   </author>
   <icon>${siteUrl}/favicon.svg</icon>
-  <logo>${siteUrl}/${SITE.ogImage}</logo>
+  <logo>${siteUrl}/logo.png</logo>
 
 ${entriesXml}
 </feed>`;

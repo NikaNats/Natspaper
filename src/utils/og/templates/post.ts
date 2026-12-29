@@ -1,5 +1,6 @@
+import { brand, nnPath } from "@/brand.mjs";
+import type { Lang } from "@/i18n/config";
 import satori from "satori";
-import { html } from "satori-html";
 import { SITE } from "@/config";
 import type { CollectionEntry } from "astro:content";
 import { readFile } from "node:fs/promises";
@@ -10,58 +11,47 @@ import { join } from "node:path";
 // 1. FONTS (module-level cache: read from disk once per build)
 // ============================================================================
 // Satori has no system fonts: every glyph must come from a font passed in.
-// The Latin fonts have no Georgian block (U+10A0–U+10FF). Satori falls back
-// across the `fonts` list per glyph, so Noto Serif Georgian covers Georgian.
+// Inter Latin has no Georgian block (U+10A0–U+10FF), so Georgian titles and
+// author names rendered as tofu. Satori falls back across the `fonts` list per
+// glyph, so Inter stays primary and Noto Sans Georgian covers Georgian.
 // Satori accepts TTF/OTF/WOFF (not WOFF2).
 const require = createRequire(join(process.cwd(), "package.json"));
 
 const FONT_SOURCES = [
   {
-    // Primary: the article serif, so shared links look like the site.
-    name: "Source Serif 4",
-    weight: 600,
-    path: require.resolve("@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff"),
-  },
-  {
-    name: "Noto Serif Georgian",
-    weight: 600,
-    // Resolved through the package's `exports` map (hermetic: no CDN).
-    path: require.resolve("@fontsource/noto-serif-georgian/files/noto-serif-georgian-georgian-600-normal.woff"),
-  },
-  {
     name: "Inter",
-    weight: 700,
     path: join(process.cwd(), "public/fonts/inter-latin-700-normal.woff"),
+  },
+  {
+    name: "Noto Sans Georgian",
+    // Resolved through the package's `exports` map (hermetic: no CDN).
+    path: require.resolve("@fontsource/noto-sans-georgian/files/noto-sans-georgian-georgian-700-normal.woff"),
+  },
+  {
+    name: "Source Serif",
+    path: require.resolve("@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff"),
   },
 ] as const;
 
 type SatoriFont = {
   name: string;
   data: ArrayBuffer;
-  weight: 600 | 700;
+  weight: 700;
   style: "normal";
 };
-
-/** Light-theme surface, text and accent colours (tokens/design-tokens). */
-const COLORS = {
-  background: "#FBFAF7",
-  foreground: "#1E1A16",
-  secondary: "#5A544F",
-  accent: "#145EC1",
-} as const;
 
 let fontsPromise: Promise<SatoriFont[]> | null = null;
 
 /** Load all OG fonts once; concurrent callers share one in-flight read. */
 function loadFonts(): Promise<SatoriFont[]> {
   fontsPromise ??= Promise.all(
-    FONT_SOURCES.map(async ({ name, weight, path }) => {
+    FONT_SOURCES.map(async ({ name, path }) => {
       const file = await readFile(path);
       return {
         name,
         // Copy into a standalone ArrayBuffer (Satori requires ArrayBuffer)
         data: Uint8Array.from(file).buffer,
-        weight,
+        weight: 700 as const,
         style: "normal" as const,
       };
     })
@@ -77,38 +67,95 @@ function loadFonts(): Promise<SatoriFont[]> {
 // 2. MAIN GENERATOR
 // ============================================================================
 
-export default async function generatePostOgImage(
-  post: CollectionEntry<"blog">
+export async function renderCard(
+  locale: Lang,
+  title?: string,
+  author?: string
 ) {
-  const fonts = await loadFonts();
-
-  const { title, author } = post.data;
-  // Long titles step down a size so they stay within three lines.
-  const titleSize = title.length > 70 ? 60 : 76;
-
-  const markup = html`<div
-    style="display: flex; flex-direction: column; justify-content: space-between; width: 100%; height: 100%; padding: 72px 80px; background-color: ${COLORS.background}; color: ${COLORS.foreground};"
-  >
-    <div style="display: flex; font-family: Inter; font-size: 30px;">
-      ${SITE.title}
-    </div>
-    <div
-      style="display: block; width: 1040px; font-family: 'Source Serif 4'; font-size: ${titleSize}px; line-height: 1.15; letter-spacing: -0.02em; line-clamp: 4;"
-    >
-      ${title}
-    </div>
-    <div style="display: flex; align-items: center; font-size: 30px;">
-      <div
-        style="display: flex; width: 56px; height: 4px; margin-right: 24px; background-color: ${COLORS.accent};"
-      ></div>
-      <div style="display: flex; color: ${COLORS.secondary};">${author}</div>
-    </div>
-  </div>`;
-
-  return satori(markup, {
-    width: 1200,
-    height: 630,
-    embedFont: true,
-    fonts,
+  const { width, height, inset } = brand.card;
+  const { ink, paper } = brand.colors;
+  const accent = "#D2B796";
+  const copy = brand[locale];
+  const heading = title || copy.headline;
+  const size = Math.min(
+    locale === "ka" ? 74 : 90,
+    Math.floor((locale === "ka" ? 480 : 575) / Math.sqrt(heading.length))
+  );
+  const logo = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="54" viewBox="0 0 336 216"><path fill="${paper}" d="${nnPath}"/></svg>`
+  ).toString("base64");
+  const row = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: width - 2 * inset,
+  };
+  const div = (style: Record<string, unknown>, children: unknown) => ({
+    type: "div",
+    props: { style, children },
   });
+  const markup = div(
+    {
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "space-between",
+      width,
+      height,
+      boxSizing: "border-box",
+      padding: inset,
+      backgroundColor: ink,
+      color: paper,
+      fontFamily: "Inter",
+      fontWeight: 700,
+    },
+    [
+      div({ ...row, fontSize: 36 }, [
+        div({ display: "flex", alignItems: "center" }, [
+          {
+            type: "img",
+            props: {
+              width: 84,
+              height: 54,
+              src: "data:image/svg+xml;base64," + logo,
+            },
+          },
+          div({ marginLeft: 18, letterSpacing: -1 }, brand.site),
+        ]),
+        div({ fontSize: 23, color: accent }, locale.toUpperCase()),
+      ]),
+      div(
+        {
+          display: "flex",
+          width: row.width,
+          fontFamily: locale === "ka" ? "Noto Sans Georgian" : "Source Serif",
+          fontSize: size,
+          lineHeight: 1.15,
+          letterSpacing: locale === "ka" ? 0 : -1,
+          wordBreak: "break-word",
+        },
+        heading
+      ),
+      div(
+        {
+          ...row,
+          borderTop: "2px solid " + accent,
+          paddingTop: 22,
+          fontSize: 28,
+        },
+        [
+          div({}, !author || author === SITE.author ? copy.name : author),
+          div({ fontSize: 21, color: accent }, copy.topics),
+        ]
+      ),
+    ]
+  );
+  return satori(markup, { width, height, fonts: await loadFonts() });
+}
+
+export default function generatePostOgImage(post: CollectionEntry<"blog">) {
+  return renderCard(
+    post.id.startsWith("ka/") ? "ka" : "en",
+    post.data.title,
+    post.data.author
+  );
 }

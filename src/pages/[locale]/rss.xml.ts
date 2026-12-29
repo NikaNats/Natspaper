@@ -1,3 +1,4 @@
+import { descriptionFor } from "@/brand.mjs";
 import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
 import { SITE, FEATURES, SOCIALS } from "@/config";
@@ -53,7 +54,7 @@ export const GET: APIRoute = async ({ params, site }) => {
 
   return rss({
     title: `${SITE.title} - ${locale.toUpperCase()}`,
-    description: SITE.desc,
+    description: descriptionFor(locale),
     site: siteUrl,
     customData: `
       <language>${langCode}</language>

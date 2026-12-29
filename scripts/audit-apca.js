@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Automated APCA 0.0.98G-4g / WCAG 3.0 Contrast Auditor for Natspaper
+ * Automated APCA 0.0.98G-4g / WCAG 3.0 Contrast Auditor for NikaNats
  *
  * Reads tokens/design-tokens.tokens.json, resolves semantic aliases down to
  * their origin sRGB hexes (preserved per token in $extensions), and audits

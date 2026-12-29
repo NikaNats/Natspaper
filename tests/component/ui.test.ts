@@ -191,23 +191,17 @@ describe("LanguagePicker", () => {
 describe("Footer", () => {
   it("uses the given copyright text", async () => {
     const dom = await renderDom(Footer, { props: { copyrightText: "© Me" } });
-    expect(dom.querySelector("p")!.textContent).toBe("© Me");
+    expect(dom.querySelector("p")!.textContent?.trim()).toBe("© Me");
   });
 
-  it("builds a localized copyright line and accessibility link", async () => {
+  it("centers the localized copyright without extra links", async () => {
     const dom = await renderDom(Footer, { locale: "ka" });
     const footer = dom.querySelector("footer")!;
     expect(footer.getAttribute("lang")).toBe("ka");
     expect(footer.textContent).toContain(ka("footer.copyright"));
     expect(footer.textContent).toContain(String(new Date().getFullYear()));
-    const hrefs = [...footer.querySelectorAll("a")].map(a => a.getAttribute("href"));
-    expect(hrefs).toContain("/ka/accessibility/");
-  });
-
-  it("links the RSS feed of the page's own language", async () => {
-    const dom = await renderDom(Footer, { locale: "ka" });
-    const rss = [...dom.querySelectorAll("a")].find(a => a.textContent?.trim() === "RSS");
-    expect(rss?.getAttribute("href")).toBe("/ka/rss.xml");
+    expect(footer.querySelector("p")!.classList.contains("text-center")).toBe(true);
+    expect(footer.querySelector("a")).toBeNull();
   });
 
   it("drops the top margin when asked", async () => {

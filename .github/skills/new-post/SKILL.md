@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # New Blog Post Scaffold
 
-You are assisting with creating a new blog post for the Natspaper platform.
+You are assisting with creating a new blog post for the NikaNats platform.
 
 ## Required Information
 

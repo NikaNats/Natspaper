@@ -1,3 +1,4 @@
+import { brand, cardPath, descriptionFor } from "./brand.mjs";
 import type {
   SiteConfig,
   FeaturesConfig,
@@ -17,9 +18,9 @@ import { SCHEDULED_POST_MARGIN_MS } from "./utils/post/schedule";
 // 1. Site Identity & Metadata
 export const SITE: SiteConfig = {
   website: "https://natspaper.vercel.app/", // Your production URL
-  title: "NatsPaper",
-  desc: "Explorer of ideas, ex-physicist and software engineer writing about software architecture, physics, philosophy and cognition.",
-  author: "Nika Natsvlishvili",
+  title: brand.site,
+  desc: descriptionFor("en"),
+  author: brand.en.name,
   profile: "https://www.linkedin.com/in/nika-natsvlishvili/",
 
   // Localization Settings
@@ -28,7 +29,7 @@ export const SITE: SiteConfig = {
   timezone: "Asia/Tbilisi", // For scheduling and date formatting
 
   // Assets
-  ogImage: "og-default.jpg", // Default OpenGraph image in /public (>=1200x630, 1.91:1)
+  ogImage: cardPath("en").slice(1),
 };
 
 // CONFIG VALIDATION: Ensure timezone is valid to prevent build crashes in Intl date formatting
@@ -47,6 +48,7 @@ export const FEATURES: FeaturesConfig = {
   lightAndDarkMode: true,
   showBackButton: true,
   showArchives: true,
+  showAccessibilityStatement: false,
   showAbout: false, // Work in progress: dev server only until this is true
   scrollSmooth: true,
 

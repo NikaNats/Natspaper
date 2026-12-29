@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * DTCG 2025.10 Design Tokens Compiler for Natspaper
+ * DTCG 2025.10 Design Tokens Compiler for NikaNats
  *
  * Converts tokens/design-tokens.tokens.json into the CSS custom properties
  * consumed by src/styles/global.css (the @theme inline mapping turns them

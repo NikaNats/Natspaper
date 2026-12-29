@@ -1,5 +1,5 @@
 ---
-// src/components/features/Seo.astro (excerpt)
+import { brand, cardPath, descriptionFor } from "@/brand.mjs";
 import { SITE, SOCIALS } from "@/config";
 import {
   DEFAULT_LANG,
@@ -42,20 +42,22 @@ const {
 
 // Seo is the ONLY place that appends the site name. Pages pass a bare title;
 // the guard keeps this idempotent if a caller still passes a suffixed one.
+const currentLocale = (Astro.currentLocale as Lang) ?? DEFAULT_LANG;
 const siteSuffix = ` | ${SITE.title}`;
 const title =
   !pageTitle || pageTitle === SITE.title
-    ? SITE.title
+    ? `${brand[currentLocale].name} — ${SITE.title}`
     : pageTitle.endsWith(siteSuffix)
       ? pageTitle
       : `${pageTitle}${siteSuffix}`;
-const description = pageDescription ?? SITE.desc;
-const currentLocale = (Astro.currentLocale as Lang) ?? DEFAULT_LANG;
+const description = pageDescription ?? descriptionFor(currentLocale);
 
 const canonicalURL =
   pageCanonicalURL ?? new URL(Astro.url.pathname, Astro.site).href;
-const socialImageURL = new URL(pageOgImage ?? SITE.ogImage, Astro.url.origin)
-  .href;
+const socialImageURL = new URL(
+  pageOgImage ?? cardPath(currentLocale),
+  Astro.site ?? SITE.website
+).href;
 
 // "https://x.com/NNats8" → "@NNats8"
 const twitterHandle = SOCIALS.find(({ href }) =>
@@ -100,7 +102,10 @@ const realLocales = SUPPORTED_LANGS.filter(lang =>
   alternateLocales.includes(lang)
 );
 const hreflangAlternates =
-  !noindex && realLocales.length >= 2
+  !noindex &&
+  realLocales.includes(currentLocale) &&
+  realLocales.length >= 2 &&
+  canonicalURL === new URL(Astro.url.pathname, Astro.site).href
     ? getHreflangAlternates().filter(({ lang }) =>
         realLocales.some(l => (LOCALE_CODES[l] ?? l) === lang)
       )
@@ -157,6 +162,13 @@ const ogAlternateLocales =
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:image" content={socialImageURL} />
 <meta property="og:image:alt" content={truncatedTitle} />
+{/\/(?:og|posts\/[^/]+)\.png$/.test(socialImageURL) && (
+  <>
+    <meta property="og:image:width" content={String(brand.card.width)} />
+    <meta property="og:image:height" content={String(brand.card.height)} />
+    <meta property="og:image:type" content="image/png" />
+  </>
+)}
 <meta property="og:site_name" content={SITE.title} />
 
 <!-- Article Timestamps -->

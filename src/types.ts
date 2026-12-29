@@ -57,6 +57,7 @@ export interface FeaturesConfig {
   showArchives: boolean;
   /** Build /{locale}/about in production (it is always available in dev) */
   showAbout: boolean;
+  showAccessibilityStatement: boolean;
   /** Show back navigation button */
   showBackButton: boolean;
   /** Enable smooth scrolling for anchor links */

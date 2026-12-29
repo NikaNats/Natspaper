@@ -37,7 +37,7 @@ test.describe("Academic Journey & Focus Architecture", { tag: "@fixtures" }, () 
   test("disallows double-locale URL generation on fallback articles", async ({
     page,
   }) => {
-    await page.goto("/ka/posts/distributed-consensus-algorithms");
+    await page.goto("/ka/posts/system-design-part-1");
     await page.waitForLoadState("networkidle");
 
     // The canonical tag must point to the English root, not /ka/posts/en/...
@@ -45,7 +45,7 @@ test.describe("Academic Journey & Focus Architecture", { tag: "@fixtures" }, () 
     const href = await canonical.getAttribute("href");
 
     expect(href).not.toContain("/posts/en/");
-    expect(href).toMatch(/\/en\/posts\/distributed-consensus-algorithms/);
+    expect(href).toMatch(/\/en\/posts\/system-design-part-1/);
 
     // Fallback disclaimer must be present and labeled in Georgian
     const disclaimer = page.locator(".fallback-disclaimer");

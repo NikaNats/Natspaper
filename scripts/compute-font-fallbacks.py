@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Compute CSS Fonts Module Level 5 fallback-metric overrides for Natspaper.
+Compute CSS Fonts Module Level 5 fallback-metric overrides for NikaNats.
 
 Measures the self-hosted webfonts (@fontsource) and the local system fonts used
 as their loading fallbacks, then derives `size-adjust` / `ascent-override` /

@@ -2,7 +2,7 @@
 applyTo: "**/*.astro"
 ---
 
-# Astro Component Standards — Natspaper
+# Astro Component Standards — NikaNats
 
 ## Component Classification
 

@@ -21,7 +21,7 @@ const meta = (dom: Dom, key: string) =>
     ?.getAttribute("content");
 
 describe("Seo", () => {
-  it("appends the site name once and keeps the bare site title as is", async () => {
+  it("appends the site name once and includes the author on the home page", async () => {
     const page = await renderDom(Seo, { props: { title: "Async" } });
     expect(page.querySelector("title")!.textContent).toBe(`Async | ${SITE.title}`);
 
@@ -33,7 +33,9 @@ describe("Seo", () => {
     );
 
     const home = await renderDom(Seo, { props: {} });
-    expect(home.querySelector("title")!.textContent).toBe(SITE.title);
+    expect(home.querySelector("title")!.textContent).toBe(
+      `${SITE.author} — ${SITE.title}`
+    );
     expect(meta(home, "description")).toBe(SITE.desc);
   });
 
@@ -87,6 +89,18 @@ describe("Seo", () => {
     });
     expect(single.querySelector("link[rel='alternate']")).toBeNull();
     expect(single.querySelector("meta[property='og:locale:alternate']")).toBeNull();
+  });
+
+  it("keeps an external canonical without advertising local translations", async () => {
+    const canonicalURL = "https://original.example/en/posts/hello/";
+    const dom = await renderDom(Seo, {
+      props: { title: "T", canonicalURL },
+      path: "posts/hello/",
+    });
+    expect(dom.querySelector("link[rel='canonical']")?.getAttribute("href")).toBe(canonicalURL);
+    expect(meta(dom, "og:url")).toBe(canonicalURL);
+    expect(dom.querySelector("link[hreflang]")).toBeNull();
+    expect(meta(dom, "og:locale:alternate")).toBeUndefined();
   });
 
   it("marks articles with their timestamps and content language", async () => {

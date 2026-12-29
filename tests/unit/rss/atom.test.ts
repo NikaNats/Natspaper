@@ -24,7 +24,7 @@ describe("RFC 4287 Atom 1.0 Specifications", () => {
   it("should generate valid Atom feed structure with required elements", () => {
     const sampleFeed = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
-  <title type="text">Natspaper</title>
+  <title type="text">NikaNats</title>
   <id>https://natspaper.vercel.app/en/atom.xml</id>
   <updated>2026-03-15T10:00:00Z</updated>
   <link rel="self" type="application/atom+xml" href="https://natspaper.vercel.app/en/atom.xml" />

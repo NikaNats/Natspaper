@@ -1,5 +1,5 @@
 /**
- * Natspaper theme toggle.
+ * NikaNats theme toggle.
  * Bundled by Astro from ThemeManager.astro (module script, runs after the
  * document is parsed), so it ships minified with a content hash.
  */

@@ -12,6 +12,7 @@ const { getIndexableLocales, getPostAlternateLocales } = await import(
   "@/utils/seo/locales"
 );
 
+const site = new URL("https://blog.example/");
 const PAST = new Date("2025-01-01T00:00:00Z");
 
 describe("getIndexableLocales", () => {
@@ -48,15 +49,23 @@ describe("getPostAlternateLocales", () => {
   });
 
   it("lists every locale the post exists in natively", async () => {
-    expect(await getPostAlternateLocales("en/shared")).toEqual(["en", "ka"]);
-    expect(await getPostAlternateLocales("shared")).toEqual(["en", "ka"]);
+    expect(await getPostAlternateLocales("en/shared", site)).toEqual(["en", "ka"]);
+    expect(await getPostAlternateLocales("shared", site)).toEqual(["en", "ka"]);
+  });
+
+  it("excludes a cross-post from both editions' alternates", async () => {
+    posts[0].data.canonicalURL = "https://original.example/en/posts/shared/";
+    posts[1].data.canonicalURL = "https://blog.example/ka/posts/shared/";
+    for (const id of ["en/shared", "ka/shared"]) {
+      expect(await getPostAlternateLocales(id, site)).toEqual(["ka"]);
+    }
   });
 
   it("returns a single locale for an untranslated post", async () => {
-    expect(await getPostAlternateLocales("english-only")).toEqual(["en"]);
+    expect(await getPostAlternateLocales("english-only", site)).toEqual(["en"]);
   });
 
   it("returns nothing for an unknown slug", async () => {
-    expect(await getPostAlternateLocales("missing")).toEqual([]);
+    expect(await getPostAlternateLocales("missing", site)).toEqual([]);
   });
 });

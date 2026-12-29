@@ -2,7 +2,7 @@
 applyTo: "**/*.ts"
 ---
 
-# TypeScript Standards — Natspaper
+# TypeScript Standards — NikaNats
 
 ## Type System
 

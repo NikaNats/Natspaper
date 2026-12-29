@@ -1,4 +1,4 @@
-# 🚀 Deployment Guide: Natspaper
+# 🚀 Deployment Guide: NikaNats
 
 **Objective:** Deploy the performance-optimized Astro blog to Vercel Production.  
 **Target Metrics:** Lighthouse 100, FCP < 2s, LCP < 2.5s.

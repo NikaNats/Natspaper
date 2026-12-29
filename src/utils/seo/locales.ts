@@ -14,7 +14,7 @@
  */
 import { DEFAULT_LANG, SUPPORTED_LANGS, type Lang } from "@/i18n/config";
 import { PostRepository } from "@/utils/post/repository";
-import { getPostLocale, getPostSlug } from "@/utils/post/postUrl";
+import { getPostLocale, getPostSlug, getPostUrl } from "@/utils/post/postUrl";
 
 /** Locales with at least one published native post; the default always. */
 export async function getIndexableLocales(): Promise<Lang[]> {
@@ -27,15 +27,25 @@ export async function getIndexableLocales(): Promise<Lang[]> {
   return SUPPORTED_LANGS.filter(lang => withContent.has(lang));
 }
 
-/** Locales in which this post exists as a native (non-fallback) entry. */
-export async function getPostAlternateLocales(slug: string): Promise<Lang[]> {
+/** Only native translations whose canonical URL points back to the local page. */
+export async function getPostAlternateLocales(
+  slug: string,
+  site: URL
+): Promise<Lang[]> {
   const posts = await PostRepository.getSorted();
   const bare = getPostSlug(slug);
   const locales = new Set<Lang>();
   for (const post of posts) {
     if (getPostSlug(post.id) !== bare) continue;
     const locale = getPostLocale(post.id);
-    if (locale) locales.add(locale);
+    if (!locale) continue;
+    const canonical = post.data.canonicalURL;
+    if (
+      canonical &&
+      canonical !== new URL(getPostUrl(locale, bare) + "/", site).href
+    )
+      continue;
+    locales.add(locale);
   }
   return SUPPORTED_LANGS.filter(lang => locales.has(lang));
 }

@@ -2,7 +2,7 @@
 applyTo: "tests/**"
 ---
 
-# Testing Standards — Natspaper
+# Testing Standards — NikaNats
 
 ## Stack
 

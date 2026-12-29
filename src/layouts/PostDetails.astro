@@ -75,7 +75,7 @@ const sourceLocale: Lang =
 const ogImage = resolveOgImageUrl(
   initOgImage,
   post.slug,
-  Astro.url.origin,
+  Astro.site?.origin ?? SITE.website,
   sourceLocale
 );
 
@@ -181,7 +181,10 @@ const canonicalURL =
     ? new URL(`${getPostUrl(originalLocale, post.slug)}/`, SITE.website).href
     : frontmatterCanonical;
 // hreflang: only locales where this post exists natively.
-const alternateLocales = await getPostAlternateLocales(post.slug);
+const alternateLocales = await getPostAlternateLocales(
+  post.slug,
+  Astro.site ?? Astro.url
+);
 
 // Chrome language (UI) vs body language (document semantics), as canonical
 // BCP 47 tags from the i18n config (single source of truth for new locales).

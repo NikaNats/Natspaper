@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240" font-family="monospace" font-size="30" text-anchor="middle" fill="#171717">
+  <title>Raft · A B | C D E</title>
+  <rect width="720" height="240" fill="#F5F3EE"/>
+  <g fill="none" stroke-width="3">
+    <rect x="24" y="24" width="248" height="192" rx="12" stroke="#171717" stroke-dasharray="9 8"/>
+    <rect x="328" y="24" width="368" height="192" rx="12" stroke="#345D9D"/>
+    <path d="M88 106H208 M392 106H632" stroke="#171717"/>
+  </g>
+
+    <circle cx="88" cy="106" r="34" fill="#F5F3EE" stroke="#171717" stroke-width="2"/>
+    <text x="88" y="116" fill="#171717">A</text>
+    <circle cx="208" cy="106" r="34" fill="#F5F3EE" stroke="#171717" stroke-width="2"/>
+    <text x="208" y="116" fill="#171717">B</text>
+    <circle cx="392" cy="106" r="34" fill="#345D9D" stroke="#345D9D" stroke-width="2"/>
+    <text x="392" y="116" fill="#F5F3EE">C</text>
+    <circle cx="512" cy="106" r="34" fill="#345D9D" stroke="#345D9D" stroke-width="2"/>
+    <text x="512" y="116" fill="#F5F3EE">D</text>
+    <circle cx="632" cy="106" r="34" fill="#345D9D" stroke="#345D9D" stroke-width="2"/>
+    <text x="632" y="116" fill="#F5F3EE">E</text>
+  <text x="148" y="188">2 &lt; 3</text>
+  <text x="512" y="188" fill="#345D9D">3 ≥ 3</text>
+</svg>

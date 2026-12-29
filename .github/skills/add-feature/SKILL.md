@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Feature Implementation Workflow
 
-Use this prompt when adding a new feature to Natspaper.
+Use this prompt when adding a new feature to NikaNats.
 
 ## Phase 1 — Design (Before Writing Code)
 

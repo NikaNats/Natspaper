@@ -1,4 +1,5 @@
 ---
+import { brand } from "@/brand.mjs";
 import type { GetStaticPaths } from "astro";
 import { PostRepository } from "@/utils/post/repository";
 import Layout from "@/layouts/Layout.astro";
@@ -46,27 +47,17 @@ const socials = getSocials();
 const homeContentByLocale: Record<
   Lang,
   {
-    role: string;
-    intro: string[];
     selected: string;
     allPosts: string;
     photoAlt: string;
   }
 > = {
   en: {
-    role: "Software engineer and former physicist",
-    intro: [
-      "I write about software architecture, physics, philosophy and cognition.",
-    ],
     selected: "Selected writing",
     allPosts: "All posts",
     photoAlt: "Portrait of Nika Natsvlishvili",
   },
   ka: {
-    role: "პროგრამული ინჟინერი და ყოფილი ფიზიკოსი",
-    intro: [
-      "ვწერ პროგრამულ არქიტექტურაზე, ფიზიკაზე, ფილოსოფიასა და შემეცნებაზე.",
-    ],
     selected: "რჩეული სტატიები",
     allPosts: "ყველა სტატია",
     photoAlt: "ნიკა ნაცვლიშვილის პორტრეტი",
@@ -84,9 +75,9 @@ const content = homeContentByLocale[locale];
     class="home mx-auto w-full max-w-app px-4"
   >
     <Hero
-      name={locale === "ka" ? "ნიკა ნაცვლიშვილი" : "Nika Natsvlishvili"}
-      role={content.role}
-      intro={content.intro}
+      name={brand[locale].name}
+      role={brand[locale].role}
+      intro={[brand[locale].intro]}
       profileImage={profilePic}
       profileAlt={content.photoAlt}
     >
@@ -112,6 +103,7 @@ const content = homeContentByLocale[locale];
         <ul class="home__posts">
           {selectedPosts.map(({ post, isFallback, originalLocale }) => (
             <PostListItem
+              divided={false}
               title={post.data.title}
               description={post.data.summary ?? post.data.description}
               pubDatetime={post.data.pubDatetime}
@@ -119,7 +111,6 @@ const content = homeContentByLocale[locale];
               slug={getPostSlug(post.id)}
               isFallback={isFallback}
               originalLocale={originalLocale}
-              divided={false}
             />
           ))}
         </ul>
@@ -131,10 +122,47 @@ const content = homeContentByLocale[locale];
 
 <style>
   .home {
-    padding-block: clamp(1.5rem, 5vh, 3rem) clamp(2rem, 6vh, 4rem);
+    /* The root increases from 16 to 18px at 768px. Keep the home scale
+       consistent across that breakpoint while respecting user font sizes. */
+    font-size: 1rem;
+    padding-block: clamp(24px, 4vw, 42px) clamp(2rem, 6vh, 4rem);
   }
 
-  /* Socials sit beside the CTA, left-aligned, slightly quieter. */
+  @media (min-width: 768px) {
+    .home {
+      font-size: 0.888889rem;
+    }
+  }
+
+  .home :global(.hero__identity) {
+    gap: 19px;
+  }
+
+  .home :global(.hero__image) {
+    width: 82px;
+    height: 82px;
+    border-radius: 22%;
+  }
+
+  .home :global(.hero__name) {
+    font-size: clamp(1.625em, 6.4vw, 2.4375em);
+    letter-spacing: -0.035em;
+    line-height: 1.24;
+  }
+
+  .home :global(.hero__role) {
+    margin-top: 4px;
+    font-size: 1.0625em;
+    font-weight: 400;
+  }
+
+  .home :global(#hero .hero__intro) {
+    margin-block-start: 24px;
+    max-width: 555px;
+    font-size: 1.125em;
+    line-height: 1.65;
+  }
+
   .home__socials :global(> div) {
     justify-content: flex-start;
     gap: 0.25rem;
@@ -151,7 +179,7 @@ const content = homeContentByLocale[locale];
   .home__section {
     max-width: none;
     padding-inline: 0;
-    margin-block-start: clamp(2.5rem, 6vh, 3.25rem);
+    margin-block-start: clamp(32px, 5vw, 50px);
   }
 
   .home__section-head {
@@ -159,27 +187,19 @@ const content = homeContentByLocale[locale];
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    margin-block-end: 0.75rem;
+    flex-wrap: wrap;
+    padding-block-end: 13px;
   }
 
   .home__section-title {
     margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-secondary);
-  }
-
-  :global(html:lang(ka)) .home__section-title {
-    /* Georgian has no case: tracking alone reads as a label. */
-    text-transform: none;
-    letter-spacing: 0.02em;
-    font-size: 0.875rem;
+    font-size: 0.9375em;
+    font-weight: 700;
+    color: var(--color-foreground);
   }
 
   .home__more {
-    font-size: 0.875rem;
+    font-size: 0.8125em;
     color: var(--color-text-secondary);
     text-decoration: none;
     white-space: nowrap;
@@ -194,9 +214,52 @@ const content = homeContentByLocale[locale];
     padding: 0;
   }
 
-  /* Rows are grouped by whitespace alone, so give each one more air. */
-  .home__posts :global(.post-row--plain .post-row__link) {
-    padding-block: 1.125rem;
+  .home__posts :global(.post-row__link) {
+    grid-template-columns: 1fr;
+    row-gap: 5px;
+    padding-block: 20px;
+  }
+
+  .home__posts :global(.post-row__meta) {
+    grid-area: 1 / 1;
+    padding: 0;
+    font-size: 0.8125em;
+  }
+
+  .home__posts :global(.post-row__title) {
+    font-size: 1.375em;
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -0.022em;
+    text-wrap: pretty;
+  }
+
+  .home__posts :global(.post-row__desc) {
+    font-size: 0.9375em;
+    line-height: 1.55;
+    display: block;
+  }
+
+  @media (max-width: 670px) {
+    .home :global(.hero__identity) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .home :global(.hero__identity .hero__image) {
+      width: 62px;
+      height: 62px;
+    }
+    .home :global(.hero__name) {
+      font-size: clamp(1.5em, 7.65vw, 2.4375em);
+    }
+    .home :global(#hero .hero__intro) {
+      margin-block-start: 17px;
+      font-size: 1.0625em;
+    }
+    .home__posts :global(.post-row__title) {
+      font-size: 1.3125em;
+    }
   }
 </style>
 

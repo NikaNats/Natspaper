@@ -1,4 +1,5 @@
 ---
+import { cardPath, descriptionFor } from "@/brand.mjs";
 import { SITE, FEATURES, SOCIALS } from "@/config";
 import "@/styles/global.css";
 import { getI18n, type Lang, LOCALE_CODES } from "@/i18n";
@@ -68,8 +69,8 @@ const {
   title = SITE.title,
   author = SITE.author,
   profile = SITE.profile,
-  description = SITE.desc,
-  ogImage = SITE.ogImage ? `/${SITE.ogImage}` : "/og.png",
+  description = descriptionFor(currentLocale),
+  ogImage = cardPath(currentLocale),
   canonicalURL = new URL(Astro.url.pathname, Astro.url),
   pubDatetime,
   modDatetime,
@@ -90,7 +91,7 @@ const noindex = noindexProp || !indexableLocales.includes(currentLocale);
 const alternateLocales = alternateLocalesProp ?? indexableLocales;
 
 // Build social image URL
-const siteUrl = Astro.url.origin;
+const siteUrl = Astro.site?.origin ?? Astro.url.origin;
 const socialImageURL = new URL(ogImage, siteUrl);
 const pageUrl = canonicalURL.toString();
 
@@ -171,7 +172,9 @@ if (isBlogPost && pubDatetime) {
     <meta name="text-scale" content="scale" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" sizes="any" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- Fonts loaded via @fontsource imports in script above -->
 

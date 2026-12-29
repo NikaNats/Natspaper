@@ -146,7 +146,7 @@ export const ui = {
     // Navigation - fully Georgian
     "nav.posts": "სტატიები",
     "nav.tags": "თემები",
-    "nav.about": "შესახებ",
+    "nav.about": "ჩემ შესახებ",
     "nav.archives": "არქივი",
     "nav.openMenu": "მენიუს გახსნა",
     "nav.closeMenu": "მენიუს დახურვა",

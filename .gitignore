@@ -1,6 +1,11 @@
 # build output
 dist/
 
+# Local branding exports and screenshots
+/NikaNats-11/
+/NikaNats-11.zip
+/NN-views/
+
 # generated types
 .astro/
 

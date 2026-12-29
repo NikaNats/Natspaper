@@ -5,6 +5,8 @@
  * WCAG 3.0 candidate method) alongside the legacy WCAG 2.x baseline.
  */
 import type { GetStaticPaths } from "astro";
+import { FEATURES } from "@/config";
+import { brand } from "@/brand.mjs";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/layout/Header.astro";
 import Footer from "@/components/layout/Footer.astro";
@@ -14,6 +16,7 @@ import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
 import type { Lang } from "@/i18n";
 
 export const getStaticPaths = (() => {
+  if (!FEATURES.showAccessibilityStatement) return [];
   return SUPPORTED_LANGS.map(locale => ({
     params: { locale },
   }));
@@ -37,14 +40,12 @@ const contentByLocale: Record<
 > = {
   en: {
     title: "Accessibility Statement",
-    description:
-      "How Natspaper evaluates visual contrast: APCA 0.0.98G-4g and the APCA Readability Criterion, alongside WCAG 2.2 AA.",
+    description: `How ${brand.site} evaluates visual contrast: APCA 0.0.98G-4g and the APCA Readability Criterion, alongside WCAG 2.2 AA.`,
     pageTitle: "Accessibility & Visual Contrast",
   },
   ka: {
     title: "ხელმისაწვდომობის განცხადება",
-    description:
-      "როგორ აფასებს Natspaper ვიზუალურ კონტრასტს: APCA 0.0.98G-4g და APCA Readability Criterion, WCAG 2.2 AA-სთან ერთად.",
+    description: `როგორ აფასებს ${brand.site} ვიზუალურ კონტრასტს: APCA 0.0.98G-4g და APCA Readability Criterion, WCAG 2.2 AA-სთან ერთად.`,
     pageTitle: "ხელმისაწვდომობა და ვიზუალური კონტრასტი",
   },
 };

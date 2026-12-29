@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # SEO & i18n Audit
 
-Perform a comprehensive SEO and i18n audit of the Natspaper blog.
+Perform a comprehensive SEO and i18n audit of the NikaNats blog.
 
 ## Part 1 — i18n Completeness
 

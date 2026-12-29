@@ -1,6 +1,6 @@
 <div align="center">
 
-# NatsPaper
+# NikaNats
 
 **A bilingual, research-grade writing platform built with Astro and TypeScript.**
 
@@ -18,7 +18,7 @@ accessible, statically generated pages.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/screenshot-home-dark.webp">
-  <img alt="The NatsPaper home page: author introduction, social links and a list of selected writing." src="./.github/assets/screenshot-home-light.webp" width="880">
+  <img alt="The NikaNats home page: author introduction, social links and a list of selected writing." src="./.github/assets/screenshot-home-light.webp" width="880">
 </picture>
 
 </div>

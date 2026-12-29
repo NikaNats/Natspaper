@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # New Component Scaffold
 
-You are creating a new Astro component for Natspaper.
+You are creating a new Astro component for NikaNats.
 
 ## Required Information
 

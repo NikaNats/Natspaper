@@ -8,7 +8,7 @@
 
 ## Security Architecture
 
-Natspaper implements defense-in-depth with multiple security layers:
+NikaNats implements defense-in-depth with multiple security layers:
 
 ### Content Security Policy (CSP)
 
@@ -63,7 +63,7 @@ precomputed, and any hash in the directive would make browsers ignore
 
 ### Transport Security (RFC 6797 HSTS)
 
-Natspaper strictly enforces HTTP Strict Transport Security:
+NikaNats strictly enforces HTTP Strict Transport Security:
 
 - **Header**: `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
 - **Duration**: 2 Years (`63,072,000` seconds)

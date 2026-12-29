@@ -1,4 +1,4 @@
-# Natspaper — AI Coding Agent Instructions
+# NikaNats — AI Coding Agent Instructions
 
 **Stack**: Astro 7.4 (100 % SSG) · TypeScript 6 strict · Tailwind CSS 4.3 · Vitest 5 + Playwright · pnpm 12 (Node 26)
 

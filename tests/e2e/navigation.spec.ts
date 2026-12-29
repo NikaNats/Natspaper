@@ -23,7 +23,7 @@ async function openMobileMenuIfNeeded(page: Page) {
 
 test('homepage loads and navigates to blog', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/Natspaper/i);
+  await expect(page).toHaveTitle(/NikaNats/i);
   
   // Wait for standard locale redirect
   await page.waitForURL(/\/en\/?/);
