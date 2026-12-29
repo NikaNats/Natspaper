@@ -130,6 +130,8 @@ jobs:
       - name: Build project
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          # Wins over a SITE_WEBSITE left in the pulled Vercel environment.
+          SITE_WEBSITE: https://nikanats.vercel.app
         run: vercel build --prod --token=$VERCEL_TOKEN
 
       # Belt and braces for the CSP gate in `verify`: if this build produced
