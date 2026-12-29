@@ -53,6 +53,8 @@ Run pnpm build followed by node scripts/export-brand.mjs to regenerate the local
 
 ## Proposed domain and contact
 
+The live site is `https://nikanats.vercel.app`.
+
 Proposed domain and mailbox are `nikanats.com` and `hello@nikanats.com`. Availability, pricing and ownership are unverified. Keep the current address until the chosen mailbox can send and receive test messages. Update the mail link in `src/config.ts` and inspect both feeds after the change.
 
 ## Verification and release order

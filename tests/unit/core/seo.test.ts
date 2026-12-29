@@ -19,8 +19,8 @@ describe('SEO Utilities', () => {
         }
       });
 
-      const siteUrl = 'https://natspaper.vercel.app';
-      const postUrl = 'https://natspaper.vercel.app/posts/test-post';
+      const siteUrl = 'https://nikanats.vercel.app';
+      const postUrl = 'https://nikanats.vercel.app/posts/test-post';
 
       const structuredData = generatePostStructuredData(post, siteUrl, postUrl, 'en');
 
@@ -63,9 +63,9 @@ describe('SEO Utilities', () => {
         }
       });
 
-      const siteUrl = 'https://natspaper.vercel.app';
+      const siteUrl = 'https://nikanats.vercel.app';
 
-      const structuredData = generatePostStructuredData(post, siteUrl, 'https://natspaper.vercel.app/post', 'en');
+      const structuredData = generatePostStructuredData(post, siteUrl, 'https://nikanats.vercel.app/post', 'en');
 
       expect(structuredData.image).toBeDefined();
       if (structuredData.image) {
@@ -92,19 +92,19 @@ describe('SEO Utilities', () => {
         }
       });
 
-      const siteUrl = 'https://natspaper.vercel.app';
+      const siteUrl = 'https://nikanats.vercel.app';
 
-      const structuredData = generatePostStructuredData(post, siteUrl, 'https://natspaper.vercel.app/post', 'en');
+      const structuredData = generatePostStructuredData(post, siteUrl, 'https://nikanats.vercel.app/post', 'en');
 
       expect(structuredData.image).toBeDefined();
       if (structuredData.image) {
-        expect(structuredData.image.url).toBe('https://natspaper.vercel.app/images/og.png');
+        expect(structuredData.image.url).toBe('https://nikanats.vercel.app/images/og.png');
       }
     });
   });
 
   describe('resolveOgImageUrl', () => {
-    const siteUrl = 'https://natspaper.vercel.app';
+    const siteUrl = 'https://nikanats.vercel.app';
 
     it('should resolve remote OG image URL', () => {
       const ogImage = 'https://example.com/og.jpg';
@@ -117,7 +117,7 @@ describe('SEO Utilities', () => {
       const ogImage = { src: '/images/og.png' };
       const result = resolveOgImageUrl(ogImage, 'test-post', siteUrl, 'en');
 
-      expect(result).toBe('https://natspaper.vercel.app/images/og.png');
+      expect(result).toBe('https://nikanats.vercel.app/images/og.png');
     });
 
     it('should generate dynamic OG image when enabled and no explicit image provided', () => {
@@ -125,13 +125,13 @@ describe('SEO Utilities', () => {
       const result = resolveOgImageUrl(undefined, 'test-post', siteUrl, 'en');
 
       // Should return the dynamic OG image path matching the static route
-      expect(result).toBe('https://natspaper.vercel.app/en/posts/test-post.png');
+      expect(result).toBe('https://nikanats.vercel.app/en/posts/test-post.png');
     });
 
     it('should handle locale-prefixed slugs in dynamic path', () => {
       const result = resolveOgImageUrl(undefined, 'ka/test-post', siteUrl, 'en');
 
-      expect(result).toBe('https://natspaper.vercel.app/en/posts/test-post.png');
+      expect(result).toBe('https://nikanats.vercel.app/en/posts/test-post.png');
     });
   });
 
@@ -140,7 +140,7 @@ describe('SEO Utilities', () => {
       const metaTags = {
         title: 'Nika Natsvlishvili',
         description: '.NET Developer | Software Engineer',
-        canonical: 'https://natspaper.vercel.app/',
+        canonical: 'https://nikanats.vercel.app/',
         ogType: 'website',
         ogImage: 'og-default.jpg',
         twitterCard: 'summary_large_image',
@@ -158,7 +158,7 @@ describe('SEO Utilities', () => {
       const postMetaTags = {
         title: 'Blog Post Title',
         description: 'Post description',
-        canonical: 'https://natspaper.vercel.app/posts/blog-post-title/',
+        canonical: 'https://nikanats.vercel.app/posts/blog-post-title/',
         ogType: 'article',
         ogImage: '/posts/blog-post-title/index.png',
         publishedTime: '2025-01-15T10:00:00.000Z',

@@ -81,7 +81,7 @@ export function isSafeUrl(url: string): boolean {
 
   // 3. Protocol Validation
   try {
-    const urlObj = new URL(sanitizedInput, "https://natspaper.vercel.app");
+    const urlObj = new URL(sanitizedInput, "https://nikanats.vercel.app");
     return ALLOWED_PROTOCOLS.has(urlObj.protocol);
   } catch {
     // Any parsing error results in a rejection

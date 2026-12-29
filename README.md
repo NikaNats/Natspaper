@@ -7,7 +7,7 @@
 Essays on software architecture, physics, philosophy and cognition, published as fast,
 accessible, statically generated pages.
 
-[**Read the site →**](https://natspaper.vercel.app/)
+[**Read the site →**](https://nikanats.vercel.app/)
 
 [![CI](https://github.com/NikaNats/Natspaper/actions/workflows/ci.yml/badge.svg)](https://github.com/NikaNats/Natspaper/actions/workflows/ci.yml)
 [![Deploy](https://github.com/NikaNats/Natspaper/actions/workflows/cd-deploy.yml/badge.svg)](https://github.com/NikaNats/Natspaper/actions/workflows/cd-deploy.yml)
@@ -113,15 +113,15 @@ Environment variables are declared and validated at build time by Astro's native
 [`config/env.ts`](./config/env.ts). Copy
 [`.env.example`](./.env.example) to `.env.local` to override them.
 
-| Variable                           | Purpose                                               | Default                        |
-| :--------------------------------- | :---------------------------------------------------- | :----------------------------- |
-| `SITE_WEBSITE`                     | Production URL for canonical links, sitemap and feeds | `https://natspaper.vercel.app` |
-| `PUBLIC_GOOGLE_SITE_VERIFICATION`  | Google Search Console verification token              | unset                          |
-| `PUBLIC_GISCUS_REPO`               | Repository for Giscus comments (`owner/repo`)         | unset (comments off)           |
-| `PUBLIC_GISCUS_REPO_ID`            | Giscus repository id                                  | unset                          |
-| `PUBLIC_GISCUS_CATEGORY`           | Discussions category name                             | unset                          |
-| `PUBLIC_GISCUS_CATEGORY_ID`        | Discussions category id                               | unset                          |
-| `BUILD_VERSION`, `BUILD_TIMESTAMP` | Optional build metadata                               | unset                          |
+| Variable                           | Purpose                                               | Default                       |
+| :--------------------------------- | :---------------------------------------------------- | :---------------------------- |
+| `SITE_WEBSITE`                     | Production URL for canonical links, sitemap and feeds | `https://nikanats.vercel.app` |
+| `PUBLIC_GOOGLE_SITE_VERIFICATION`  | Google Search Console verification token              | unset                         |
+| `PUBLIC_GISCUS_REPO`               | Repository for Giscus comments (`owner/repo`)         | unset (comments off)          |
+| `PUBLIC_GISCUS_REPO_ID`            | Giscus repository id                                  | unset                         |
+| `PUBLIC_GISCUS_CATEGORY`           | Discussions category name                             | unset                         |
+| `PUBLIC_GISCUS_CATEGORY_ID`        | Discussions category id                               | unset                         |
+| `BUILD_VERSION`, `BUILD_TIMESTAMP` | Optional build metadata                               | unset                         |
 
 ## Writing a post
 
