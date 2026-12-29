@@ -74,7 +74,9 @@ for (const file of readdirSync("dist", { recursive: true })) {
     assert.doesNotMatch(
       output
         .replaceAll("natspaper.vercel.app", "")
-        .replaceAll("github.com/NikaNats/Natspaper/", ""),
+        .replaceAll("github.com/NikaNats/Natspaper/", "")
+        // Present only when comments are configured, as in production.
+        .replaceAll(/data-giscus-repo="NikaNats\/Natspaper"/gi, ""),
       /natspaper/i,
       file
     );
