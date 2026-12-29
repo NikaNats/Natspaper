@@ -951,7 +951,7 @@ Web performance optimization is an ongoing process that requires monitoring, tes
   });
 
   describe("OG Image Resolution", () => {
-    const siteUrl = 'https://natspaper.vercel.app';
+    const siteUrl = 'https://nikanats.vercel.app';
 
     it("should resolve remote OG image URL", () => {
       const ogImage = 'https://example.com/og.jpg';
@@ -964,14 +964,14 @@ Web performance optimization is an ongoing process that requires monitoring, tes
       const ogImage = { src: '/images/og.png' };
       const result = resolveOgImageUrl(ogImage, 'test-post', siteUrl, 'en');
 
-      expect(result).toBe('https://natspaper.vercel.app/images/og.png');
+      expect(result).toBe('https://nikanats.vercel.app/images/og.png');
     });
 
     it("should generate dynamic OG image matching the static route contract", () => {
       // This test assumes FEATURES.dynamicOgImage is true
       const result = resolveOgImageUrl(undefined, 'test-post', siteUrl, 'en');
 
-      expect(result).toBe('https://natspaper.vercel.app/en/posts/test-post.png');
+      expect(result).toBe('https://nikanats.vercel.app/en/posts/test-post.png');
     });
 
     it("should return undefined when no OG image is available", () => {

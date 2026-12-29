@@ -55,5 +55,5 @@ jobs:
       - name: Check schedule and deploy
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SITE_URL: https://natspaper.vercel.app
+          SITE_URL: https://nikanats.vercel.app
         run: node scripts/scheduled-publish.ts

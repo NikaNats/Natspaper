@@ -17,7 +17,7 @@ import { SCHEDULED_POST_MARGIN_MS } from "./utils/post/schedule";
 
 // 1. Site Identity & Metadata
 export const SITE: SiteConfig = {
-  website: "https://natspaper.vercel.app/", // Your production URL
+  website: "https://nikanats.vercel.app/", // Your production URL
   title: brand.site,
   desc: descriptionFor("en"),
   author: brand.en.name,

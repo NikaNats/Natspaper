@@ -72,7 +72,7 @@ User-agent: Googlebot
 Allow: /en/
 Disallow: /private/
 
-Sitemap: https://natspaper.vercel.app/sitemap-index.xml
+Sitemap: https://nikanats.vercel.app/sitemap-index.xml
     `.trim();
 
     const { errors, hasSitemap } = parseAndValidateRobotsTxt(sampleRobots);
