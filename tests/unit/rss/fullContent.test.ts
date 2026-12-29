@@ -17,9 +17,20 @@ const ORIGIN = "https://example.com";
 const POST = `${ORIGIN}/en/posts/a/`;
 
 describe("makePortable", () => {
-  it("removes scripts, styles and buttons", () => {
-    const html =
-      "<p>a</p><script>alert(1)</script><style>p{}</style><button>Copy</button>";
+  it.each([
+    [
+      "scripts, styles and buttons",
+      "<p>a</p><script>alert(1)</script><style>p{}</style><button>Copy</button>",
+    ],
+    [
+      "elements whose end tag has whitespace, attributes or another case",
+      "<p>a</p><script>x()</script ><SCRIPT>y()</SCRIPT foo><style>p{}</style\n>",
+    ],
+    [
+      "a script spliced back together by a previous removal",
+      "<p>a</p><scr<script></script>ipt>alert(1)</script>",
+    ],
+  ])("removes %s", (_case, html) => {
     expect(makePortable(html, POST, ORIGIN)).toBe("<p>a</p>");
   });
 
