@@ -135,7 +135,7 @@ describe("StructuredData", () => {
       props: { data: { "@type": "Article", headline: "</script><b>x</b>" } },
     });
     expect(html).not.toContain("</script><b>");
-    const json = html.match(/<script[^>]*>(.*)<\/script>/s)![1]!;
+    const json = html.match(/<script\b[^>]*>(.*)<\/script\b[^>]*>/is)![1]!;
     expect(JSON.parse(json)).toEqual({
       "@type": "Article",
       headline: "</script><b>x</b>",

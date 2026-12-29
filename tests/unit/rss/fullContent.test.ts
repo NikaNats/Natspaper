@@ -23,6 +23,17 @@ describe("makePortable", () => {
     expect(makePortable(html, POST, ORIGIN)).toBe("<p>a</p>");
   });
 
+  it("removes elements whose end tag has whitespace, attributes or another case", () => {
+    const html =
+      "<p>a</p><script>x()</script ><SCRIPT>y()</SCRIPT foo><style>p{}</style\n>";
+    expect(makePortable(html, POST, ORIGIN)).toBe("<p>a</p>");
+  });
+
+  it("removes a script spliced back together by a previous removal", () => {
+    const html = "<p>a</p><scr<script></script>ipt>alert(1)</script>";
+    expect(makePortable(html, POST, ORIGIN)).toBe("<p>a</p>");
+  });
+
   it("makes root-relative href and src absolute", () => {
     const html = '<a href="/en/tags/x/">t</a><img src="/_astro/i.webp">';
     expect(makePortable(html, POST, ORIGIN)).toBe(
