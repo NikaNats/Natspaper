@@ -70,11 +70,12 @@ for (const file of readdirSync("dist", { recursive: true })) {
   if (/\.(html|xml|webmanifest|txt|md|svg)$/i.test(file)) {
     const output = read(file).toString();
     assert.doesNotMatch(output, templateTraces, file);
-    // Hosting and repository identifiers remain stable until external migration.
+    // Repository identifiers remain stable until the repository is renamed.
     assert.doesNotMatch(
       output
-        .replaceAll("natspaper.vercel.app", "")
-        .replaceAll("github.com/NikaNats/Natspaper/", ""),
+        .replaceAll("github.com/NikaNats/Natspaper/", "")
+        // Present only when comments are configured, as in production.
+        .replaceAll(/data-giscus-repo="NikaNats\/Natspaper"/gi, ""),
       /natspaper/i,
       file
     );

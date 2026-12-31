@@ -44,7 +44,7 @@ jobs:
       - name: Production Build
         run: pnpm run build:prod
         env:
-          SITE_WEBSITE: https://natspaper.vercel.app
+          SITE_WEBSITE: https://nikanats.vercel.app
 
       - name: Regenerate Screenshots
         run: pnpm exec playwright test --project visual-desktop --project visual-mobile-safari --update-snapshots=changed

@@ -30,10 +30,7 @@ export function makePortable(
   origin: string
 ): string {
   return (
-    html
-      .replace(/<script\b[\s\S]*?<\/script>/gi, "")
-      .replace(/<style\b[\s\S]*?<\/style>/gi, "")
-      .replace(/<button\b[\s\S]*?<\/button>/gi, "")
+    stripElements(html)
       // srcset: every candidate URL
       .replace(/\ssrcset="([^"]*)"/gi, (_m, set: string) => {
         const abs = set
@@ -45,4 +42,29 @@ export function makePortable(
       .replace(/\s(href|src)="\/(?!\/)([^"]*)"/gi, ` $1="${origin}/$2"`)
       .replace(/\shref="#([^"]*)"/gi, ` href="${postUrl}#$1"`)
   );
+}
+
+// Whole elements removed from feed HTML. End tags may carry whitespace or junk
+// before ">" (`</script >`, `</script foo>`), which browsers still accept.
+const STRIPPED_ELEMENTS = [
+  /<script\b[\s\S]*?<\/script\b[^>]*>/gi,
+  /<style\b[\s\S]*?<\/style\b[^>]*>/gi,
+  /<button\b[\s\S]*?<\/button\b[^>]*>/gi,
+];
+
+/**
+ * Removes script, style and button elements, repeating until nothing changes:
+ * a single pass can splice a new tag together out of the pieces around a
+ * removed one (`<scr<script></script>ipt>`).
+ */
+function stripElements(html: string): string {
+  let previous: string;
+  let current = html;
+  do {
+    previous = current;
+    for (const pattern of STRIPPED_ELEMENTS) {
+      current = current.replace(pattern, "");
+    }
+  } while (current !== previous);
+  return current;
 }

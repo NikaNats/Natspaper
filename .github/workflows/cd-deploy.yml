@@ -74,7 +74,7 @@ jobs:
       - name: Production build
         run: pnpm run build:prod
         env:
-          SITE_WEBSITE: https://natspaper.vercel.app
+          SITE_WEBSITE: https://nikanats.vercel.app
 
       # `vercel build` reads vercel.json (headers incl. CSP) when it starts,
       # but the build regenerates the CSP hashes at the end. A stale committed
@@ -95,7 +95,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: production
-      url: https://natspaper.vercel.app
+      url: https://nikanats.vercel.app
 
     steps:
       - name: Checkout
@@ -130,6 +130,8 @@ jobs:
       - name: Build project
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          # Wins over a SITE_WEBSITE left in the pulled Vercel environment.
+          SITE_WEBSITE: https://nikanats.vercel.app
         run: vercel build --prod --token=$VERCEL_TOKEN
 
       # Belt and braces for the CSP gate in `verify`: if this build produced
@@ -171,7 +173,7 @@ jobs:
           }
 
           FAILED=0
-          BASE="https://natspaper.vercel.app"
+          BASE="https://nikanats.vercel.app"
 
           for page in /en/ /en/posts /en/tags /en/archives \
                       /ka/ /ka/posts /ka/tags \

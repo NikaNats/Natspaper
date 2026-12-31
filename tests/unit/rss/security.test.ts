@@ -38,7 +38,7 @@ describe("Security: URL Sanitization", () => {
 
   it("should allow safe protocols and relative paths", () => {
     const safeUrls = [
-      "https://natspaper.vercel.app/posts/system-design",
+      "https://nikanats.vercel.app/posts/system-design",
       "http://example.com",
       "mailto:nika@example.com",
       "/ka/archives",

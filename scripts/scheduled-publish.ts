@@ -37,7 +37,7 @@ const DEPLOY_WORKFLOW = "cd-deploy.yml";
 const DRY_RUN = process.argv.includes("--dry-run");
 
 const env = {
-  siteUrl: process.env.SITE_URL ?? "https://natspaper.vercel.app",
+  siteUrl: process.env.SITE_URL ?? "https://nikanats.vercel.app",
   token: process.env.GITHUB_TOKEN,
   repo: process.env.GITHUB_REPOSITORY,
   ref: process.env.GITHUB_REF_NAME ?? "master",

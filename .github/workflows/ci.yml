@@ -200,7 +200,7 @@ jobs:
       - name: Build Project (Production Mode)
         run: pnpm run build:prod
         env:
-          SITE_WEBSITE: https://natspaper.vercel.app
+          SITE_WEBSITE: https://nikanats.vercel.app
 
       # CSP drift guard: build:prod regenerates vercel.json hashes from the
       # built HTML. If they differ from the committed file, production would
