@@ -6,20 +6,21 @@ overrides:
   rollup: ">=4.59.0"
   h3: ">=1.15.6"
   svgo: ">=4.1.0"
-  js-yaml: "4.3.2"
+  js-yaml: "4.3.3"
   fflate: ">=0.7.5"
   fast-xml-parser: ">=5.10.1"
-  # 2026 tar advisories (symlink-escape / DoS): patched in >=8.0.2; the
-  # previous >=7.5.19 floor predates them. Build-time only (@vercel/nft >
+  # 2026 tar advisories (symlink-escape / DoS, Windows drive-root
+  # preservePaths bypass): patched in >=8.2.1. Build-time only (@vercel/nft >
   # @mapbox/node-pre-gyp), but a malicious archive during install/build
   # should not be able to escape the extraction directory.
-  tar: ">=8.0.2"
+  tar: ">=8.2.1"
   # Windows command/argument injection (1 critical + 2 high): patched in
   # >=7.1.1. Pulled in by dev tooling (eslint/cross-env) and @vercel/cli-exec.
   cross-spawn: ">=7.1.1"
-  # >=11.0.10: GHSA-3924-r96c-gp9w (proto-key cache-key bypass, low). All
+  # >=11.0.25: proto-key cache-key bypass, DFA cache eviction bypass, cache
+  # weight and mergeRows compile-time DoS advisories. All
   # consumers already resolve to a single 11.x line (via eslint/glob).
-  minimatch: ">=11.0.10"
+  minimatch: ">=11.0.25"
   flatted: ">=3.4.2"
   "picomatch@<2.3.2": "2.3.2"
   "picomatch@>=4.0.0 <4.0.4": "4.0.4"
@@ -35,8 +36,9 @@ overrides:
   katex: ">=0.18.2"
   # GHSA-rj75-hqrm-r3gf + GHSA-67xj-gfww-g738 (quadratic parsing, fixed in 6.1.6): @tailwindcss/typography pins 6.0.10 (dev only).
   "postcss-selector-parser@<6.1.6": "6.1.6"
-  # GHSA-3g3m-2fjr-6pw4: @vercel/nft pulls glob 13.x; patched in >=14.0.2.
-  "glob@>=9.0.0 <14.0.2": ">=14.0.2"
+  # GHSA-3g3m-2fjr-6pw4 plus the 2026-12 ignore-pattern/childrenIgnored
+  # bypasses, which have no 14.x fix: @vercel/nft asks for ^14; force >=15.0.14.
+  "glob@>=9.0.0 <15.0.14": ">=15.0.14"
   # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff: selector
   # injection and stack overflow; patched in >=8.1.0 (build-time only).
   css-what: ">=8.1.0"
@@ -48,6 +50,12 @@ overrides:
   # Keep the WASI runtime pair on the stable line; @napi-rs/wasm-runtime
   # otherwise resolves an @emnapi/runtime 2.x beta that is ABI-incompatible
   # with @emnapi/core 1.x and crashes `astro check`.
+  # 2026-12 ws DoS advisories (retained buffers, frame parsing, decompression
+  # limit, event-loop blocking): patched in >=8.23.4. Via @vercel/functions
+  # (runtime) and happy-dom (tests).
+  ws: ">=8.23.4"
+  # minimatch's DFA cache eviction bypass also lives in this helper; >=1.1.11.
+  "@isaacs/nonrecursive-glob-match": ">=1.1.11"
   "@emnapi/core": "^1.11.3"
   "@emnapi/runtime": "^1.11.3"
 
