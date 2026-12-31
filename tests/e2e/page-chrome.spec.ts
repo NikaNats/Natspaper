@@ -28,12 +28,19 @@ test("the phone menu keeps theme and language in one row below the pages", async
 
   const box = async (testId: string) =>
     (await page.getByTestId(testId).boundingBox())!;
-  const [archives, theme, language] = await Promise.all(
-    ["nav-archives", "theme-toggle", "language-picker"].map(box)
+  const lastPage = (await page
+    .getByTestId("nav-menu")
+    .locator("ul")
+    .first()
+    .locator("li")
+    .last()
+    .boundingBox())!;
+  const [theme, language] = await Promise.all(
+    ["theme-toggle", "language-picker"].map(box)
   );
   const middle = (b: { y: number; height: number }) => b.y + b.height / 2;
   expect(Math.abs(middle(theme!) - middle(language!))).toBeLessThan(2);
-  expect(theme!.y).toBeGreaterThan(archives!.y + archives!.height + 24);
+  expect(theme!.y).toBeGreaterThan(lastPage.y + lastPage.height + 24);
 });
 
 test("the archive has one row per post under its year", async ({ page }) => {

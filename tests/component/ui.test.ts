@@ -221,8 +221,9 @@ describe("NavMenu", () => {
     const dom = await renderDom(NavMenu, { props: props("/ka/", "ka"), locale: "ka" });
     const hrefs = [...dom.querySelectorAll("li > a")].map(a => a.getAttribute("href"));
     expect(hrefs).toEqual(
-      expect.arrayContaining(["/ka/posts", "/ka/tags", "/ka/archives", "/ka/search/"])
+      expect.arrayContaining(["/ka/posts", "/ka/tags", "/ka/search/"])
     );
+    expect(hrefs).not.toContain("/ka/archives");
   });
 
   it("highlights the section of the current page, including sub-pages", async () => {

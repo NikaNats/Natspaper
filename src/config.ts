@@ -117,7 +117,10 @@ export const SOCIALS: SocialLink[] = [
 export const NAVIGATION: NavigationItem[] = [
   { href: "/posts", text: "nav.posts" },
   { href: "/tags", text: "nav.tags" },
-  { href: "/archives", text: "nav.archives" },
+  // Archives is out of the menu while there are few posts: it would repeat
+  // the posts list. The page still builds at /archives; put this line back
+  // to show it in the menu again.
+  // { href: "/archives", text: "nav.archives" },
 ];
 
 // 5. Giscus Comments Configuration

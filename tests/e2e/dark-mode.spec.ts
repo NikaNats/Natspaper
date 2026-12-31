@@ -408,8 +408,8 @@ test.describe("Dark Mode - Follow System", () => {
 test.describe("Dark Mode - navigation", () => {
   async function navigate(page: Page) {
     await ensureMenuOpen(page);
-    await page.locator('a[href="/en/archives"]:visible').first().click();
-    await page.waitForURL("**/en/archives**");
+    await page.locator('a[href="/en/tags"]:visible').first().click();
+    await page.waitForURL("**/en/tags**");
     await page.waitForLoadState("networkidle");
   }
 
