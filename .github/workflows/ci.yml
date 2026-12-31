@@ -128,6 +128,9 @@ jobs:
 
       - name: Run Security Audit
         run: |
+          # Without pipefail the `if` tests tee's exit status, not pnpm audit's,
+          # so findings never failed the job.
+          set -o pipefail
           echo "### 🔒 Security Audit Results" >> $GITHUB_STEP_SUMMARY
           if pnpm audit --audit-level=high 2>&1 | tee audit-output.txt; then
             echo "✅ No high or critical vulnerabilities found" >> $GITHUB_STEP_SUMMARY
