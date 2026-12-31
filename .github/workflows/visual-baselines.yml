@@ -4,8 +4,10 @@ name: Update visual baselines
 # same Playwright image CI compares against, and commits them to the branch
 # the workflow was started on. Run it from the Actions tab on a PR branch.
 #
+# The commit skips the repo's husky hooks (HUSKY=0): CI already gates the PR.
+#
 # Pushes made with GITHUB_TOKEN do not start new workflow runs, so after it
-# finishes push any commit (or re-run CI) to compare against the new images.
+# finishes push any commit to compare against the new images.
 
 on:
   workflow_dispatch:
