@@ -65,7 +65,7 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
   class="post-card"
   data-testid={variant === "h3" ? "home-post-item" : "post-card"}
 >
-  <a {href} class="post-card__link" aria-label={t("a11y.readPost", { title })}>
+  <a {href} class="post-card__link">
     <article class="post-card__article">
       <PostIllustration {slug} />
       {/* Language Fallback Badge */}
