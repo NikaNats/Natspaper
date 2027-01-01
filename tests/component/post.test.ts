@@ -146,7 +146,7 @@ describe("SeriesBox", () => {
     const dom = await renderDom(SeriesBox, {
       props: { seriesParts: parts, currentPostId: "en/part-2.md", locale: "en" },
     });
-    expect(dom.querySelector("h2")!.textContent).toBe("Async in .NET");
+    expect(dom.querySelector("h2")!.textContent?.trim()).toBe("Async in .NET");
     expect(dom.textContent).toContain(
       en("post.seriesPartOf", { current: 2, total: 3 })
     );
@@ -251,10 +251,11 @@ describe("PostSummaryCard", () => {
     const dom = await renderDom(PostSummaryCard, { props: base, locale: "ka" });
     const link = dom.querySelector("[data-testid='post-card'] a")!;
     expect(link.getAttribute("href")).toBe("/ka/posts/async");
-    expect(link.getAttribute("aria-label")).toBe(
-      ka("a11y.readPost", { title: "Async" })
+    expect(link.hasAttribute("aria-label")).toBe(false);
+    expect(link.querySelector("h2")!.textContent?.trim()).toBe(base.title);
+    expect(link.querySelector(".post-card__description")!.textContent?.trim()).toBe(
+      base.description
     );
-    expect(dom.querySelector("h2")!.textContent?.trim()).toBe("Async");
   });
 
   it("shows at most three tags and counts the rest", async () => {

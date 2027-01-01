@@ -4,7 +4,6 @@ import satori from "satori";
 import { SITE } from "@/config";
 import type { CollectionEntry } from "astro:content";
 import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 
 // ============================================================================
@@ -14,8 +13,9 @@ import { join } from "node:path";
 // Inter Latin has no Georgian block (U+10A0–U+10FF), so Georgian titles and
 // author names rendered as tofu. Satori falls back across the `fonts` list per
 // glyph, so Inter stays primary and Noto Sans Georgian covers Georgian.
-// Satori accepts TTF/OTF/WOFF (not WOFF2).
-const require = createRequire(join(process.cwd(), "package.json"));
+// Fontsource 6 ships WOFF2. Keep the two WOFF subsets from Fontsource 5.3.2
+// with their OFL licenses for Satori, which cannot decode WOFF2.
+const ogFonts = join(process.cwd(), "src/assets/og-fonts");
 
 const FONT_SOURCES = [
   {
@@ -24,12 +24,11 @@ const FONT_SOURCES = [
   },
   {
     name: "Noto Sans Georgian",
-    // Resolved through the package's `exports` map (hermetic: no CDN).
-    path: require.resolve("@fontsource/noto-sans-georgian/files/noto-sans-georgian-georgian-700-normal.woff"),
+    path: join(ogFonts, "noto-sans-georgian-georgian-700-normal.woff"),
   },
   {
     name: "Source Serif",
-    path: require.resolve("@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff"),
+    path: join(ogFonts, "source-serif-4-latin-600-normal.woff"),
   },
 ] as const;
 
