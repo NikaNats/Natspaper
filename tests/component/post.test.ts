@@ -14,11 +14,35 @@ import PostListItem from "@/components/post/PostListItem.astro";
 import RelatedPosts from "@/components/post/RelatedPosts.astro";
 import PostSummaryCard from "@/components/post/PostSummaryCard.astro";
 import PostHero from "@/components/post/PostHero.astro";
+import PostIllustration from "@/components/post/PostIllustration.astro";
 import { createMockBlogPost } from "@tests/helpers/mockBlogPost";
 import { renderDom } from "./helpers/render";
 
 const en = getI18n("en").t;
 const ka = getI18n("ka").t;
+
+describe("PostIllustration", () => {
+  it.each([
+    ["cooling-lenovo-legion-5-pro", true],
+    [
+      "the-architecture-of-asynchrony-a-definitive-treatise-on-csharp-async-await",
+      false,
+    ],
+  ] as const)("renders decorative artwork for %s", async (slug, cooling) => {
+    const dom = await renderDom(PostIllustration, { props: { slug } });
+    const art = dom.querySelector("svg.art")!;
+    expect(art.classList.contains("cooling")).toBe(cooling);
+    expect(art.getAttribute("aria-hidden")).toBe("true");
+    expect(art.getAttribute("focusable")).toBe("false");
+    expect(art.getAttribute("viewBox")).toBe("0 0 720 300");
+    expect(art.querySelector("path")).not.toBeNull();
+  });
+
+  it("omits the SVG for posts without custom artwork", async () => {
+    const dom = await renderDom(PostIllustration, { props: { slug: "other" } });
+    expect(dom.querySelector("svg")).toBeNull();
+  });
+});
 
 describe("KeyPoints", () => {
   it("renders nothing without points", async () => {
