@@ -236,12 +236,14 @@ const { t, lang: locale } = getI18n(Astro.currentLocale as Lang);
   }
 
   .search-dialog__results :global(.search-result__title) {
+    font-family: var(--font-serif);
     display: block;
     font-weight: 600;
     line-height: 1.35;
   }
 
   .search-dialog__results :global(.search-result__meta) {
+    font-family: var(--font-mono);
     display: block;
     margin-top: 0.2rem;
     font-size: 0.8125rem;

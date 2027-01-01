@@ -1,16 +1,4 @@
 ---
-/**
- * Responsive Post Hero Component
- * ================================
- * Article header with fluid typography and elastic spacing.
- *
- * Features:
- * - Container queries for component-level responsiveness
- * - Fluid typography using clamp() capped at 1280px
- * - Elastic spacing that scales proportionally
- * - Semantic HTML with proper heading hierarchy
- * - View Transitions support for smooth navigation
- */
 import { getPostTitleTransitionName, viewTransitionStyle } from "@/utils/post";
 import PostMeta from "./PostMeta.astro";
 
@@ -61,112 +49,40 @@ const {
 </header>
 
 <style>
-  /* ==========================================================================
-     RESPONSIVE POST HERO - Fluid Typography & Centering
-     ==========================================================================
-     Uses modern CSS for smooth scaling:
-     - Container queries for component-level breakpoints
-     - Fluid typography with clamp()
-     - Logical properties for RTL support
-     ========================================================================== */
-
   .post-hero {
-    /* ✅ Container Query Context */
     container-type: inline-size;
-    container-name: post-hero;
-
-    --hero-margin-block-start: clamp(1.5rem, 1rem + 2vw, 3rem);
-    --hero-margin-block-end: clamp(2rem, 1.5rem + 2.5vw, 4rem);
-    --hero-gap: clamp(1rem, 0.75rem + 0.5vw, 1.5rem);
-    width: 100%;
-    /* Left-aligned: shares the body text's reading axis */
-    text-align: start;
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 1rem 1.25rem;
   }
 
-  /* Title - Fluid typography */
   .post-hero__title {
-    /* Fluid: 1.75rem → 2.25rem; wider containers cap at 2.5rem below */
-    font-size: clamp(1.75rem, 1.25rem + 2vw, 2.25rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    color: var(--color-foreground);
     margin: 0;
-    margin-block-end: var(--hero-gap);
+    font-size: clamp(1.875rem, 0.625rem + 5cqi, 2.55rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    color: var(--color-foreground);
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
-  /* Georgian letters reach further above and below the line. */
   .post-hero__title:lang(ka) {
-    line-height: 1.25;
+    font-size: clamp(1.65rem, 0.625rem + 4.7cqi, 2.6rem);
+    letter-spacing: -0.012em;
+    line-height: 1.3;
   }
 
-  /* Lede: tells the reader in one glance what the article will give them
-     (the first of the four questions a page should answer quickly). */
   .post-hero__lede {
     margin: 0;
-    margin-block-end: var(--hero-gap);
-    max-width: 38rem;
-    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-    line-height: 1.55;
     color: var(--color-text-secondary);
+    font-size: 1rem;
+    line-height: 1.55;
     text-wrap: pretty;
   }
 
-  /* ==========================================================================
-     CONTAINER QUERIES - Component-level Responsiveness
-     ========================================================================== */
-
-  /* Narrow containers (< 300px) - Ultra compact */
-  @container post-hero (max-width: 300px) {
-    .post-hero__title {
-      font-size: clamp(1.5rem, 1.25rem + 1.5vw, 2rem);
-    }
-  }
-
-  /* Wide containers (≥ 500px) - Enhanced spacing */
-  @container post-hero (min-width: 500px) {
-    .post-hero {
-      --hero-margin-block-start: clamp(2rem, 1.5rem + 2vw, 3.5rem);
-      --hero-margin-block-end: clamp(2.5rem, 2rem + 2vw, 4.5rem);
-    }
-
-    .post-hero__title {
-      font-size: clamp(2rem, 1.5rem + 1.5vw, 2.5rem);
-    }
-  }
-
-  /* Extra wide containers (≥ 700px) - capped so long titles stay 2–3 lines */
-  @container post-hero (min-width: 700px) {
-    .post-hero__title {
-      font-size: clamp(2.25rem, 1.75rem + 1vw, 2.5rem);
-      letter-spacing: -0.025em;
-    }
-  }
-
-  /* ==========================================================================
-     VIEWPORT FALLBACKS
-     ========================================================================== */
-
-  @supports not (container-type: inline-size) {
-    .post-hero {
-      margin-block: 2rem 3rem;
-    }
-
-    .post-hero__title {
-      font-size: 2rem;
-    }
-
-    @media (min-width: 40rem) {
-      .post-hero__title {
-        font-size: 2.5rem;
-      }
-    }
-
-    @media (min-width: 64rem) {
-      .post-hero__title {
-        font-size: 2.5rem;
-      }
-    }
+  .post-hero :global(.post-meta) {
+    font-size: 0.8125rem;
+    line-height: 1.65;
   }
 </style>

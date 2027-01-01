@@ -1,0 +1,158 @@
+---
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const cooling = slug === "cooling-lenovo-legion-5-pro";
+const asyncAwait =
+  slug ===
+  "the-architecture-of-asynchrony-a-definitive-treatise-on-csharp-async-await";
+const indices = (count: number) => Array.from({ length: count }, (_, i) => i);
+---
+
+{(cooling || asyncAwait) && (
+  <svg
+    class:list={["art", { cooling }]}
+    viewBox="0 0 720 300"
+    aria-hidden="true"
+    focusable="false"
+    fill="none"
+    stroke="currentColor"
+  >
+    <g opacity=".2" stroke-dasharray="3 5">
+      {indices(11).map(i => (
+        <path d={`M${60 + i * 60} 0v300`} />
+      ))}
+      {indices(5).map(i => (
+        <path d={`M0 ${30 + i * 60}h720`} />
+      ))}
+    </g>
+    {cooling ? (
+      <>
+        {/* Heat pipes connect the two blowers through the processor. */}
+        {indices(3).map(i => (
+          <path
+            transform={`translate(0 ${i * 16})`}
+            d="M-5 70H195C265 70 260 134 325 134H395C460 134 455 198 525 198H725"
+            stroke-width="11"
+          />
+        ))}
+        {[0, 180].map(angle => (
+          <g transform={`rotate(${angle} 360 150)`}>
+            <path
+              d="M156 229H232Q263 229 284 208L308 184M156 240H232Q268 240 292 216L316 192"
+              stroke-width="3"
+            />
+            <circle
+              cx="156"
+              cy="150"
+              r="109"
+              fill="var(--paper)"
+              stroke-width="3"
+            />
+            <circle
+              cx="156"
+              cy="150"
+              r="101"
+              stroke-dasharray="2 5"
+              stroke-width="3"
+            />
+            {indices(23).map(i => (
+              <path
+                transform={`rotate(${(i * 360) / 23} 156 150)`}
+                d="M152 119Q115 91 131 62L149 58Q128 86 159 119Z"
+                fill="currentColor"
+                stroke="none"
+              />
+            ))}
+            <circle
+              cx="156"
+              cy="150"
+              r="28"
+              fill="var(--paper)"
+              stroke-width="3"
+            />
+            <circle cx="156" cy="150" r="19" fill="currentColor" />
+            <circle cx="156" cy="150" r="6" fill="var(--paper)" />
+          </g>
+        ))}
+        <g transform="translate(360 150)" stroke-width="3">
+          {indices(4).map(i => (
+            <g transform={`rotate(${i * 90})`}>
+              {indices(7).map(j => (
+                <path d={`M${j * 10 - 30} -54v12`} />
+              ))}
+            </g>
+          ))}
+          <rect
+            x="-43"
+            y="-43"
+            width="86"
+            height="86"
+            rx="9"
+            fill="var(--paper)"
+          />
+          <rect x="-29" y="-29" width="58" height="58" rx="4" />
+          <path d="M-19 0H-10L-4 -14L5 14L11 0H19" stroke-linejoin="round" />
+        </g>
+      </>
+    ) : (
+      <>
+        {/* A task splits into two paths and rejoins after the wait. */}
+        {[-1, 1].map(sign => (
+          <g transform={`translate(0 150) scale(1 ${sign})`}>
+            {indices(9).map(i => (
+              <path
+                d={`M0 ${i * 4}H116 C224 ${i * 4} 208 ${60 + i * 7} 306 ${60 + i * 7}H414 C512 ${60 + i * 7} 496 ${i * 4} 604 ${i * 4}H720`}
+                stroke-width="2.5"
+              />
+            ))}
+            <rect
+              x="328"
+              y="56"
+              width="64"
+              height="64"
+              rx="12"
+              fill="var(--paper)"
+              stroke-width="3"
+            />
+            <path
+              d="M351 73L376 88L351 103Z"
+              fill="currentColor"
+              stroke="none"
+            />
+          </g>
+        ))}
+        <path d="M116 150H604" stroke-width="3" stroke-dasharray="5 8" />
+        {[116, 604].map(x => (
+          <g>
+            <circle
+              cx={x}
+              cy="150"
+              r="25"
+              fill="var(--paper)"
+              stroke-width="4"
+            />
+            <circle cx={x} cy="150" r="10" fill="currentColor" />
+          </g>
+        ))}
+        <circle cx="360" cy="150" r="21" fill="var(--paper)" stroke-width="2" />
+        <path d="M354 141v18M366 141v18" stroke-width="5" />
+      </>
+    )}
+  </svg>
+)}
+<style>
+  .art {
+    --paper: color-mix(in oklab, currentColor 11%, var(--color-background));
+    color: var(--color-accent);
+    background: var(--paper);
+    width: 100%;
+    height: auto;
+    aspect-ratio: 12 / 5;
+    border-radius: 12px;
+  }
+  .cooling {
+    color: color-mix(in oklab, #eb6824 80%, var(--color-foreground));
+  }
+</style>

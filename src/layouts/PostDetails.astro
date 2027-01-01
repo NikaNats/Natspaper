@@ -27,7 +27,8 @@ import MobileTableOfContents from "@/components/post/MobileTableOfContents.astro
 // Body-serif files, preloaded on article pages so the swap from the fallback
 // face lands before first paint on typical connections (less layout shift).
 import serifLatinUrl from "@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2?url";
-import sansGeorgianBoldUrl from "@fontsource/noto-sans-georgian/files/noto-sans-georgian-georgian-700-normal.woff2?url";
+import serifLatinBoldUrl from "@fontsource/source-serif-4/files/source-serif-4-latin-600-normal.woff2?url";
+import serifGeorgianBoldUrl from "@fontsource/noto-serif-georgian/files/noto-serif-georgian-georgian-600-normal.woff2?url";
 import serifGeorgianUrl from "@fontsource/noto-serif-georgian/files/noto-serif-georgian-georgian-400-normal.woff2?url";
 import SeriesBox from "@/components/post/SeriesBox.astro";
 import Bibliography from "@/components/post/Bibliography.astro";
@@ -194,10 +195,10 @@ const uiLangTag = LOCALE_CODES[locale];
 
 // Georgian prose also sets its Latin terms in Source Serif 4, and a Georgian
 // title wraps differently in the fallback face: a late swap of any of these
-// three re-wraps the first screen (measured CLS 0.17 on phones without them).
+// faces can reflow the first screen.
 const preloadFonts = contentLang.startsWith("ka")
-  ? [sansGeorgianBoldUrl, serifGeorgianUrl, serifLatinUrl]
-  : [serifLatinUrl];
+  ? [serifGeorgianBoldUrl, serifGeorgianUrl, serifLatinBoldUrl, serifLatinUrl]
+  : [serifLatinBoldUrl, serifLatinUrl];
 ---
 
 <Layout
@@ -248,7 +249,7 @@ const preloadFonts = contentLang.startsWith("ka")
     <!-- Main Article Content -->
     <main id="main-content" class="article-container">
       <!-- Breadcrumb Navigation -->
-      <Breadcrumb items={breadcrumbItems} class="mb-4" />
+      <Breadcrumb items={breadcrumbItems} class="mb-2" />
 
       <!-- Language-availability notice: role=note landmark, tagged with the UI locale -->
       {isFallback && (
@@ -285,13 +286,13 @@ const preloadFonts = contentLang.startsWith("ka")
         {modDatetime}
         {timezone}
         {readingTimeText}
-        {description}
+        description={post.data.summary ?? description}
       />
 
       <KeyPoints points={post.data.tldr} locale={locale} lang={contentLang} />
 
       <!-- Mobile Table of Contents (mirrors the 84rem rail threshold: no TOC gap) -->
-      <div class="block min-[84rem]:hidden">
+      <div class="mt-4 block min-[84rem]:hidden">
         <MobileTableOfContents headings={headings} />
       </div>
 
@@ -337,7 +338,7 @@ const preloadFonts = contentLang.startsWith("ka")
     width: min(100%, 768px);
     margin-inline: auto;
     padding-inline: 1rem;
-    padding-block: 2rem 3rem;
+    padding-block: 1rem 3rem;
   }
 
   .article-container {
@@ -363,7 +364,7 @@ const preloadFonts = contentLang.startsWith("ka")
     .article-sidebar {
       display: block;
       position: absolute;
-      top: 2rem;
+      top: 1rem;
       /* Right rail: the article column stays the left-aligned anchor that
          the header and breadcrumb share, and the outline sits where the eye
          ends each line rather than where it starts. */

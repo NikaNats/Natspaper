@@ -35,18 +35,17 @@ const otherLanguageLinks: LanguageLink[] = SUPPORTED_LANGS.filter(
     <nav class="relative flex h-16 w-full items-center justify-between gap-4 border-transparent bg-transparent transition-colors">
       <a
         href={`/${locale}/`}
-        class="inline-flex shrink-0 items-center gap-[8px] rounded-md font-sans text-[1.25rem] leading-none font-bold tracking-[-0.045em] text-foreground no-underline transition-colors hover:text-accent md:text-[1.1111rem]"
+        class="inline-flex size-[44px] shrink-0 items-center rounded-md hover:opacity-75 focus-visible:opacity-75 motion-safe:transition-opacity"
         title={t("nav.home")}
         translate="no"
       >
         <img
           src="/nn.svg"
-          width="31"
-          height="20"
-          alt=""
-          class="h-auto w-[1.55em] dark:invert"
+          width="40"
+          height="26"
+          alt={SITE.title}
+          class="h-auto w-[40px] dark:invert"
         />
-        {SITE.title}
       </a>
 
       <div class="flex items-center gap-1 md:gap-4">

@@ -7,7 +7,7 @@ import Header from "@/components/layout/Header.astro";
 import Footer from "@/components/layout/Footer.astro";
 import Hero from "@/components/features/Hero.astro";
 import Socials from "@/components/features/Socials.astro";
-import PostListItem from "@/components/post/PostListItem.astro";
+import PostSummaryCard from "@/components/post/PostSummaryCard.astro";
 import { getSocials } from "@/data/socials";
 import type { Lang } from "@/i18n";
 import { SUPPORTED_LANGS, DEFAULT_LANG } from "@/i18n/config";
@@ -94,16 +94,16 @@ const content = homeContentByLocale[locale];
           <h2 id="selected-heading" class="home__section-title">
             {content.selected}
           </h2>
-          {posts.length > selectedPosts.length && (
-            <a href={`/${locale}/posts/`} class="home__more">
-              {content.allPosts} <span aria-hidden="true">→</span>
-            </a>
-          )}
+
+          <a href={`/${locale}/posts/`} class="home__more">
+            {content.allPosts} <span aria-hidden="true">→</span>
+          </a>
         </div>
         <ul class="home__posts">
           {selectedPosts.map(({ post, isFallback, originalLocale }) => (
-            <PostListItem
-              divided={false}
+            <PostSummaryCard
+              variant="h3"
+              body={post.body}
               title={post.data.title}
               description={post.data.summary ?? post.data.description}
               pubDatetime={post.data.pubDatetime}
@@ -125,7 +125,7 @@ const content = homeContentByLocale[locale];
     /* The root increases from 16 to 18px at 768px. Keep the home scale
        consistent across that breakpoint while respecting user font sizes. */
     font-size: 1rem;
-    padding-block: clamp(24px, 4vw, 42px) clamp(2rem, 6vh, 4rem);
+    padding-block: clamp(20px, 3vw, 34px) clamp(2rem, 6vh, 4rem);
   }
 
   @media (min-width: 768px) {
@@ -145,7 +145,8 @@ const content = homeContentByLocale[locale];
   }
 
   .home :global(.hero__name) {
-    font-size: clamp(1.625em, 6.4vw, 2.4375em);
+    font-weight: 600;
+    font-size: clamp(1.625em, 6.4vw, 2.7em);
     letter-spacing: -0.035em;
     line-height: 1.24;
   }
@@ -157,7 +158,7 @@ const content = homeContentByLocale[locale];
   }
 
   .home :global(#hero .hero__intro) {
-    margin-block-start: 24px;
+    margin-block-start: 18px;
     max-width: 555px;
     font-size: 1.125em;
     line-height: 1.65;
@@ -179,7 +180,7 @@ const content = homeContentByLocale[locale];
   .home__section {
     max-width: none;
     padding-inline: 0;
-    margin-block-start: clamp(32px, 5vw, 50px);
+    margin-block-start: clamp(26px, 4vw, 36px);
   }
 
   .home__section-head {
@@ -193,20 +194,20 @@ const content = homeContentByLocale[locale];
 
   .home__section-title {
     margin: 0;
-    font-size: 0.9375em;
-    font-weight: 700;
+    font-size: 1.125em;
+    font-weight: 600;
     color: var(--color-foreground);
   }
 
   .home__more {
-    font-size: 0.8125em;
-    color: var(--color-text-secondary);
+    font-size: 0.9375em;
+    color: var(--color-accent);
     text-decoration: none;
     white-space: nowrap;
   }
 
   .home__more:hover {
-    color: var(--color-accent);
+    text-decoration: underline;
   }
 
   .home__posts {
@@ -214,36 +215,10 @@ const content = homeContentByLocale[locale];
     padding: 0;
   }
 
-  .home__posts :global(.post-row__link) {
-    grid-template-columns: 1fr;
-    row-gap: 5px;
-    padding-block: 20px;
-  }
-
-  .home__posts :global(.post-row__meta) {
-    grid-area: 1 / 1;
-    padding: 0;
-    font-size: 0.8125em;
-  }
-
-  .home__posts :global(.post-row__title) {
-    font-size: 1.375em;
-    font-weight: 700;
-    line-height: 1.32;
-    letter-spacing: -0.022em;
-    text-wrap: pretty;
-  }
-
-  .home__posts :global(.post-row__desc) {
-    font-size: 0.9375em;
-    line-height: 1.55;
-    display: block;
-  }
-
   @media (max-width: 670px) {
     .home :global(.hero__identity) {
-      flex-direction: column;
-      align-items: flex-start;
+      flex-direction: row;
+      align-items: center;
       gap: 14px;
     }
     .home :global(.hero__identity .hero__image) {
@@ -251,14 +226,11 @@ const content = homeContentByLocale[locale];
       height: 62px;
     }
     .home :global(.hero__name) {
-      font-size: clamp(1.5em, 7.65vw, 2.4375em);
+      font-size: clamp(1.35em, 6.25vw, 2.4375em);
     }
     .home :global(#hero .hero__intro) {
       margin-block-start: 17px;
       font-size: 1.0625em;
-    }
-    .home__posts :global(.post-row__title) {
-      font-size: 1.3125em;
     }
   }
 </style>

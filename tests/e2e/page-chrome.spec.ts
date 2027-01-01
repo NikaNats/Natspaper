@@ -9,6 +9,9 @@ for (const path of ["/en/", "/ka/archives/", "/en/tags/"]) {
   }) => {
     await page.goto(path);
     const logo = page.getByTestId("site-header").locator("nav > a").first();
+    await expect(logo).toHaveAccessibleName("NikaNats");
+    await expect(logo).toHaveText("");
+    await expect(logo.locator('img[src="/nn.svg"]')).toHaveCSS("width", "40px");
     const copyright = page.locator("footer p").first();
     const left = async (el: typeof logo) => (await el.boundingBox())!.x;
     expect(Math.abs((await left(copyright)) - (await left(logo)))).toBeLessThan(

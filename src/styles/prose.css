@@ -24,7 +24,7 @@
 
     /* Base Latin Prose: a text serif for long-form reading.
        Body copy uses Source Serif 4 (an optical-size text face designed for
-       screens) while headings, UI and code stay sans/mono. Studies find no
+       screens) while UI and code stay sans/mono. Studies find no
        universal serif-vs-sans winner on screen (Beier & Thiessen 2026), so
        the choice is about voice and contrast with the UI: the serif marks
        "this is the essay", the sans marks "this is the interface".
@@ -81,15 +81,10 @@
     h3,
     h4,
     h5,
-    h6,
-    th {
-      @apply relative scroll-mt-20 font-bold text-foreground;
-      /* Headings stay in the UI sans: a clear serif-body / sans-heading
-         contrast makes the outline easy to scan. */
-      font-family: var(--font-inter), var(--font-georgian), sans-serif;
-      /* Normalize heading fallbacks by cap-height (two-value form; engines
-         without it drop the declaration and inherit the ex-height value) */
-      font-size-adjust: cap-height from-font;
+    h6 {
+      @apply relative scroll-mt-20 font-semibold text-foreground;
+      font-family: var(--font-serif);
+      font-size-adjust: none;
       letter-spacing: -0.02em;
       line-height: 1.2;
       text-wrap: balance; /* Modern CSS for better heading line breaks */
@@ -110,11 +105,40 @@
       font-size: clamp(1.625rem, 1.4rem + 0.6vw, 1.75rem);
       line-height: 1.25;
     }
+    &.post-content h2 {
+      font-family: inherit;
+      font-size-adjust: none;
+      font-weight: 600;
+      font-size: clamp(1.55rem, 1.25rem + 1vw, 1.9rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+
+      &:lang(ka) {
+        letter-spacing: 0;
+        line-height: 1.4;
+      }
+    }
+
+    &.post-content {
+      margin-block-start: 1.5rem;
+    }
+
+    &.post-content > p:first-child {
+      margin-block-start: 0;
+    }
+
+    &.post-content > p {
+      color: color-mix(
+        in oklab,
+        var(--color-foreground) 85%,
+        var(--color-text-secondary)
+      );
+    }
+
     h3 {
       @apply mt-8 mb-4;
       /* 21px on phones → ~24.75px on desktop (brief: H3 21–27px) */
       font-size: clamp(1.3125rem, 1.2rem + 0.3vw, 1.375rem);
-      font-weight: 650;
     }
     h4 {
       @apply mt-6 mb-3;
@@ -168,6 +192,24 @@
      * its native table semantics and layout.
      */
     .table-scroll {
+      --table-surface: color-mix(
+        in oklab,
+        var(--color-background) 96%,
+        var(--color-foreground)
+      );
+      --table-rule: color-mix(
+        in oklab,
+        var(--color-foreground) 14%,
+        var(--color-background)
+      );
+      border: 1px solid
+        color-mix(
+          in oklab,
+          var(--color-foreground) 26%,
+          var(--color-background)
+        );
+      border-radius: 12px;
+      background: var(--table-surface);
       /* Wrap first, scroll last: only genuinely wide tables overflow. */
       overflow-x: auto;
       scrollbar-width: thin;
@@ -181,14 +223,6 @@
       &:focus-visible {
         outline: 2px solid var(--color-accent);
         outline-offset: 2px;
-      }
-
-      /* Mobile bleed: let the scroll region run edge to edge. */
-      @media (max-width: 640px) {
-        --bleed-margin: calc(var(--layout-padding-fluid, 1rem) * -1);
-
-        margin-inline: var(--bleed-margin);
-        width: calc(100% + var(--layout-padding-fluid, 1rem) * 2);
       }
 
       > table {
@@ -216,7 +250,7 @@
         z-index: 1;
       }
       &[data-overflow] td:first-child {
-        background: var(--color-background);
+        background: var(--table-surface);
       }
       &[data-more-start] :is(th, td):first-child {
         box-shadow: 1px 0 0 var(--color-border);
@@ -230,22 +264,36 @@
       text-align: left;
     }
 
-    /* Editorial tables: horizontal rules only, distinct header row */
     table th,
     table td {
-      @apply align-top;
-      padding: 0.625rem 0.875rem;
-      border-block-end: 1px solid
-        color-mix(in oklab, var(--color-border) 70%, transparent);
+      padding: 12px;
+      vertical-align: middle;
+      font-size: max(14px, 0.7778rem);
+      line-height: 1.43;
+      letter-spacing: normal;
+      border-block-end: 1px solid var(--table-rule, var(--color-border));
     }
     table th {
-      @apply font-semibold;
-      background: var(--color-muted);
-      border-block-end: 1px solid var(--color-border);
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      background: var(--color-background);
       text-wrap: balance;
     }
     table td {
+      color: color-mix(
+        in oklab,
+        var(--color-foreground) 85%,
+        var(--color-background)
+      );
       font-variant-numeric: tabular-nums;
+    }
+    table td:first-child {
+      font-weight: 600;
+      color: var(--color-accent);
+    }
+    table tbody tr:last-child td {
+      border-block-end: 0;
     }
 
     blockquote {
@@ -659,6 +707,88 @@
       a img:hover {
         transform: none;
       }
+    }
+  }
+}
+
+/* The two paths through await meet again at GetResult. */
+.app-prose .await-flow {
+  --ready: #087655;
+  --pending: #945000;
+
+  display: grid;
+  justify-items: center;
+  margin-block: 2rem;
+  padding: 1.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  text-align: center;
+  font: 0.9rem/1.55 var(--font-sans);
+
+  [data-theme="dark"] & {
+    --ready: #52dfb1;
+    --pending: #ffc367;
+  }
+
+  figcaption {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-foreground);
+  }
+
+  .await-flow__check {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+  }
+
+  .await-flow__paths {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+    margin-block: 1.25rem;
+  }
+
+  .await-flow__paths > div {
+    --path-color: var(--ready);
+
+    position: relative;
+    padding: 0.75rem 0.4rem;
+    border-radius: 0.5rem;
+    background: color-mix(in oklab, var(--path-color) 8%, transparent);
+
+    &:last-child {
+      --path-color: var(--pending);
+    }
+
+    b {
+      display: block;
+      color: var(--path-color);
+    }
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      width: calc(50% + 0.375rem);
+      height: 0.75rem;
+      border: solid var(--path-color);
+      border-width: 1px 0 0 1px;
+      bottom: 100%;
+    }
+
+    &::after {
+      top: 100%;
+      transform: scaleY(-1);
+    }
+
+    &:last-child::before,
+    &:last-child::after {
+      left: auto;
+      right: 50%;
+      border-width: 1px 1px 0 0;
     }
   }
 }

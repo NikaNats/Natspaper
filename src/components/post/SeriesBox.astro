@@ -28,7 +28,9 @@ const currentIndex = seriesParts.findIndex(p => p.post.id === currentPostId);
       {t("post.series")}
     </span>
 
-    <h2 class="mt-1 text-xl font-bold text-foreground">{seriesData?.title}</h2>
+    <h2 class="mt-1 text-xl font-semibold text-foreground">
+      {seriesData?.title}
+    </h2>
 
     <p class="text-sm text-text-secondary">
       {t("post.seriesPartOf", {

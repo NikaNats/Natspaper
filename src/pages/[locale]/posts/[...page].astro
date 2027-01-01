@@ -43,17 +43,19 @@ const locale = (Astro.params.locale as Lang) || DEFAULT_LANG;
 // Localized content
 const pageContentByLocale: Record<
   Lang,
-  { title: string; pageTitle: string; pageDesc: string }
+  { title: string; pageTitle: string; topics: string; search: string }
 > = {
   en: {
     title: `Posts (Page ${page.currentPage})`,
     pageTitle: "Posts",
-    pageDesc: "All the articles I've posted.",
+    topics: "Topics",
+    search: "Search",
   },
   ka: {
     title: `სტატიები (გვერდი ${page.currentPage})`,
     pageTitle: "სტატიები",
-    pageDesc: "ჩემი სტატიები გამოქვეყნების თარიღის მიხედვით.",
+    topics: "თემები",
+    search: "ძიება",
   },
 };
 
@@ -79,14 +81,17 @@ const pageContent = pageContentByLocale[locale];
   <Header />
   <Main
     pageTitle={pageContent.pageTitle}
-    pageDesc={pageContent.pageDesc}
+
     width="app"
   >
-    {/*
-      Responsive Post Layout:
-      - Single vertical column at all breakpoints for optimal readability
-      */}
-    <ul class="flex flex-col">
+    <div slot="title" class="archive-head">
+      <h1 class="main-heading">{pageContent.pageTitle}</h1>
+      <div>
+        <a href={`/${locale}/tags/`}>{pageContent.topics}</a>
+        <a href={`/${locale}/search/`}>{pageContent.search}</a>
+      </div>
+    </div>
+    <ul class="post-list flex flex-col">
       {page.data.map(item => {
         return (
           <PostSummaryCard
@@ -114,3 +119,25 @@ const pageContent = pageContentByLocale[locale];
 
   <Footer noMarginTop={page.lastPage > 1} />
 </Layout>
+
+<style>
+  .archive-head,
+  .archive-head div {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .archive-head {
+    justify-content: space-between;
+    margin-block-end: 1.25rem;
+  }
+  .archive-head a {
+    color: var(--color-accent);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  .archive-head a:hover {
+    text-decoration: underline;
+  }
+</style>

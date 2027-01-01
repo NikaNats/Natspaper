@@ -1,26 +1,5 @@
 ---
-/**
- * Fluid Post Summary Card Component
- * ==================================
- * A fully responsive, accessible post card with elastic scaling.
- *
- * Features:
- * - CSS Container Queries for true component-level responsiveness
- * - Fluid typography using clamp() for smooth scaling
- * - Elastic spacing that scales proportionally
- * - Optimized hover/focus states with reduced motion support
- * - Semantic HTML with proper heading hierarchy
- * - Accessible: proper focus states, ARIA labels
- * - i18n: All UI strings are translated
- *
- * @example
- * <PostSummaryCard
- *   title="My Post"
- *   description="A brief description..."
- *   pubDatetime={new Date()}
- *   slug="my-post"
- * />
- */
+import PostIllustration from "./PostIllustration.astro";
 import {
   calculateReadingTimeFromWords,
   countWords,
@@ -82,15 +61,24 @@ const visibleTags = tags.slice(0, MAX_TAGS);
 const hiddenTagsCount = tags.length - MAX_TAGS;
 ---
 
-<li class="post-card" data-testid="post-card">
+<li
+  class="post-card"
+  data-testid={variant === "h3" ? "home-post-item" : "post-card"}
+>
   <a {href} class="post-card__link" aria-label={t("a11y.readPost", { title })}>
     <article class="post-card__article">
+      <PostIllustration {slug} />
       {/* Language Fallback Badge */}
       {isFallback && originalLocale && (
         <div class="post-card__badge">
           <span lang={originalLocale}>{LANGUAGES[originalLocale]}</span>
         </div>
       )}
+
+      {/* Metadata Row */}
+      <div class="post-card__meta">
+        <PostMeta {pubDatetime} {modDatetime} {timezone} {readingTime} />
+      </div>
 
       {/* Title */}
       <Heading
@@ -100,11 +88,6 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
       >
         {title}
       </Heading>
-
-      {/* Metadata Row */}
-      <div class="post-card__meta">
-        <PostMeta {pubDatetime} {modDatetime} {timezone} {readingTime} />
-      </div>
 
       {/* Description */}
       <p lang={originalLocale} class="post-card__description">
@@ -133,188 +116,77 @@ const hiddenTagsCount = tags.length - MAX_TAGS;
 </li>
 
 <style>
-  /* ==========================================================================
-     POST SUMMARY CARD - Fluid Responsive Design
-     ==========================================================================
-     Uses modern CSS features for true elasticity:
-     - Container queries for component-level breakpoints
-     - Fluid typography with clamp()
-     - Logical properties for RTL support
-     - Custom properties for theming
-     ========================================================================== */
-
   .post-card {
-    /* NOTE: deliberately NOT a container (`container-type: inline-size`).
-       Playwright's WebKit crashes on client-side (ClientRouter) navigation
-       into pages that render several such cards (see issue #6). The width
-       breakpoints below are viewport media queries instead. */
-
-    /* Reset list styling */
     list-style: none;
+    padding-block: 32px;
   }
-
   .post-card__link {
     display: block;
     text-decoration: none;
-    outline: none;
-    border-radius: 0.75rem;
-
-    /* Focus state */
-    &:focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 2px;
+  }
+  .post-card__link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  .post-card__article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .post-card__article > :global(svg) {
+    margin-block-end: 16px;
+  }
+  .post-card__link:is(:hover, :focus-visible) :global(svg.art) {
+    filter: brightness(1.08) saturate(1.2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .post-card__article > :global(svg) {
+      transition: filter 180ms ease;
+    }
+    .post-card__title {
+      transition: color 180ms ease;
     }
   }
-
-  .post-card__article {
-    /* Fluid padding - scales 320px → 1280px */
-    --card-padding: clamp(1rem, 0.75rem + 1vw, 1.5rem);
-
-    /* An open list grouped by whitespace alone: no boxes, no rules. The eye
-       scans titles down one aligned left edge. */
-    position: relative;
-    padding-block: var(--card-padding);
-  }
-
-  /* Language badge */
   .post-card__badge {
-    width: fit-content;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    margin-block-end: 0.5rem;
-    padding: 0.125rem 0.625rem;
-    border-radius: 9999px;
-    background: color-mix(in oklab, var(--color-accent) 10%, transparent);
     font-size: 0.8125rem;
-    font-weight: 600;
-    /* Mix toward the foreground, not black: darkens in light mode and
-       lightens in dark mode, so contrast improves in both themes. */
-    color: color-mix(
-      in oklab,
-      var(--color-accent) 85%,
-      var(--color-foreground)
-    );
-  }
-
-  /* Title - Fluid typography */
-  .post-card__title {
-    /* Fluid: 1.0625rem → 1.25rem */
-    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--color-foreground);
-    margin: 0;
-    transition: color 0.2s ease;
-  }
-
-  .post-card__link:hover .post-card__title,
-  .post-card__link:focus-visible .post-card__title {
     color: var(--color-accent);
   }
-
-  /* Metadata Row */
-  .post-card__meta {
-    margin-block-start: clamp(0.5rem, 0.375rem + 0.25vw, 0.75rem);
+  .post-card__meta :global(.post-meta) {
+    font-size: 0.8125rem;
   }
-
-  /* Description - Fluid typography */
-  .post-card__description {
-    /* Fill each line and only pull a word down to avoid a lone last word.
-       "balance" split one-and-a-bit-line summaries into two half lines. */
+  .post-card__title {
+    margin: 8px 0 0;
+    font-size: clamp(1.25rem, 3.4vw, 1.45rem);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
     text-wrap: pretty;
-    /* Fluid: 0.9375rem → 1rem */
-    font-size: clamp(0.9375rem, 0.875rem + 0.125vw, 1rem);
-    line-height: 1.6;
+    overflow-wrap: anywhere;
     color: var(--color-foreground);
-    margin-block-start: clamp(0.5rem, 0.375rem + 0.25vw, 0.75rem);
-    margin-block-end: 0;
-
-    /* Limit to 3 lines */
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
-
-  /* Tags Container */
+  .post-card__title:lang(ka) {
+    font-size: clamp(1.125rem, 3vw, 1.32rem);
+    line-height: 1.4;
+    letter-spacing: normal;
+  }
+  .post-card__link:is(:hover, :focus-visible) .post-card__title {
+    color: var(--color-accent);
+  }
+  .post-card__description {
+    margin: 12px 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+    color: var(--color-text-secondary);
+  }
   .post-card__tags {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: clamp(0.375rem, 0.25rem + 0.25vw, 0.5rem);
-    margin-block-start: clamp(0.75rem, 0.5rem + 0.5vw, 1rem);
-  }
-
-  /* Individual Tag */
-  .post-card__tag {
-    padding: 0.125rem 0.5rem;
-    border-radius: 9999px;
-    border: 1px solid color-mix(in oklab, var(--color-border) 70%, transparent);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--color-text-secondary);
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease;
-  }
-
-  .post-card__link:hover .post-card__tag,
-  .post-card__link:focus-visible .post-card__tag {
-    border-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
-    /* Theme-adaptive: see .post-card__badge */
-    color: color-mix(
-      in oklab,
-      var(--color-accent) 85%,
-      var(--color-foreground)
-    );
-  }
-
-  .post-card__tag-overflow {
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.65rem;
     font-size: 0.8125rem;
     color: var(--color-text-secondary);
   }
-
-  /* ==========================================================================
-     WIDTH BREAKPOINTS
-     ==========================================================================
-     The card fills the page column (max 768px app width minus ~2rem of
-     gutters), so its width tracks the viewport. Each breakpoint below is the
-     original card-width threshold + 2rem, expressed as a viewport query.
-     ========================================================================== */
-
-  /* Narrow cards (< 300px, viewport < 332px) - compact mode */
-  @media (max-width: 20.75rem) {
-    .post-card__description {
-      -webkit-line-clamp: 2;
-    }
-  }
-
-  /* Wide cards (≥ 500px, viewport ≥ 532px) - enhanced layout */
-  @media (min-width: 33.25rem) {
-    .post-card__article {
-      --card-padding: clamp(1.25rem, 1rem + 0.5vw, 1.75rem);
-    }
-
-    .post-card__title {
-      font-size: clamp(1.125rem, 1rem + 0.375vw, 1.375rem);
-    }
-
-    .post-card__description {
-      -webkit-line-clamp: 4;
-    }
-  }
-
-  /* Extra wide cards (≥ 700px, viewport ≥ 732px) - spacious layout */
-  @media (min-width: 45.75rem) {
-    .post-card__article {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-
-    .post-card__description {
-      max-width: 38rem;
-    }
+  .post-card__tag::before {
+    content: "#";
+    color: var(--color-accent);
   }
 </style>

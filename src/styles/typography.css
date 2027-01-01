@@ -12,30 +12,39 @@
     letter-spacing: normal;
   }
 
-  /* Monospace + numerals policy (top-level, not nested in
-     .app-prose, because dates also appear outside articles) */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-serif);
+    font-size-adjust: none;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6):lang(en) {
+    font-size-adjust: cap-height from-font;
+  }
+
+  time,
   .date-display,
   .table-numeric-cell {
-    font-family: inherit;
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums lining-nums;
   }
 
   .main-heading {
-    @apply leading-tight font-bold;
-    font-family: var(--font-inter), var(--font-georgian), sans-serif;
-    font-size-adjust: cap-height from-font;
-    /**
-     * Enhanced Fluid Typography for Main Headings
-     * ============================================
-     * Scales smoothly from 320px mobile to 4K (2560px+)
-     * min: 1.75rem (28px) - Readable on smallest screens
-     * max: 3rem (48px) - Confident without shouting
-     * preferred: 1.25rem + 3.5vw - Smooth transition curve
-     */
-    font-size: clamp(1.875rem, 1.25rem + 2.5vw, 3rem);
-    /* -0.025em is optimal for large headings: tight but not cramped */
+    font-size: clamp(2rem, 6vw, 2.55rem);
+    line-height: 1.25;
     letter-spacing: -0.025em;
-    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .main-heading:lang(ka) {
+    letter-spacing: normal;
+    line-height: 1.35;
   }
 
   /**

@@ -52,7 +52,8 @@
      --font-sans override, `font-sans` (used on <body>) resolved to Tailwind's
      default system stack because --font-inter was previously never declared. */
   --font-sans: var(--font-inter), var(--font-georgian), system-ui, sans-serif;
-  --font-mono: var(--font-code), monospace;
+  --font-serif: var(--font-serif-georgian), serif;
+  --font-mono: var(--font-code), var(--font-georgian), monospace;
 
   /* Fluid display size (generates the `text-fluid-6xl` utility used by the
      404 pages): 3.75rem on phones → 6rem on wide screens, no breakpoints. */

@@ -121,8 +121,7 @@
 
   /* Post Meta */
   .post-hero-title {
-    @apply relative z-10 text-center font-bold text-foreground;
-    font-family: var(--font-inter), var(--font-georgian), sans-serif;
+    @apply relative z-10 text-center font-semibold text-foreground;
     font-size: clamp(2rem, 5vw, 3rem);
     line-height: 1.1;
     letter-spacing: -0.02em;
@@ -295,8 +294,7 @@
     @apply h-40 w-40 rounded-full border-2 border-border object-cover;
   }
   .profile h1 {
-    @apply m-0 text-4xl leading-tight font-bold text-foreground;
-    font-family: var(--font-inter), var(--font-georgian), sans-serif;
+    @apply m-0 text-4xl leading-tight font-semibold text-foreground;
   }
   .profile-bio {
     @apply max-w-full text-base leading-relaxed text-text-secondary;

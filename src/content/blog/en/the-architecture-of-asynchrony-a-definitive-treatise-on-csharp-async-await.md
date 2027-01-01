@@ -186,6 +186,16 @@ private struct <CopyStreamAsync>d__0 : IAsyncStateMachine
 }
 ```
 
+<figure class="await-flow">
+  <figcaption>How await handles a Task</figcaption>
+  <span class="await-flow__check">awaiter.IsCompleted?</span>
+  <div class="await-flow__paths">
+    <div><b>Yes</b> Continue immediately</div>
+    <div><b>No</b> Save state and resume when the task completes</div>
+  </div>
+  <span>GetResult() returns the value or throws.</span>
+</figure>
+
 ### 3.2 The Critical Nuance: Struct vs. Class
 
 A subtle but vital detail is the type of the state machine itself.

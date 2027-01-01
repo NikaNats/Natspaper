@@ -186,6 +186,16 @@ private struct <CopyStreamAsync>d__0 : IAsyncStateMachine
 }
 ```
 
+<figure class="await-flow">
+  <figcaption>როგორ მუშაობს await Task-თან</figcaption>
+  <span class="await-flow__check">awaiter.IsCompleted?</span>
+  <div class="await-flow__paths">
+    <div><b>დიახ</b> შესრულება მაშინვე გრძელდება</div>
+    <div><b>არა</b> მდგომარეობა ინახება და შესრულება Task-ის დასრულებისას გრძელდება</div>
+  </div>
+  <span>GetResult() აბრუნებს შედეგს ან ისვრის გამონაკლისს.</span>
+</figure>
+
 ### 3.2 კრიტიკული ნიუანსი: struct თუ class
 
 დახვეწილი, მაგრამ სასიცოცხლო დეტალი თავად მდგომარეობის მანქანის ტიპია.
