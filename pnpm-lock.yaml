@@ -237,8 +237,8 @@ importers:
         specifier: ^6.0.1
         version: 6.0.1
       '@fontsource/noto-sans-georgian':
-        specifier: ^5.3.2
-        version: 5.3.2
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/noto-serif-georgian':
         specifier: ^5.3.2
         version: 5.3.2
@@ -799,8 +799,8 @@ packages:
   '@fontsource/inter@6.0.1':
     resolution: {integrity: sha512-OEfXjNhEHDwkhyLHPWjk3ru0vV65JPP8eL5ga9n28bENQk7YPkkSOzcHwOkuFECruvrKhT1j0a7ezGOVhdIGwg==}
 
-  '@fontsource/noto-sans-georgian@5.3.2':
-    resolution: {integrity: sha512-Y0xmQ/hGdmJbX3/f0/9AGDB+zAz6fOtV+covH0BYFWIK+fBELyvKsyqpAM/CdLKKxz386uWhIQmTTomEmtey+w==}
+  '@fontsource/noto-sans-georgian@6.0.1':
+    resolution: {integrity: sha512-en+zD/hD7Bb68NFCPDnACdkLKVm2xD0+I3oSPZGh6cFj3ibELoNy4fzt+Yjkwh+GlUfS/mI6WcHVI4sTatPukA==}
 
   '@fontsource/noto-serif-georgian@5.3.2':
     resolution: {integrity: sha512-QbqYT57Qpocf5/tmwCuwdF4Ft329dOKi2I3mqlLH34/Zh6ELkxqC9m1AMUBmQ+X7cAdGy46Rc+RjBtLtEJA14g==}
@@ -4401,7 +4401,7 @@ snapshots:
 
   '@fontsource/inter@6.0.1': {}
 
-  '@fontsource/noto-sans-georgian@5.3.2': {}
+  '@fontsource/noto-sans-georgian@6.0.1': {}
 
   '@fontsource/noto-serif-georgian@5.3.2': {}
 
