@@ -243,8 +243,8 @@ importers:
         specifier: ^5.3.2
         version: 5.3.2
       '@fontsource/source-serif-4':
-        specifier: ^5.3.2
-        version: 5.3.2
+        specifier: ^6.0.2
+        version: 6.0.2
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -805,8 +805,8 @@ packages:
   '@fontsource/noto-serif-georgian@5.3.2':
     resolution: {integrity: sha512-QbqYT57Qpocf5/tmwCuwdF4Ft329dOKi2I3mqlLH34/Zh6ELkxqC9m1AMUBmQ+X7cAdGy46Rc+RjBtLtEJA14g==}
 
-  '@fontsource/source-serif-4@5.3.2':
-    resolution: {integrity: sha512-HA1ODuOAOy/gNDqPIqzFA9R6d0zmqtpHVBnhZzDBfvWVodYSy57CD0V5hHdduZ+67YV6w10tZqJ2ngrUAwuWKQ==}
+  '@fontsource/source-serif-4@6.0.2':
+    resolution: {integrity: sha512-HwTZsGKcDz1sfZpQdXyxc8CM1/HJ6m0O9IvUjsw7uSNe/q9Xmy9dCVS6VzPPeTDOf6xPdzk/BkL57fxlxuLOVw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4405,7 +4405,7 @@ snapshots:
 
   '@fontsource/noto-serif-georgian@5.3.2': {}
 
-  '@fontsource/source-serif-4@5.3.2': {}
+  '@fontsource/source-serif-4@6.0.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
